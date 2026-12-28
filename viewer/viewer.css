@@ -23,3 +23,5 @@ button,select,input[type=search]{font:inherit;color:inherit}button{cursor:pointe
 #stagebar{position:absolute;z-index:1;left:14px;bottom:14px;right:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}#stagebar[hidden]{display:none}#stagebar button{pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 14px;font-size:14px;font-weight:600}#stagebar button:disabled{opacity:.45;cursor:default}#say{color:var(--ink);font-size:14px;background:var(--panel);padding:8px 12px;border-radius:6px}#say:empty{display:none}
 .links{flex-wrap:wrap}.links .main{background:var(--accent);border-color:var(--accent);color:var(--on)}.links .main:disabled{opacity:.5}.hint{color:var(--dim);font-size:13px;margin:0}#info .first{color:var(--dim)}body.busy canvas{cursor:progress}
 #stagebar [hidden]{display:none}
+fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:4px;color:var(--dim);font-size:13px}#mine{border:1px solid var(--line);background:transparent;border-radius:6px;padding:9px 14px;font-weight:600}input:disabled+*,label:has(input:disabled){opacity:.5}
+[hidden] { display: none !important; }

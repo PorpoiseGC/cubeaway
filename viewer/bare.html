@@ -4,5 +4,5 @@
 // Used by tools/shots.mjs and check pages: nothing but the model, posed from outside through window.gc and window.stage.
 import { createStage } from './stage.js'; import { createGameCube } from '../src/index.js'; import * as THREE from 'three';
 const get = (f) => fetch('../data/' + f).then(r => r.json()), [c, p, i] = await Promise.all(['console.json', 'picoloader-parts.json', 'parts.json'].map(get));
-window.stage = createStage(document.getElementById('v')); window.gc = createGameCube({ console: c, picoloader: p, parts: i }); window.THREE = THREE; stage.scene.add(gc.root); stage.draw(); window.ready = true;
+window.stage = createStage(document.getElementById('v')); window.gc = createGameCube({ console: c, picoloader: p, parts: i }); window.THREE = THREE; stage.scene.add(gc.root); stage.draw(); window.TRAYMOD = await import('../src/tray.js'); window.ready = true;
 </script>

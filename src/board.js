@@ -104,8 +104,9 @@ export function buildBoard(D) {
   });
 
   // ---- sockets underneath ----
-  const below = (id, x, z, w, d, n, turned, h = 10) => { const k = mb.child(new Part(id)), q = new Part('q'); q.add('steel', cut(span(-w / 2, w / 2, bot - h, bot - 0.05, -d / 2, d / 2, 0.4), span(-w / 2 + 0.6, w / 2 - 0.6, bot - h - 2, bot - 2, -d / 2 + 0.6, d / 2 - 0.6))); q.add('plastic', span(-w / 2 + 1.4, w / 2 - 1.4, bot - h + 1.4, bot - 1.6, -0.9, 0.9)); for (let i = 0; i < n; i++) for (const m of [-1, 1]) q.add('gold', at(box(0.6, h - 4, 0.12), [(i - (n - 1) / 2) * (w - 4) / n, bot - h / 2 - 0.3, m * 0.97])); for (const [m, g] of q.mats) k.add(m, g, [x, 0, z], [0, turned ? Math.PI / 2 : 0, 0]); };
-  below('port-serial-1', -19, 38.5, 18, 6.4, 6, false, 13.4); below('port-serial-2', -47, 36.5, 12.4, 6.4, 4, true, 13.4); below('port-hi-speed', 36, -51.8, 25, 6.4, 18);
+  const below = (id, x, z, w, d, n, turned, h) => { const k = mb.child(new Part(id)), q = new Part('q'); q.add('steel', cut(span(-w / 2, w / 2, bot - h, bot - 0.05, -d / 2, d / 2, 0.4), span(-w / 2 + 0.6, w / 2 - 0.6, bot - h - 2, bot - 2, -d / 2 + 0.6, d / 2 - 0.6)));
+    q.add('plastic', cut(span(-w / 2 + 0.7, w / 2 - 0.7, bot - h + 1.4, bot - 1.6, -d / 2 + 0.7, d / 2 - 0.7), span(-w / 2 + 1.7, w / 2 - 1.7, bot - h - 1, bot - 4, -0.85, 0.85))); for (let i = 0; i < n; i++) for (const m of [-1, 1]) q.add('gold', at(box(n > 9 ? 0.6 : 1, h - 6.4, 0.12), [(i - (n - 1) / 2) * (w - 5) / (n - 1), bot - h / 2 - 1.2, m * 0.8])); for (const [m, g] of q.mats) k.add(m, g, [x, 0, z], [0, turned ? Math.PI / 2 : 0, 0]); }; // each takes a tongue or the edge of a circuit board, so they are slots with contacts down both sides
+  below('port-serial-1', -19, 38.5, 18, 6.4, 6, false, 13.4); below('port-serial-2', -47, 36.5, 12.4, 6.4, 4, true, 13.4); below('port-hi-speed', 36, -51.8, 24.6, 6.4, 18, false, 14.4);
   // P1, the plug that drops onto the power supply board below
   const p1 = mb.child(new Part('port-power')); p1.add('plastic', cut(span(-52.8, -45.2, bot - 8, bot - 0.05, -56, -26.6, 0.3), span(-51.6, -46.4, bot - 10, bot - 2, -54.4, -28.2))); for (let i = 0; i < 11; i++) for (const m of [-1, 1]) p1.add('tin', at(box(0.14, 6, 0.6), [-49 + m * 2.5, bot - 4.6, -53.5 + i * 2.45]));
   // chips underneath
