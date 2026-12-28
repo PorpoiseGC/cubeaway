@@ -49,6 +49,7 @@ swap('title', /<title>[^<]*<\/title>/, `<title>${TITLE}</title>\n<meta name="des
 swap('icon link', /<link rel="icon"[^>]*>/, ICON);
 swap('import map', /<script type="importmap">[^<]*<\/script>/, `<script type="importmap">${map}</script>`);
 swap('</head>', /<\/head>/, `<link rel="stylesheet" href="./site.css">\n${order.map(f => `<link rel="modulepreload" href="./${place(f)}">`).join('\n')}\n</head>`);
+swap('viewer script', /<script type="module" src="viewer\.js"><\/script>/, ''); // site.js starts it
 swap('</aside>', /<\/aside>/, `  <footer id="credits">Unofficial fan project. Not made, approved or supported by Nintendo or Laser Bear. <a href="./credits">Credits and licences</a> <button type="button" id="intro">Replay the intro</button></footer>\n</aside>\n<script src="./site.js"></script>\n<noscript>This page needs JavaScript to draw the model.</noscript>`);
 write('index.html', page);
 
@@ -76,7 +77,7 @@ if (pictures) {
   await new Promise(r => server.listen(0, '127.0.0.1', r)); let b;
   try {
     b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] }).catch((e) => fail(`Chrome is needed for the share image. Use --no-pictures to leave it out. ${e.message}`));
-    const p = await b.newPage({ viewport: { width: 1200, height: 630 }, colorScheme: 'light' }); const broken = new Promise((_, no) => p.on('pageerror', no)); broken.catch(() => {}); await p.goto(`http://127.0.0.1:${server.address().port}/`);
+    const p = await b.newPage({ viewport: { width: 1200, height: 630 }, colorScheme: 'light' }); const broken = new Promise((_, no) => p.on('pageerror', no)); broken.catch(() => {}); await p.goto(`http://127.0.0.1:${server.address().port}/#explore/`);
     await Promise.race([p.waitForFunction('window.ready', null, { timeout: 30000 }), broken]).catch(async (e) => fail(`the built page does not work. ${e.stack || e.message} ${await p.locator('#wait').textContent({ timeout: 500 }).catch(() => '')}`));
     await p.addStyleTag({ content: 'aside,#stagebar,#tip,#boot{display:none!important}body{display:block!important}#view{height:100vh!important}html.icon,html.icon body{background:transparent!important}' });
     const shoot = async (file, w, h, eye, at, apart, more = {}) => { await p.setViewportSize({ width: w, height: h }); await p.evaluate(([eye, at, apart, icon]) => { document.documentElement.classList.toggle('icon', icon); stage.floor.visible = !icon; gc.explode(apart); stage.controls.enableDamping = false; stage.controls.target.set(...at); stage.camera.position.set(...eye); stage.controls.update(); stage.draw(); }, [eye, at, apart, !!more.omitBackground]); await p.waitForTimeout(500); await p.screenshot({ path: join(OUT, file), ...more }); };
