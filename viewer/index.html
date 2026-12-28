@@ -15,7 +15,7 @@
     <label class="slide">Take apart<input id="explode" type="range" min="0" max="1" step="0.005" value="0"></label>
     <div class="row"><label><input type="checkbox" id="lid"> Lid open</label><label><input type="checkbox" id="xray"> See through case</label><label><input type="checkbox" id="disc"> Game disc</label><label><input type="checkbox" id="power"> Power on</label></div>
     <div class="row two"><label class="field">Colour<select id="colour"></select></label><label class="field">PicoLoader<select id="mod"><option value="none">Not fitted</option><option value="laserbear">Laser Bear kit</option><option value="solder">Soldered Pico</option><option value="solderless">Open module</option></select></label></div>
-    <fieldset><legend>Adapters underneath</legend><div class="row"><label><input type="checkbox" id="sd2sp2"> SD2SP2 ACE</label><label><input type="checkbox" id="eth2sp1"> ETH2SP1</label><label><input type="checkbox" id="gbplayer"> Game Boy Player</label></div><label class="field" id="gbcolour" hidden>Game Boy Player colour<select id="player"></select></label></fieldset>
+    <fieldset><legend>Adapters underneath</legend><div class="row"><label><input type="checkbox" id="sd2sp2"> SD2SP2 ACE</label><label><input type="checkbox" id="eth2sp1"> ETH2SP1</label><label><input type="checkbox" id="gbplayer"> Game Boy Player</label></div><div id="kits"></div></fieldset>
     <button id="mine">Show a Platinum with all three mods</button>
     <label class="field">Console version<select id="revision"></select></label><p id="boards" class="src"></p>
     <p class="hint">Click buttons, the lid, covers, adapters and screws to work them. Double-click a bigger part to take it out, and click it on the table to put it back.</p>

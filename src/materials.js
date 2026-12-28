@@ -19,15 +19,24 @@ export function materials(caseColour = 'indigo') {
   std('pcb', '#07482a', 0.42, 0.05); std('pcbDark', '#063a22', 0.42, 0.05); std('pcbBrown', '#b0713a', 0.6); std('pcbBlack', '#15171a', 0.4); std('pico', '#074d33', 0.4, 0.05);
   std('chip', '#1b1c1f', 0.55); std('ceramic', '#cfcac0', 0.6); std('lid', '#bfc1c0', 0.35, 0.8); std('tin', '#d3d5d6', 0.3, 0.9); std('solder', '#cfd2d4', 0.28, 0.9); std('capBody', '#b89a72', 0.6); std('resistor', '#1a1a1c', 0.5); std('blueCoil', '#3f6ea8', 0.5); std('paste', '#8f9499', 0.8);
   std('ribbon', '#e4e3dc', 0.55, 0, { side: THREE.DoubleSide }); std('ribbonOrange', '#a8502a', 0.45, 0, { side: THREE.DoubleSide }); std('wireRed', '#c4202a', 0.5); std('wireBlack', '#18181a', 0.6); std('wireGrey', '#8d8f92', 0.6); std('wireBlue', '#2b5fae', 0.5);
-  std('flex', '#b8661a', 0.36, 0.05, { side: THREE.DoubleSide }); std('printed', '#1b1c1e', 0.8); std('printedSilver', '#a7abb8', 0.5, 0.25); std('clear', '#e6edf2', 0.12, 0, { transparent: true, opacity: 0.42 }); std('ledLink', '#4f9a52', 0.35, 0, { emissive: '#35ff5a', emissiveIntensity: 0 }); std('ledData', '#c9b23c', 0.35, 0, { emissive: '#ffc21a', emissiveIntensity: 0 });
+  std('flex', '#b8661a', 0.36, 0.05, { side: THREE.DoubleSide }); std('printed', '#1b1c1e', 0.8); std('printSd2sp2', '#a7abb8', 0.5, 0.25); std('printEth2sp1', '#a7abb8', 0.5, 0.25); std('clear', '#e6edf2', 0.12, 0, { transparent: true, opacity: 0.42 }); std('ledLink', '#4f9a52', 0.35, 0, { emissive: '#35ff5a', emissiveIntensity: 0 }); std('ledData', '#c9b23c', 0.35, 0, { emissive: '#ffc21a', emissiveIntensity: 0 });
   std('flexBlack', '#101013', 0.62, 0, { envMapIntensity: 0.6, side: THREE.DoubleSide });
   std('led', '#e08a1e', 0.3, 0, { emissive: '#ff8a10', emissiveIntensity: 0 }); std('ledGreen', '#c8d8c8', 0.3, 0, { emissive: '#35ff5a', emissiveIntensity: 0 }); std('discFace', '#e9eaec', 0.2, 0.35); std('discRing', '#cfd4de', 0.08, 0.7);
   flat('silk', '#d9cf5c'); flat('silkWhite', '#f2f2ee'); flat('mask', '#8f8128', 0.5); flat('trace', '#0f6a3a', 0.4); flat('traceDark', '#0a5630', 0.4); flat('pad', '#cdb25a', 0.32, 0.85); flat('padTin', '#d4d6d7', 0.3, 0.9); flat('flexBlackTrace', '#1f1f25', 0.6); flat('flexTrace', '#8f4a10', 0.4, 0.2); flat('flexPad', '#e6bd58', 0.28, 0.9); flat('flexMesh', '#994d14', 0.45, 0.1);
   flat('sticker', '#ecebe6', 0.7); flat('label', '#3a3c44', 0.6); flat('ink', '#e9eaec', 0.6); flat('inkGrey', '#8b8e96', 0.6); flat('inkDark', '#26272b', 0.7); flat('embossDark', '#08080a', 0.7, 0, { transparent: true, opacity: 0.62 }); flat('wireBlueFlat', '#3a55b8', 0.6); flat('emboss', '#000000', 0.6, 0, { transparent: true, opacity: 0.28 }); flat('chipInk', '#b9bcbf', 0.7); flat('chipInkDark', '#4a4844', 0.8); flat('seam', '#000000', 0.95, 0, { transparent: true, opacity: 0.6 }); flat('blueInk', '#5db6d6', 0.6);
   for (const k in M) M[k].name = k;
-  setCase(M, caseColour); setPlayer(M, 'black'); return M;
+  setCase(M, caseColour); for (const k in KITS) setKit(M, k, caseColour); return M;
 }
-/** Recolour the Game Boy Player. It was made in the same four colours as the console. */
-export function setPlayer(M, name) { const c = CASES[name] || CASES.black; M.player.color.set(c.shell); M.player.metalness = c.metal; M.player.roughness = c.rough + 0.08; }
+/** The colours Laser Bear prints its two adapters in, each under the console colour it is sold to go with. The shop says purple and silver are close to Indigo and Platinum, not exact. Shades are judged from the product photos. */
+export const PRINTS = {
+  indigo: { name: 'Purple', shell: '#6a3fb0', metal: 0, rough: 0.55 },
+  black: { name: 'Black', shell: '#222224', metal: 0, rough: 0.7 },
+  platinum: { name: 'Silver', shell: '#a7abb8', metal: 0.25, rough: 0.5 },
+  spice: { name: 'Orange', shell: '#cc6a0c', metal: 0, rough: 0.55 },
+};
+/** What fits underneath: the material each is made of, and the colours it comes in. The Game Boy Player came in the console's own four. */
+export const KITS = { sd2sp2: { material: 'printSd2sp2', colours: PRINTS }, eth2sp1: { material: 'printEth2sp1', colours: PRINTS }, gbplayer: { material: 'player', colours: Object.fromEntries(Object.entries(CASES).map(([k, c]) => [k, { ...c, rough: c.rough + 0.08 }])) } };
+/** Recolour one of KITS. */
+export function setKit(M, kit, name) { const { material, colours } = KITS[kit], c = colours[name] || colours.indigo, m = M[material]; m.color.set(c.shell); m.metalness = c.metal; m.roughness = c.rough; }
 /** Recolour the case. Accepts a name from CASES. */
 export function setCase(M, name) { const c = CASES[name] || CASES.indigo; M.shell.color.set(c.shell); M.shellInner.color.set(c.shell).multiplyScalar(0.3); M.shell.metalness = c.metal; M.shell.roughness = c.rough; M.rearPlastic.color.set(c.rear || c.shell); M.rearPlastic.metalness = c.metal; M.front.color.set(c.front); M.door.color.set(c.door); M.button.color.set(c.button); M.button2.color.set(c.shell); M.button2.metalness = c.metal; M.button2.roughness = c.rough; }

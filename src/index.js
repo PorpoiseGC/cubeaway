@@ -1,6 +1,6 @@
 // The whole console as one Three.js group. Every part is a named group you can move, hide or highlight. See README.md.
 import * as THREE from 'three';
-import { materials, setCase, setPlayer, CASES } from './materials.js';
+import { materials, setCase, setKit, CASES, KITS } from './materials.js';
 import { buildShell } from './shell.js';
 import { buildBoard } from './board.js';
 import { buildShields, buildHeatsink, buildPliers, bendTab } from './shields.js'; import { buildTray } from './tray.js'; export { TRAY } from './tray.js';
@@ -10,7 +10,7 @@ import { buildFront } from './front.js';
 import { buildPicoLoader } from './picoloader.js';
 import { buildAdapters, ADAPTERS } from './adapters.js'; export { ADAPTERS };
 import { band, wire } from './kit.js'; import { LID } from './lid.js'; export { LID, swing, pressed } from './lid.js';
-export { CASES };
+export { CASES, KITS };
 export { createProcedure, PACE } from './procedure.js';
 export { createTeardown } from './teardown.js'; export { clearView, sight, blend, accelerate } from './view.js';
 /** From drive screw 2's hole to the storage hole on the side of the soldered mount. */
@@ -51,6 +51,7 @@ export function createGameCube({ console: D, picoloader: P, parts: info, colour 
   const some = []; root.traverse(o => { if (o.userData.rev) some.push([o, o.parent, (r) => o.userData.rev.includes(r)]); }); for (const [id, k] of [['port-av-digital', 'digital'], ['port-serial-2', 'serial2'], ['sd2sp2', 'serial2'], ['microsd', 'serial2']]) some.push([parts.get(id), parts.get(id).parent, (r) => D.revisions[r][k]]);
 
   const flap = parts.get('shield-tab').children.find(o => o.isMesh); flap.userData.bends = true; let bent = 0;
+  let shade = colour; const kitShade = {};
   const has = (id) => { const o = parts.get(id); if (!o) throw new Error(`No part called "${id}"`); return o; };
   // Parts that sit on the free end of a flex cable. They swing with it when the cable is routed.
   const RIDERS = { solder: ['flex', ['pico', 'pico-solder', 'mount', 'diode', 'screw-pico-1', 'screw-pico-2']], solderless: ['flex-solderless', ['module', 'mount-solderless', 'spacer', 'screw-module']], laserbear: ['flex-laserbear', ['board-laserbear', 'mount-laserbear', 'screw-laserbear']] }, rides = new Map(), offsets = new Map(), UP = v(0, 1, 0);
@@ -73,7 +74,9 @@ export function createGameCube({ console: D, picoloader: P, parts: info, colour 
     /** Take everything apart along the directions in parts.json. t is 0 to 1. */
     explode(t) { api.fit(api.mod); for (const [id, o] of parts) { const e = info?.parts?.[id]?.explode; if (e) { api.place(id, { move: e.map(q => q * t) }); } } updateRibbon(); },
     reset() { for (const id of parts.keys()) api.place(id); api.lid(0); api.flex({ fold: 1, route: 1 }); api.fit(api.mod); updateRibbon(); },
-    colour(name) { setCase(M, name); }, playerColour(name) { setPlayer(M, name); },
+    colour(name) { setCase(M, name); shade = name; for (const k in KITS) if (!kitShade[k]) setKit(M, k, name); },
+    /** The colour of the Game Boy Player or an adapter (a key of KITS): a name from its colours, or 'match' to follow the console, which is how each starts. */
+    kitColour(kit, name) { kitShade[kit] = name === 'match' ? null : name; setKit(M, kit, kitShade[kit] || shade); },
     /** How much higher the console stands because of what is under it, in mm. */
     get lift() { return Object.entries(ADAPTERS).reduce((n, [id, a]) => n + (a.lift && has(id).visible && api.exists(id) ? a.lift : 0), 0); },
     light(on) { M.led.emissiveIntensity = on ? 2.4 : 0; M.lamp.emissiveIntensity = on ? 1.1 : 0; M.ledLink.emissiveIntensity = M.ledData.emissiveIntensity = on && has('network-cable').visible ? 2 : 0; }, picoLight(on) { M.ledGreen.emissiveIntensity = on ? 2.6 : 0; },

@@ -2,7 +2,7 @@
 // Address options: #explore/<part id> or #guide/<solder|solderless>/<step number>.
 import * as THREE from 'three';
 import { createStage } from './stage.js';
-import { createGameCube, createProcedure, createTeardown, clearView, accelerate, ADAPTERS, CASES, LID, TRAY, swing as swinging, pressed } from '../src/index.js';
+import { createGameCube, createProcedure, createTeardown, clearView, accelerate, ADAPTERS, CASES, KITS, LID, TRAY, swing as swinging, pressed } from '../src/index.js';
 const $ = (id) => document.getElementById(id), el = (tag, text, props = {}) => Object.assign(document.createElement(tag), { textContent: text ?? '' }, props);
 const load = (f) => fetch(`../data/${f}.json`).then(r => { if (!r.ok) throw new Error(`${f}.json did not load`); return r.json(); });
 let stage, gc, info, guide;
@@ -12,7 +12,9 @@ $('wait').remove(); stage.scene.add(gc.root); gc.show('disc', false); accelerate
 const HOME = [[235, 250, 430], [0, 52, 0]]; let speed = 1, mode = 'explore', picked = null, running = 0, step = 1, proc = null;
 
 // ---- explore ----
-for (const [k, c] of Object.entries(CASES)) $('colour').append(el('option', c.name, { value: k })), $('player').append(el('option', c.name, { value: k, selected: k === 'black' }));
+for (const [k, c] of Object.entries(CASES)) $('colour').append(el('option', c.name, { value: k }));
+const KIT_NAMES = { sd2sp2: 'SD2SP2', eth2sp1: 'ETH2SP1', gbplayer: 'Game Boy Player' }, kitMenus = {};
+for (const [kit, { colours }] of Object.entries(KITS)) { const menu = kitMenus[kit] = el('select', '', { id: `${kit}-colour` }), field = el('label', `${KIT_NAMES[kit]} colour`, { className: 'field', hidden: true }); menu.append(el('option', kit === 'gbplayer' ? 'Same as the console' : 'Closest to the console', { value: 'match' }), ...Object.entries(colours).map(([k, c]) => el('option', c.name, { value: k }))); menu.onchange = () => { gc.kitColour(kit, menu.value); pick(picked); stage.draw(); }; field.append(menu); $('kits').append(field); }
 const visible = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
 const say = (text) => { $('say').textContent = text; }, name = (id) => info.parts[id]?.name || id, lc = (s) => /^.[A-Z0-9]/.test(s) || /^[A-Z][a-z]*[A-Z]/.test(s) || /^\w+ (Speed|Port|Boy)\b/.test(s) ? s : s[0].toLowerCase() + s.slice(1);
 let skipping = false, busy = false, lidOn = 0, note = '', fitted = []; const flaps = new Map();
@@ -27,6 +29,7 @@ function deed(id) {
   if (id === 'spindle' && lidOn && !tear.isOut('drive')) return { label: 'Put a disc in', now: true, run: () => { $('disc').checked = true; gc.show('disc', true); pick('disc'); } };
   if (id.startsWith('door-slot')) return { label: flaps.get(id) ? 'Close the flap' : 'Push the flap in', now: true, run: async () => { const a = flaps.get(id) || 0, b = a ? 0 : 1, o = gc.parts.get(id); flaps.set(id, b); await stage.animate(0.45, (k) => { o.rotation.x = (a + (b - a) * k) * 1.35; }); } };
   if (id === 'gbplayer-eject' && !taken && visible(gc.parts.get('game-pak')) && !tear.isOut('game-pak') && !tear.isOut('gbplayer')) return { label: 'Eject the cartridge', now: true, run: () => slide(id, () => doPlan(['game-pak'])) };
+  if (tear.captive(id)) return tear.isOut('gbplayer') ? null : { label: tear.isLoose(id) ? 'Tighten it' : 'Loosen it', now: true, run: async () => { if (!tear.over) await turnOver(1); const c = tear.captive(id), w = clearView(gc, id, { way: new THREE.Vector3(0, 1, 0), len: 10, near: { eye: stage.camera.position.toArray(), at: stage.controls.target.toArray() } }); await stage.fly(w.eye, w.at, 0.7); await stage.animate(1.4, (k) => c.step(k)); } };
   if (!tear.can(id)) return null; const screw = id.startsWith('screw'), cover = id.startsWith('cover-'), extra = Object.values(ADAPTERS).some(a => a.extra === id), plug = extra || id in ADAPTERS;
   return { label: screw ? (taken ? 'Screw it back in' : 'Unscrew it') : taken ? (id === 'gbplayer' ? 'Fit it again' : id === 'game-pak' ? 'Put it in' : plug ? 'Plug it in' : 'Put it back') : id === 'microsd' ? 'Take the card out' : id === 'game-pak' ? 'Take the cartridge out' : id === 'gbplayer' ? 'Take it off' : plug ? 'Unplug it' : cover ? 'Take the cover off' : 'Take it out', now: screw || cover || plug || taken, blocked: tear.before(id), run: () => doPlan(tear.before(id).length ? tear.plan(id) : [id]) };
 }
@@ -59,7 +62,7 @@ async function fitAdapter(id, on) {
   if (again && tear.isOut('gbplayer')) await doPlan(tear.plan(again));
   await turnOver(0); stage.fly(...HOME, 0.8);
 }
-const tidy = () => { fitted = Object.keys(ADAPTERS).filter(k => visible(gc.parts.get(k)) && !tear.isOut(k)); for (const k in ADAPTERS) { $(k).checked = fitted.includes(k); $(k).disabled = !gc.exists(k); } $('gbcolour').hidden = !visible(gc.parts.get('gbplayer')); gc.light($('power').checked);  $('tidy').disabled = !tear.out.size && !tear.over; $('over').textContent = tear.over ? 'Turn it upright' : 'Turn it over'; };
+const tidy = () => { fitted = Object.keys(ADAPTERS).filter(k => visible(gc.parts.get(k)) && !tear.isOut(k)); for (const k in ADAPTERS) { $(k).checked = fitted.includes(k); $(k).disabled = !gc.exists(k); } for (const k in kitMenus) kitMenus[k].parentElement.hidden = !visible(gc.parts.get(k)); gc.light($('power').checked);  $('tidy').disabled = !tear.out.size && !tear.over; $('over').textContent = tear.over ? 'Turn it upright' : 'Turn it over'; };
 /** Straight back to a whole console, with nothing moving. */
 function restore() { running++; tear.reset(); gc.adapt(fitted); for (const [id] of flaps) gc.parts.get(id).rotation.x = 0; flaps.clear(); say(''); tidy(); }
 function pick(id, look) {
@@ -74,12 +77,12 @@ function list(q = '') { const box = $('list'); box.replaceChildren(); q = q.trim
 let apart = -1; function setExplore() { const x = +$('explode').value; if (x !== apart) { if (tear.out.size || tear.over) restore(); gc.explode(x); apart = x; } lidOn = $('lid').checked && x < 0.02 ? 1 : 0; gc.lid(lidOn); gc.show('disc', $('disc').checked); gc.xray($('xray').checked); gc.light($('power').checked); gc.picoLight($('power').checked); $('lid').disabled = x >= 0.02; stage.draw(); }
 let framed = 0; $('explode').oninput = () => { const x = +$('explode').value; if (Math.abs(x - framed) > 0.12 || (x === 0 && framed)) { framed = x; stage.fly([HOME[0][0] * (1 + x * 0.75), HOME[0][1] * (1 + x * 0.35), HOME[0][2] * (1 + x * 0.75)], [0, 52 + x * 58, 0], 0.7); } setExplore(); };
 for (const k in ADAPTERS) $(k).onchange = async () => { const on = $(k).checked; if (busy) { $(k).checked = !on; return; } if (+$('explode').value) { $('explode').value = 0; framed = 0; setExplore(); } busy = true; document.body.classList.add('busy'); pick(k); try { await fitAdapter(k, on); } finally { busy = false; skipping = false; $('skip').hidden = true; document.body.classList.remove('busy'); if (mode === 'explore') { tidy(); pick(on ? k : null); } } };
-$('mine').onclick = () => { if (busy) return; $('colour').value = 'platinum'; $('mod').value = 'laserbear'; $('revision').value = 'DOL-001'; $('explode').value = 0; restore(); pick(null); gc.colour('platinum'); gc.revise('DOL-001'); gc.fit('laserbear'); gc.adapt(['sd2sp2', 'eth2sp1']); apart = -1; tidy(); setExplore(); list($('find').value); stage.fly([330, 200, 400], [20, 48, 0], 0.8); };
+$('mine').onclick = () => { if (busy) return; $('colour').value = 'platinum'; for (const k in kitMenus) { kitMenus[k].value = 'match'; gc.kitColour(k, 'match'); } $('mod').value = 'laserbear'; $('revision').value = 'DOL-001'; $('explode').value = 0; restore(); pick(null); gc.colour('platinum'); gc.revise('DOL-001'); gc.fit('laserbear'); gc.adapt(['sd2sp2', 'eth2sp1']); apart = -1; tidy(); setExplore(); list($('find').value); stage.fly([330, 200, 400], [20, 48, 0], 0.8); };
 for (const id of ['xray', 'disc', 'power']) $(id).onchange = setExplore; $('lid').onchange = swing;
 $('over').onclick = async () => { if (busy) return; busy = true; if (+$('explode').value) { $('explode').value = 0; setExplore(); } await turnOver(tear.over ? 0 : 1); busy = false; tidy(); pick(picked); };
 $('skip').onclick = () => { skipping = true; $('skip').hidden = true; };
 $('tidy').onclick = () => { restore(); busy = false; pick(null); setExplore(); stage.fly(...HOME, 0.8); };
-$('player').onchange = () => { gc.playerColour($('player').value); stage.draw(); }; $('colour').onchange = () => { gc.colour($('colour').value); pick(picked); }; for (const [k, r] of Object.entries(gc.data.revisions)) $('revision').append(el('option', r.name, { value: k })); $('revision').onchange = () => { restore(); pick(null); gc.revise($('revision').value); tidy(); $('boards').textContent = `Boards: ${gc.data.revisions[gc.revision].boards}`; list($('find').value); setExplore(); }; $('boards').textContent = `Boards: ${gc.data.revisions[gc.revision].boards}`;
+$('colour').onchange = () => { gc.colour($('colour').value); pick(picked); }; for (const [k, r] of Object.entries(gc.data.revisions)) $('revision').append(el('option', r.name, { value: k })); $('revision').onchange = () => { restore(); pick(null); gc.revise($('revision').value); tidy(); $('boards').textContent = `Boards: ${gc.data.revisions[gc.revision].boards}`; list($('find').value); setExplore(); }; $('boards').textContent = `Boards: ${gc.data.revisions[gc.revision].boards}`;
 $('mod').onchange = () => { restore(); pick(null); gc.fit($('mod').value); apart = -1; setExplore(); list($('find').value); }; $('find').oninput = () => list($('find').value);
 let spinning = false; const spin = () => { const on = mode === 'explore' && $('power').checked && !matchMedia('(prefers-reduced-motion: reduce)').matches; if (on && !spinning) { spinning = true; stage.tasks.add((dt) => { if (!(mode === 'explore' && $('power').checked)) { spinning = false; return false; } gc.parts.get('fan-rotor').rotation.x += dt * 14; const d = gc.parts.get('disc'); if (d.visible) d.rotation.y -= dt * 20; }); } }; $('power').addEventListener('change', spin);
 // ---- pointing and clicking. One click works buttons, lids, covers and screws. Anything bigger is selected first, and a double click or the button in the panel takes it out ----

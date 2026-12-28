@@ -14,13 +14,13 @@ export function buildAdapters(D) {
   // ---- SD2SP2 ACE: a printed cover that carries the circuit board, with a tower around the plug ----
   { const k = out.sd2sp2 = new Part('sd2sp2'), c = U['cover-serial-2'], o = c.outline, [px, pz] = [-47, 36.5], screws = [19.6, pz - 8.2, pz + 8.2], r = D.covers.groove.r - 0.35;
     const [plate, ...clip] = tabbed(ext('y', o, FLOOR, 2.5, { bevel: 0.2 }), c.tabs, FLOOR); let tray = plate; for (const z of screws) tray = cut(tray, hole(px, z, 1.7));
-    const notch = span(px - 5.4, px + 5.4, 0, 9, 10, 21.9); k.add('printedSilver', tray, ...clip, cut(ext('y', shrink(o, 0.05), 2.4, 3.7, { holes: [shrink(o, 1.5)] }), notch));
+    const notch = span(px - 5.4, px + 5.4, 0, 9, 10, 21.9); k.add('printSd2sp2', tray, ...clip, cut(ext('y', shrink(o, 0.05), 2.4, 3.7, { holes: [shrink(o, 1.5)] }), notch));
     // the half-round end that fills the groove in the side of the case, with the card slot through it
-    const end = [...arcPts(z0, FLOOR, r, 0, 180, 40)]; k.add('printedSilver', cut(ext('x', end, -74.6, -72.6, { bevel: 0.2 }), span(-80, -70, 4.2, 6.2, z0 - 6.2, z0 + 6.2, 0.3)), span(-72.4, -70, 0.3, 2, z0 - 7, z0 + 7, 0.6));
+    const end = [...arcPts(z0, FLOOR, r, 0, 180, 40)]; k.add('printSd2sp2', cut(ext('x', end, -74.6, -72.6, { bevel: 0.2 }), span(-80, -70, 4.2, 6.2, z0 - 6.2, z0 + 6.2, 0.3)), span(-72.4, -70, 0.3, 2, z0 - 7, z0 + 7, 0.6));
     // the tower: eight-sided, open right through, standing on two legs either side of the pins
     const eight = (a, b, q) => [[-a + q, -b], [a - q, -b], [a, -b + q * 1.3], [a, b - q * 1.3], [a - q, b], [-a + q, b], [-a, b - q * 1.3], [-a, -b + q * 1.3]].map(([x, z]) => [px + x, pz + z]), bore = rect(px - 3.8, px + 3.8, pz - 6.9, pz + 6.9, 0.4);
-    k.add('printedSilver', ext('y', eight(5.7, 10.4, 3.2), 9, TOP, { holes: [bore], bevel: 0.25 }), ...[-1, 1].map(s => cut(ext('y', eight(5.7, 10.4, 3.2), 3.75, 9.05), span(px - 9, px + 9, 0, 12, s > 0 ? pz - 20 : pz - 6.1, s > 0 ? pz + 6.1 : pz + 20))));
-    k.add('printedSilver', cut(span(px - 3.4, px + 3.4, 2.45, 8, 18.2, 22, 0.2), hole(px, screws[0], 0.75))); // the foot of the clip, which the first screw goes into
+    k.add('printSd2sp2', ext('y', eight(5.7, 10.4, 3.2), 9, TOP, { holes: [bore], bevel: 0.25 }), ...[-1, 1].map(s => cut(ext('y', eight(5.7, 10.4, 3.2), 3.75, 9.05), span(px - 9, px + 9, 0, 12, s > 0 ? pz - 20 : pz - 6.1, s > 0 ? pz + 6.1 : pz + 20))));
+    k.add('printSd2sp2', cut(span(px - 3.4, px + 3.4, 2.45, 8, 18.2, 22, 0.2), hole(px, screws[0], 0.75))); // the foot of the clip, which the first screw goes into
     for (const z of screws) k.add('screwDark', at(screwGeometry({ head: 1.65, headHeight: 0.8, thread: 0.8, length: 4.6 }), [px, 2.45, z], [PI, 0, 0]));
     const b = k.child(new Part('sd2sp2-board')), top = 3.65, inner = shrink(o, 1.7); let pcb = cut(ext('y', inner, 2.6, top), span(px - 5.6, px + 5.6, 0, 9, 10, 23.6), span(-80, -72.5, 0, 9, 0, 60)); for (const z of screws.slice(1)) pcb = cut(pcb, hole(px, z, 1.75)); b.add('pcbBlack', pcb);
     // microSD socket, with its mouth toward the slot
@@ -38,13 +38,13 @@ export function buildAdapters(D) {
   // ---- ETH2SP1: a printed box that fills the whole bay, with a network socket at the case's right side ----
   { const k = out.eth2sp1 = new Part('eth2sp1'), c = U['cover-serial-1'], [px, pz] = [-19, 38.5], JZ = 38.2, wallT = 1.4;
     const body = [[-29.9, 18.9], [57.2, 18.9], [66.2, 28.2], [74.6, 28.2], [74.6, 48.3], [59.8, 48.3], [53.6, 54.5], [-29.9, 54.5]], tabX = c.tabs[0][0], bay = (g) => [span(tabX - 5.9 - g, tabX + 5.9 + g, 3.3, 30, 51.4 - g, 70), span(tabX - 5.9 - g, tabX + 5.9 + g, 3.3, 30, 5, 24.1 + g)];
-    const [plate, ...clip] = tabbed(ext('y', c.outline, FLOOR, 3.6, { bevel: 0.3 }), c.tabs, FLOOR); k.add('printedSilver', plate, ...clip);
+    const [plate, ...clip] = tabbed(ext('y', c.outline, FLOOR, 3.6, { bevel: 0.3 }), c.tabs, FLOOR); k.add('printEth2sp1', plate, ...clip);
     // the walls step in around the two clips
     let walls = cut(ext('y', body, 3.5, 16.9), ...bay(0)); walls = cut(walls, cut(ext('y', shrink(body, wallT), 3.4, 20), ...bay(wallT))); walls = cut(walls, span(70, 80, 4, 17.6, JZ - 8.1, JZ + 8.1), ...[[-22, 1], [38, 1], [-22, -1], [40, -1]].map(([x, s]) => span(x - 2.2, x + 2.2, 12, 14.4, s > 0 ? 52 : 17, s > 0 ? 58 : 21)));
-    for (const s of [-1, 1]) { const z = s > 0 ? 54.5 : 18.9, near = Math.min(z, z - s * 1.2), far = Math.max(z, z - s * 1.2); walls = cut(walls, span(12, 28, 5, 15.4, s > 0 ? z - 0.7 : z - 3, s > 0 ? z + 3 : z + 0.7)); k.add('printedSilver', ...[17.2, 21.8].map(x => span(x, x + 1.4, 4.6, 15.6, near + 0.05, far - 0.05, 0.3))); }
-    k.add('printedSilver', walls, span(69.6, 72, 0.3, 2, JZ - 7, JZ + 7, 0.6)); // the ridge you pull it out by
-    k.add('printedSilver', span(-12, -9.6, 3.55, 11, 35, 42), span(-26.5, -24.6, 3.55, 9, 34.4, 42.6), span(-13.4, -11.9, 3.55, 9, 34.4, 42.6)); // what holds the plug upright
-    const lid = k.child(new Part('eth2sp1-lid')); let l = cut(ext('y', shrink(body, 0.05), 16.95, TOP, { bevel: 0.3 }), ...bay(0.05), span(px - 10, px + 10, 10, 30, pz - 4, pz + 4)); lid.add('printedSilver', l);
+    for (const s of [-1, 1]) { const z = s > 0 ? 54.5 : 18.9, near = Math.min(z, z - s * 1.2), far = Math.max(z, z - s * 1.2); walls = cut(walls, span(12, 28, 5, 15.4, s > 0 ? z - 0.7 : z - 3, s > 0 ? z + 3 : z + 0.7)); k.add('printEth2sp1', ...[17.2, 21.8].map(x => span(x, x + 1.4, 4.6, 15.6, near + 0.05, far - 0.05, 0.3))); }
+    k.add('printEth2sp1', walls, span(69.6, 72, 0.3, 2, JZ - 7, JZ + 7, 0.6)); // the ridge you pull it out by
+    k.add('printEth2sp1', span(-12, -9.6, 3.55, 11, 35, 42), span(-26.5, -24.6, 3.55, 9, 34.4, 42.6), span(-13.4, -11.9, 3.55, 9, 34.4, 42.6)); // what holds the plug upright
+    const lid = k.child(new Part('eth2sp1-lid')); let l = cut(ext('y', shrink(body, 0.05), 16.95, TOP, { bevel: 0.3 }), ...bay(0.05), span(px - 10, px + 10, 10, 30, pz - 4, pz + 4)); lid.add('printEth2sp1', l);
     // inside: the network socket, its board, and an orange cable to the plug
     const b = k.child(new Part('eth2sp1-board')), jack = [53.4, 74.4], y0 = 4.05, y1 = 16.9, open = [-5.9, 5.9]; let metal = cut(span(jack[0], jack[1], y0, y1, JZ - 8, JZ + 8, 0.3), span(jack[0] + 0.5, jack[1] + 3, y0 + 0.5, y1 - 0.5, JZ - 7.5, JZ + 7.5)); b.add('steel', metal);
     let guts = span(jack[0] + 0.55, jack[1] - 0.5, y0 + 0.55, y1 - 0.55, JZ - 7.45, JZ + 7.45); guts = cut(guts, span(60, 80, y0 + 3.6, y1 - 1.6, JZ + open[0], JZ + open[1]), span(60, 80, y0 + 1.2, y0 + 3.7, JZ - 3.2, JZ + 3.2), ...[-1, 1].map(s => span(73, 80, y0 + 0.9, y0 + 3.3, JZ + s * 5.6 - 1.7, JZ + s * 5.6 + 1.7))); b.add('plastic', guts);

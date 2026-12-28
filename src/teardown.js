@@ -3,12 +3,12 @@ import * as THREE from 'three'; import { ADAPTERS } from './adapters.js'; import
 const V = (...a) => new THREE.Vector3(...a), screws = (p, a, b = a) => Array.from({ length: b - a + 1 }, (_, i) => `screw-${p}-${a + i}`);
 /** What must be off before a part can come out. A part that is not listed is fixed to another part and only comes out with it. */
 const NEEDS = {
-  'cover-serial-1': ['gbplayer'], 'cover-serial-2': ['gbplayer'], ...Object.fromEntries(Object.entries(ADAPTERS).flatMap(([id, a]) => [[id, id === 'gbplayer' ? [a.extra] : [a.extra, 'gbplayer']], [a.extra, []]])), 'cover-hi-speed': [], 'shell-top': screws('case', 1, 4), 'handle': ['shell-top'], 'jewel': [], 'button-open': ['shell-top'], 'button-reset': ['shell-top'], 'button-power': ['shell-top'],
+  'cover-serial-1': ['gbplayer'], 'cover-serial-2': ['gbplayer'], ...Object.fromEntries(Object.entries(ADAPTERS).flatMap(([id, a]) => [[id, id === 'gbplayer' ? [a.extra] : [a.extra, 'gbplayer']], [a.extra, []]])), 'cover-hi-speed': [], 'gbplayer-lid': ['gbplayer', ...screws('player', 1, 8)], 'gbplayer-shield': ['gbplayer-lid'], 'gbplayer-board': ['gbplayer-shield'], 'gbplayer-shield-lower': ['gbplayer-board'], 'gbplayer-eject': ['gbplayer-shield-lower'], 'shell-top': screws('case', 1, 4), 'handle': ['shell-top'], 'jewel': [], 'button-open': ['shell-top'], 'button-reset': ['shell-top'], 'button-power': ['shell-top'],
   'front-panel': ['shell-top'], 'front-board': ['front-panel'], 'battery': ['front-board'], 'rear-panel': ['shell-top'], 'fan-assembly': ['rear-panel', ...screws('drive', 6, 7)], 'fan-rotor': ['fan-assembly'],
   'ground-strip-a': screws('slot', 1, 2), 'ground-strip-b': screws('slot', 3, 4), 'drive': ['front-panel', 'fan-assembly', 'ground-strip-a', 'ground-strip-b', ...screws('drive', 1, 10), ...screws('hidden', 1, 4)], 'shield-top': ['drive'],
   'drive-mechanism': ['drive'], 'spindle': ['drive-mechanism'], 'laser': ['drive-mechanism'], 'drive-board': ['drive', 'drive-chassis'], 'drive-chassis': ['drive'], 'lid-switches': ['drive'],
   'heatsink': screws('heatsink', 1, 6), 'motherboard': ['heatsink'], 'shield-base': ['motherboard'], 'regulator': ['shield-base'], 'regulator-cage': ['shield-base'], 'shield-bottom': ['motherboard'],
-  ...Object.fromEntries([...screws('case', 1, 4).map(k => [k, ['gbplayer']]), ...screws('drive', 1, 10).map(k => [k, ['shell-top']]), ...screws('hidden', 1, 4).map(k => [k, ['fan-assembly']]), ...screws('slot', 1, 4).map(k => [k, ['front-panel']]), ...screws('heatsink', 1, 6).map(k => [k, ['shield-top']])]),
+  ...Object.fromEntries([...screws('case', 1, 4).map(k => [k, ['gbplayer']]), ...screws('player', 1, 8).map(k => [k, ['gbplayer']]), ...screws('drive', 1, 10).map(k => [k, ['shell-top']]), ...screws('hidden', 1, 4).map(k => [k, ['fan-assembly']]), ...screws('slot', 1, 4).map(k => [k, ['front-panel']]), ...screws('heatsink', 1, 6).map(k => [k, ['shield-top']])]),
 };
 /** Screws that cannot go straight up, because a cable crosses above them: first so far up, then so far sideways. */
 const AROUND = { 'screw-drive-7': [14, -11] };
@@ -21,7 +21,7 @@ const LIES = { gbplayer: new THREE.Quaternion(), 'game-pak': new THREE.Quaternio
 const UNDER = /^(cover-|screw-case|sd2sp2$|eth2sp1$|gbplayer$)/, ease = (t) => t * t * t * (t * (6 * t - 15) + 10), clamp = THREE.MathUtils.clamp, FLIP = new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), Math.PI); let TOP = 112;
 
 export function createTeardown(gc) {
-  const tray = createTray(gc), TRAY = 'screw-tray', out = new Map(), spots = new Map(), here = (id) => gc.parts.has(id) && gc.exists(id) && id in NEEDS, kids = {}; for (const [id, l] of Object.entries(NEEDS)) for (const n of l) (kids[n] ||= []).push(id); let over = 0;
+  const loose = new Set(), tray = createTray(gc), TRAY = 'screw-tray', out = new Map(), spots = new Map(), here = (id) => gc.parts.has(id) && gc.exists(id) && id in NEEDS, kids = {}; for (const [id, l] of Object.entries(NEEDS)) for (const n of l) (kids[n] ||= []).push(id); let over = 0;
   const present = (id) => { for (let o = gc.parts.get(id); o && o !== gc.root; o = o.parent) if (!o.visible) return false; return here(id); };
   const isOut = (id) => out.has(id), before = (id) => [...(isOut(id) && SWAP[id] && !isOut(SWAP[id]) && present(SWAP[id]) ? [SWAP[id]] : []), ...(isOut(id) ? kids[id] || [] : NEEDS[id] || []).filter(k => here(k) && (isOut(id) ? isOut(k) && !(id === 'gbplayer' && SWAP[k] && !isOut(SWAP[k]) && present(SWAP[k])) : !isOut(k) && present(k)))];
   /** Everything to do, in order, to take a part out or put it back. The part itself is last. */
@@ -46,21 +46,23 @@ export function createTeardown(gc) {
     const marks = [0]; for (let i = 1; i < path.length; i++) marks.push(marks[i - 1] + path[i].distanceTo(path[i - 1])); const L = marks.at(-1), cap = CAPTIVE[id], sec = screw ? 3.1 : clamp(L / 330, 1.1, 2.2) + (cap ? 1.8 : 0), turn = 0.45, THREAD = AROUND[id]?.[0] ?? 26; if (!taking) out.get(id).world = null; cables();
     const where = (d) => { let i = 1; while (i < path.length - 1 && marks[i] < d) i++; const l = marks[i] - marks[i - 1]; return path[i - 1].clone().lerp(path[i], l ? clamp((d - marks[i - 1]) / l, 0, 1) : 1); };
     return { id, sec, screw, taking, way: dir, rise: screw ? 26 : rise, step(t) { const u = taking ? t : 1 - t, q = seat.q.clone(); let d; if (screw) { d = u < turn ? ease(u / turn) * THREAD : THREAD + ease((u - turn) / (1 - turn)) * (L - THREAD); q.slerp(table.q, clamp((d - marks.at(-3)) / (marks.at(-2) - marks.at(-3)), 0, 1)); // it only tips over once it is above everything
-        q.multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), Math.min(u / turn, 1) * Math.PI * 6)); } else { const w = cap ? clamp((u - cap.part) / (1 - cap.part), 0, 1) : u; if (cap) { const k = clamp(u / cap.part, 0, 1); for (const n of cap.ids) { const c = gc.parts.get(n); c.position.y = gc.home(n).y - cap.drop * k; c.rotation.y = k * Math.PI * 8; } } d = ease(w) * L; q.slerp(table.q, ease(clamp((d - marks[1]) / (L - marks[1]), 0, 1))); }
+        q.multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), Math.min(u / turn, 1) * Math.PI * 6)); } else { const w = cap ? clamp((u - cap.part) / (1 - cap.part), 0, 1) : u; if (cap) { const k = clamp(u / cap.part, 0, 1); for (const n of cap.ids) { if (loose.has(n)) continue; const c = gc.parts.get(n); c.position.y = gc.home(n).y - cap.drop * k; c.rotation.y = k * Math.PI * 8; } } d = ease(w) * L; q.slerp(table.q, ease(clamp((d - marks[1]) / (L - marks[1]), 0, 1))); }
       if (t >= 1 && !taking) { tight(id); const l = out.get(id).local; o.position.copy(l.p); o.quaternion.copy(l.q); out.delete(id); cables(); trayOn(); } else { const p = t >= 1 ? table.p : where(d), qq = t >= 1 ? table.q : q; put(id, p, qq); if (t >= 1) out.get(id).world = { p: p.clone(), q: qq.clone() }; } gc.root.updateMatrixWorld(true); gc.updateRibbon(); } };
   }
   /** Puts a part on the table at once, without showing it move. */
   const stow = (id) => { if (!isOut(id)) move(id).step(1); };
-  const tight = (id) => { for (const n of CAPTIVE[id]?.ids || []) { const c = gc.parts.get(n); c.position.copy(gc.home(n)); c.rotation.set(0, 0, 0); } };
+  /** A screw that stays in its part: undo it, or do it up again. Returns step(t), run from 0 to 1. null for anything else. */
+  const captive = (n) => { const cap = Object.values(CAPTIVE).find(c => c.ids.includes(n)); if (!cap) return null; const undo = !loose.has(n), o = gc.parts.get(n), y = gc.home(n).y; return { undo, step(t) { const k = undo ? t : 1 - t; o.position.y = y - cap.drop * k; o.rotation.y = k * Math.PI * 8; if (t >= 1) undo ? loose.add(n) : loose.delete(n); } }; };
+  const tight = (id) => { for (const n of CAPTIVE[id]?.ids || []) { loose.delete(n); const c = gc.parts.get(n); c.position.copy(gc.home(n)); c.rotation.set(0, 0, 0); } };
   /** Forgets a part that is on the table: it goes back to its place at once, ready to be hidden. */
-  const drop = (id) => { const r = out.get(id); if (!r) return; tight(id); const o = gc.parts.get(id); o.position.copy(r.local.p); o.quaternion.copy(r.local.q); out.delete(id); };
+  const drop = (id) => { const r = out.get(id), o = gc.parts.get(id); for (const k of [...out.keys()].reverse()) for (let p = gc.parts.get(k).parent; p; p = p.parent) if (p === o) { drop(k); break; } if (!r) return; tight(id); o.position.copy(r.local.p); o.quaternion.copy(r.local.q); out.delete(id); };
   return {
-    stow, drop, plan, move, isOut, before, can: (id) => here(id), out, get over() { return over; },
+    captive, isLoose: (id) => loose.has(id), stow, drop, plan, move, isOut, before, can: (id) => present(id), out, get over() { return over; },
     /** Does this part need the console upside down? null when either way is fine. */
     side: (id) => UNDER.test(id) ? 1 : 0,
     /** Turn the console over. k goes from 0, standing, to 1, upside down. */
     turn(k) { if (!over) { const b = new THREE.Box3(); for (const o of gc.root.children) if (o.visible && o.userData.part !== TRAY && !out.has(o.userData.part)) b.expandByObject(o); TOP = b.max.y + 1 - gc.root.position.y; } over = k; rootPose(k); settle(); },
     /** Everything back at once. */
-    reset() { for (const [id, r] of [...out].reverse()) { tight(id); const o = gc.parts.get(id); o.position.copy(r.local.p); o.quaternion.copy(r.local.q); } out.clear(); over = 0; gc.root.position.set(0, 0, 0); gc.stand(); gc.root.quaternion.identity(); cables(); gc.updateRibbon(); spots.clear(); tray.set(false); col = 134; z = -105; wide = 0; },
+    reset() { for (const id in CAPTIVE) tight(id); for (const [id, r] of [...out].reverse()) { tight(id); const o = gc.parts.get(id); o.position.copy(r.local.p); o.quaternion.copy(r.local.q); } out.clear(); over = 0; gc.root.position.set(0, 0, 0); gc.stand(); gc.root.quaternion.identity(); cables(); gc.updateRibbon(); spots.clear(); tray.set(false); col = 134; z = -105; wide = 0; },
   };
 }
