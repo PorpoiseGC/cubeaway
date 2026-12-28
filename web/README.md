@@ -48,6 +48,8 @@ guide.show(5, 0.4);                      // step 5, 40% done. Play it over guide
 
 To show the console sooner, pass `later: true`. That leaves out the Game Boy Player, controllers and memory cards at first. Call `gc.step()` until it returns false to build them bit by bit, and set `gc.onWhole` to hear when they are in. Asking for one of them early builds the rest at once.
 
+Building takes a few seconds and stops everything else on a page. In a browser, let a worker do it: `const made = await make({ console, picoloader })`, then pass `made` to `createGameCube` too. `make` gives `null` if there can be no worker, and then the page builds the model itself. A worker cannot use an import map, so the server has to write out the paths of the library imports, as `serve.mjs` and `tools/build-site.mjs` do.
+
 `createTeardown(gc)` takes parts off one at a time: `plan(id)` lists what has to happen first, and `move(id)` returns one movement to play. `clearView(gc, id)` finds a camera position with a clear view of a part.
 
 Units are millimetres. As you face the front, x is right, y is up from the table and z is toward you. The origin is under the middle of the case. The model has no textures and does not touch the page, so it also runs in Node.

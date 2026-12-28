@@ -25,7 +25,7 @@
     big.animate([{ transform: `translateY(${-S * 0.15}px) scale3d(.1,.1,.1)` }, { transform: `translateY(${-S * 1.5}px) scale3d(1,1,1)` }], { duration: GROW, easing: 'cubic-bezier(.2,1.3,.4,1)', fill: 'forwards' }); chord();
     for (const b of box.querySelectorAll('.tile')) for (const a of b.getAnimations()) a.pause(); if (roll.currentTime % LOOP > PATH.length * ROLL) roll.pause(); /* the tiles stay lit, and the next round does not begin */
     if (!window.viewer?.untouched()) { hold(false); box.animate([{ opacity: 1 }, { opacity: 0 }], { delay: 560, duration: 450, easing: 'ease-in', fill: 'forwards' }).onfinish = gone; setTimeout(() => { box.style.pointerEvents = 'none'; }, 560); return; }
-    const spot = box.querySelector('.scene').getBoundingClientRect(), tiles = box.querySelectorAll('.tile'), faces = [...big.children], how = faces.map(f => f.style.transform), ground = el('div'), floor = el('div', 'scene'), body = gc.root, began = performance.now(); let view = null, clapped = false, skip = false;
+    const spot = box.querySelector('.scene').getBoundingClientRect(), tiles = box.querySelectorAll('.tile'), faces = [...big.children], how = faces.map(f => f.style.transform), ground = el('div'), floor = el('div', 'scene'), body = gc.root, began = performance.now(); let view = null, clapped = false, skip = false, apart = -1;
     const press = () => { skip = true; }; addEventListener('keydown', press); box.addEventListener('pointerdown', press);
     const step = () => {
       const t = skip ? END : performance.now() - began;
@@ -34,8 +34,8 @@
         for (const o of box.querySelectorAll('.small,p')) o.style.visibility = 'hidden'; box.style.background = 'none'; view = stage.open([spot.left, spot.top], 0.94); }
       if (view) {
         const g = part(t, AWAY, AWAY + 480), k = 1 - into(g); faces.forEach((f, i) => { f.style.transform = `${how[i]} translateZ(${S * (i === 4 ? 2.6 : 2.4) * out(g)}px)`; f.style.opacity = i < 2 || i === 4 ? k : 0; });
-        gc.explode(0.3 * (t < SHUT ? soft(part(t, OPEN, OPEN + 470)) : 1 - into(part(t, SHUT, CLAP)))); floor.style.opacity = 1 - part(t, 1000, 1600);
-        const u = part(t, CLAP, CLAP + 300), b = Math.sin(u * Math.PI * 2) * (1 - u) * 0.06; body.scale.set(1 + b, 1 - b, 1 + b); if (t >= CLAP && !clapped && !skip) { clapped = true; clap(); }
+        const wide = 0.3 * (t < SHUT ? soft(part(t, OPEN, OPEN + 470)) : 1 - into(part(t, SHUT, CLAP))); if (wide !== apart) { gc.explode(apart = wide); stage.draw(); } floor.style.opacity = 1 - part(t, 1000, 1600);
+        const u = part(t, CLAP, CLAP + 300), b = Math.sin(u * Math.PI * 2) * (1 - u) * 0.06; if (body.scale.x !== 1 + b) { body.scale.set(1 + b, 1 - b, 1 + b); stage.draw(); } if (t >= CLAP && !clapped && !skip) { clapped = true; clap(); }
         const s = stage.ease(part(t, SETTLE, END)); view.settle(s, ...viewer.home); ground.style.opacity = 1 - s; }
       if (t < END) { requestAnimationFrame(step); return; }
       removeEventListener('keydown', press); if (view) { body.scale.set(1, 1, 1); gc.explode(0); view.end(); ground.remove(); } hold(false); gone();
@@ -44,7 +44,7 @@
   }
 
   // ---- sound, made by the browser. Browsers only allow it after a tap ----
-  let audio = null, bus = null; const wake = () => { try { audio ||= new AudioContext(); audio.resume(); return true; } catch { return false; } };
+  let audio = null, bus = null; /* opening the sound device holds the page up for a moment, so that is done before it is needed, and sound.js uses the same one */ const open = () => { try { return audio ||= window.sharedAudio ||= new AudioContext(); } catch { return null; } }, wake = () => { open()?.resume(); };
   const note = (at, hz, sec, vol, out, type = 'sine') => { const o = audio.createOscillator(), g = audio.createGain(); o.type = type; o.frequency.setValueAtTime(hz * 1.5, at); o.frequency.exponentialRampToValueAtTime(hz, at + 0.025); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, at + sec); o.connect(g).connect(out); o.start(at); o.stop(at + sec + 0.05); };
   /** A knock each time the cube lands. Some loops are planned ahead, because nothing can be added while the model is being built. */
   function ticks() { if (!roll || !audio) return; bus = audio.createGain(); bus.connect(audio.destination); const now = audio.currentTime, t = roll.currentTime || 0, NOTES = [294, 392, 330, 440, 370, 494, 440, 587]; for (let k = Math.floor(t / LOOP), n = 0; n < 8; n++, k++) NOTES.forEach((hz, i) => { const at = (k * LOOP + (i + 1) * ROLL - t) / 1000; if (at > 0.02) { note(now + at, hz, 0.16, 0.16, bus, 'triangle'); note(now + at, 120, 0.07, 0.2, bus); } }); }
@@ -56,15 +56,17 @@
 
   // ---- start. The plain address waits for the power button, because browsers allow sound only after a press. A link to a part or a guide step loads straight away, without sound ----
   const wait = $('wait'), text = wait.textContent; document.body.classList.add('booted');
-  const load = () => import('./viewer.js');
-  const watch = new MutationObserver(() => { if (!wait.isConnected) { watch.disconnect(); setTimeout(finish, pressed ? Math.max(0, PATH.length * ROLL + 100 - (performance.now() - began)) : 0); } else if (wait.textContent !== text) { watch.disconnect(); hush(); hold(false); boot?.remove(); boot = null; } }); watch.observe($('view'), { childList: true, subtree: true, characterData: true });
+  let loading = null, state = ''; /* '', 'ready' or 'failed' */ const load = () => loading ||= import('./viewer.js').catch(() => {}); /* it says what went wrong on the page itself */
+  const watch = new MutationObserver(() => { if (!wait.isConnected) { watch.disconnect(); state = 'ready'; if (boot) setTimeout(finish, pressed ? Math.max(0, PATH.length * ROLL + 100 - (performance.now() - began)) : 0); } else if (wait.textContent !== text) { watch.disconnect(); state = 'failed'; hush(); if (!document.getElementById('off')) hold(false); boot?.remove(); boot = null; } }); watch.observe($('view'), { childList: true, subtree: true, characterData: true });
   let pressed = false;
   if (calm || !/^(#explore)?$/.test(location.hash)) { start(); load(); } else {
     const off = el('div'), b = el('button'); off.id = 'off'; b.type = 'button'; b.innerHTML = '<svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path d="M12 3v9M6.7 6.7a7.5 7.5 0 1 0 10.6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'; b.setAttribute('aria-label', 'Turn on the GameCube model, with sound'); const go = el('button', 'plain', 'Go straight to the install guide'); go.type = 'button'; off.append(el('h2', '', 'Cubeaway'), el('p', '', 'Take a GameCube apart, screw by screw.'), el('div', 'still'), b, el('p', 'cue', 'Press power'), go); const by = el('p', 'by', 'Made by '); by.append(Object.assign(el('a', '', 'Luke Towers'), { href: 'https://luketowers.ca' })); by.append('. Unofficial fan project.'); off.append(by); hold(true); document.body.append(off); b.focus({ preventScroll: true });
     // Fetch the data while the person is looking at the button. The code is already on its way through the links in the page head.
     for (const f of ['console', 'picoloader-parts', 'parts', 'install']) fetch(`../data/${f}.json`).catch(() => {});
-    go.onclick = () => { history.replaceState(null, '', '#guide/laserbear/1'); b.onclick(); };
-    b.onclick = () => { if (pressed) return; pressed = true; wake(); start(); off.remove(); ticks(); requestAnimationFrame(() => requestAnimationFrame(load)); };
+    go.onclick = () => { history.replaceState(null, '', '#guide/laserbear/1'); if (state === 'ready') dispatchEvent(new Event('hashchange')); b.onclick(); };
+    b.onclick = () => { if (pressed) return; pressed = true; wake(); if (state === 'failed') { hold(false); off.remove(); return; } start(); off.remove(); ticks(); if (state === 'ready') setTimeout(finish, PATH.length * ROLL + 100); else requestAnimationFrame(() => requestAnimationFrame(load)); };
+    // Build the model while the button is waiting, once the page itself is there. Then nothing is left to do during the intro, and it runs smoothly.
+    const soon = () => (window.requestIdleCallback || setTimeout)(() => { load(); open(); }, { timeout: 800 }); if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true });
   }
   $('intro').onclick = () => { $('about').close(); if (boot) return; wake(); start(); if (calm) { setTimeout(finish, 900); return; } ticks(); setTimeout(finish, PATH.length * ROLL + 250); };
 

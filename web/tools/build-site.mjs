@@ -3,13 +3,12 @@
 // --base is for a site that has the viewer in one of its folders. That site makes its own headers, robots.txt, sitemap and pictures. --frame is a JSON file from that site: { head, top, keep }, with HTML for the page head, HTML to put before the viewer, and other addresses to keep for offline use.
 // The share image and icons are pictures of the model, taken with Chrome. --no-pictures leaves them out.
 import { createServer } from 'node:http'; import { createHash } from 'node:crypto'; import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, renameSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'; import { dirname, extname, join, relative, resolve } from 'node:path'; import { parseArgs } from 'node:util';
+import { existsSync, mkdirSync, renameSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'; import { dirname, extname, join, relative, resolve } from 'node:path'; import { parseArgs } from 'node:util'; import { IMPORTS, library, written } from './imports.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..'), ARGS = parseArgs({ options: { 'no-pictures': { type: 'boolean' }, out: { type: 'string', default: join(ROOT, 'dist') }, base: { type: 'string', default: '/' }, frame: { type: 'string' } } }).values, OUT = resolve(ARGS.out), BASE = ARGS.base, inside = BASE !== '/', MODULES = join(ROOT, 'node_modules'), pictures = !ARGS['no-pictures'] && !inside;
 const FRAME = { head: '', top: '', keep: [], ...(ARGS.frame ? JSON.parse(readFileSync(ARGS.frame, 'utf8')) : {}) }, CREDITS = inside ? `${BASE}credits/` : '/credits';
 const SITE = 'https://gamecube.guide', NAME = 'Cubeaway', SHORT = 'Cubeaway', TITLE = 'Cubeaway: take a GameCube apart in 3D', ABOUT = 'A to-scale 3D GameCube you can take apart screw by screw in your browser, with an animated step-by-step PicoLoader install guide. Unofficial.';
 const PACKAGES = ['three', 'three-bvh-csg', 'three-mesh-bvh'], libs = Object.fromEntries(PACKAGES.map(p => [p, `lib/${p}-${JSON.parse(readFileSync(join(MODULES, p, 'package.json'))).version}`]));
-const IMPORTS = { three: 'three/build/three.module.js', 'three/addons/': 'three/examples/jsm/', 'three-bvh-csg': 'three-bvh-csg/build/index.module.js', 'three-mesh-bvh': 'three-mesh-bvh/build/index.module.js' };
 const read = (f) => readFileSync(f, 'utf8'), write = (f, text) => { const to = join(OUT, f); mkdirSync(dirname(to), { recursive: true }); writeFileSync(to, text); };
 const fail = (why) => { console.error(`Build stopped: ${why}`); process.exit(1); };
 /** The folder for our own code, styles and data. It is renamed after a hash of its contents, so browsers can keep it forever and a page never mixes versions. */
@@ -21,9 +20,9 @@ const place = (f) => { const m = relative(MODULES, f); if (!m.startsWith('..')) 
 const found = new Set(), order = [];
 (function follow(f) {
   if (found.has(f)) return; found.add(f); if (!existsSync(f)) fail(`${relative(ROOT, f)} is imported but does not exist`);
-  for (const [, a, b] of read(f).replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/\b(?:import|export)\b[^'"`;()]*?\bfrom\s*['"]([^'"]+)['"]|\bimport\s*\(?\s*['"]([^'"]+)['"]/g)) {
-    const spec = a || b, key = Object.keys(IMPORTS).find(k => k.endsWith('/') ? spec.startsWith(k) : spec === k);
-    if (key) follow(join(MODULES, IMPORTS[key] + spec.slice(key.length))); else if (spec.startsWith('.')) follow(resolve(dirname(f), spec)); else fail(`${relative(ROOT, f)} imports "${spec}", which is not in the import map in this script`);
+  for (const [, a, b, c] of read(f).replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/\b(?:import|export)\b[^'"`;()]*?\bfrom\s*['"]([^'"]+)['"]|\bimport\s*\(?\s*['"]([^'"]+)['"]|\bnew Worker\(new URL\(['"]([^'"]+)['"]/g)) {
+    const spec = a || b || c, lib = library(spec);
+    if (lib) follow(join(MODULES, lib)); else if (spec.startsWith('.')) follow(resolve(dirname(f), spec)); else fail(`${relative(ROOT, f)} imports "${spec}", which is not in the import map in this script`);
   }
   order.push(f);
 })(join(ROOT, 'viewer/page.js'));
@@ -32,7 +31,7 @@ const found = new Set(), order = [];
 rmSync(OUT, { recursive: true, force: true }); mkdirSync(OUT, { recursive: true });
 /** The viewer sits beside src/ and data/ on the site, so its paths lose their "../". Data is found from the script, not from the page. */
 const lift = (text) => { const t = text.replace(/fetch\(([`'"])\.\.\/data\/([^`'"]*)\1\)/g, 'fetch(new URL($1./data/$2$1, import.meta.url))').replace(/\.\.\/src\//g, './src/'); if (t.includes('../data/')) fail('the viewer loads data in a way this script does not understand'); return t; };
-for (const f of order) write(place(f), f.startsWith(join(ROOT, 'viewer')) ? lift(read(f)) : readFileSync(f));
+for (const f of order) { const text = f.startsWith(join(ROOT, 'viewer')) ? lift(read(f)) : read(f); write(place(f), written(text, (lib) => { const to = relative(dirname(place(f)), place(join(MODULES, lib))); return to.startsWith('.') ? to : `./${to}`; })); }
 for (const p of PACKAGES) write(`${libs[p]}/LICENSE`, readFileSync(join(MODULES, p, 'LICENSE')));
 for (const f of readdirSync(join(ROOT, 'viewer'))) if (/\.(css|svg|png|jpe?g|webp|woff2)$/.test(f)) write(`${app}/${f}`, f.endsWith('.css') ? lift(read(join(ROOT, 'viewer', f))) : readFileSync(join(ROOT, 'viewer', f)));
 const code = order.filter(f => !f.startsWith(MODULES)).map(read).join('\n'), data = readdirSync(join(ROOT, 'data')).filter(f => f.endsWith('.json') && new RegExp(`['"\`/]${f.slice(0, -5)}(\\.json)?['"\`]`).test(code));

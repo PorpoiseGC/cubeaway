@@ -4,7 +4,7 @@ import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Part, box, span, cyl, lathe, tube, ext, cut, merge, at, rect, circle, text, lines, fill, FACE, clean } from './kit.js';
 import { screwGeometry } from './shell.js';
 import { chip, smd } from './board.js';
-import { createFlex, slack } from './flex.js';
+import { slack } from './flex.js';
 import { buildLaserBear, plugInFlex, flexRoute } from './laserbear.js';
 
 /** Printed part from its STL. `axes` says where the file's x, y and z point, as [[x,y,z], ...]. */
@@ -28,8 +28,8 @@ function pico(k) {
 }
 const solderPads = () => { const g = []; for (const s of [-1, 1]) for (let i = 0; i < 20; i++) g.push(at(lathe([[0, 0.75], [0.35, 0.7], [0.75, 0.25], [1.0, 0], [0, 0]], 'z', 12), [s * 10.5, 24.13 - i * 2.54, -0.5])); return merge(g); };
 
-/** Returns { parts, flexes }. Every part is already where it belongs in the console. */
-export function buildPicoLoader(D, P, M) {
+/** Every part, already where it belongs in the console. The cables are apart, in cables(). */
+export function buildPicoLoader(D, P) {
   const parts = {}, [px, pz] = D.drivePort.at, S = D.screws;
   // ---- soldered version ----
   const turned = (id, make, where, pivot = where) => { const k = new Part('tmp'); make(k); const o = parts[id] = new Part(id, pivot); for (const [m, g] of k.mats) o.add(m, g, where, RIGHT); return o; };
@@ -45,10 +45,12 @@ export function buildPicoLoader(D, P, M) {
   // ---- printed helpers ----
   parts['drive-plug'] = new Part('drive-plug', [px, 45, pz]); parts['drive-plug'].add('printed', printed(P.printed.drivePlug, [[1, 0, 0], [0, 0, 1], [0, -1, 0]], [px - 13.75, 46, pz - 5]));
   parts['fold-key'] = new Part('fold-key', [130, 3, 40]); parts['fold-key'].add('printed', printed(P.printed.foldKey, [[1, 0, 0], [0, 0, -1], [0, 1, 0]], [165, 0, -3]));
-  const socket = [px, pz], common = { floor: D.board.y + D.board.t + 1.5, socket, strip: 48.3, foot: 35.1, run: 38.05, leave: 54 };
-  const flexes = { flex: createFlex('flex', P.flexSolder, M, { ...common, swing: [34, 72], plane: PICO_AT[0] - 0.62, arrive: 33, end: [85.97, PICO_AT[2]] }), 'flex-solderless': createFlex('flex-solderless', P.flexSolderless, M, { ...common, foot: 36.4, run: 39.6, plane: MODULE_AT[0] + 1.3, arrive: 23, path: slack(MODULE_AT[0] + 1.3, 23), end: [P.flexSolderless.size[0], MODULE_AT[2] + 13.23 - 3.4] }) };
-  Object.assign(parts, buildLaserBear(D)); flexes['flex-laserbear'] = createFlex('flex-laserbear', plugInFlex(P.flexSolderless), M, flexRoute(common));
-  return { parts, flexes };
+  Object.assign(parts, buildLaserBear(D)); return parts;
+}
+/** The three cables: [id, board, route] for createFlex(). */
+export function cables(D, P) {
+  const socket = D.drivePort.at, common = { floor: D.board.y + D.board.t + 1.5, socket, strip: 48.3, foot: 35.1, run: 38.05, leave: 54 };
+  return [['flex', P.flexSolder, { ...common, swing: [34, 72], plane: PICO_AT[0] - 0.62, arrive: 33, end: [85.97, PICO_AT[2]] }], ['flex-solderless', P.flexSolderless, { ...common, foot: 36.4, run: 39.6, plane: MODULE_AT[0] + 1.3, arrive: 23, path: slack(MODULE_AT[0] + 1.3, 23), end: [P.flexSolderless.size[0], MODULE_AT[2] + 13.23 - 3.4] }], ['flex-laserbear', plugInFlex(P.flexSolderless), flexRoute(common)]];
 }
 
 /** The solderless board, from its KiCad file: outline, pads, tracks and part positions. */

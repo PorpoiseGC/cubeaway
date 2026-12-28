@@ -3,8 +3,9 @@ import * as THREE from 'three'; import { MeshBVH, acceleratedRaycast } from 'thr
 const V = (...a) => new THREE.Vector3(...a), DEG = Math.PI / 180, warnless = (fn) => { const w = console.warn; console.warn = () => {}; try { return fn(); } finally { console.warn = w; } };
 const bends = (m) => /^(flex|front-ribbon|power-lead)/.test(m.name) || m.userData.bends;
 const ball = new THREE.Sphere();
-/** Gets a part ready for fast searching the first time a ray comes near it. */
-function search(r, hits) { const g = this.geometry; if (!g.boundsTree) { if (!g.boundingSphere) g.computeBoundingSphere(); if (!r.ray.intersectsSphere(ball.copy(g.boundingSphere).applyMatrix4(this.matrixWorld))) return; warnless(() => { g.boundsTree = new MeshBVH(g, { indirect: true }); }); } acceleratedRaycast.call(this, r, hits); }
+/** Gets a part ready for fast searching the first time a ray comes near it. If a worker has made its search tree, that is all it takes. */
+const tree = (g) => { const t = g.userData.tree; if (!t) return new MeshBVH(g, { indirect: true }); delete g.userData.tree; return MeshBVH.deserialize(t, g, { setIndex: false }); };
+function search(r, hits) { const g = this.geometry; if (!g.boundsTree) { if (!g.boundingSphere) g.computeBoundingSphere(); if (!r.ray.intersectsSphere(ball.copy(g.boundingSphere).applyMatrix4(this.matrixWorld))) return; warnless(() => { g.boundsTree = tree(g); }); } acceleratedRaycast.call(this, r, hits); }
 /** Makes looking for what is under a point fast. Call it after building, and again when more has been built. Parts that change shape are left alone. */
 export function accelerate(gc) { gc.root.traverse(o => { if (!o.isMesh || bends(o) || o.raycast === search || o.geometry.boundsTree || !o.geometry.attributes.position?.count) return; let p = o.parent; while (p && !p.userData.part) p = p.parent; if (/^(flex|front-ribbon|power-lead)/.test(p?.userData.part || '')) return; o.raycast = search; }); }
 /** Everything that could be in the way of a part right now. */
