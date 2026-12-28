@@ -34,7 +34,7 @@
 
   // ---- start. The plain address waits for the power button, because browsers allow sound only after a press. A link to a part or a guide step loads straight away, without sound ----
   const wait = $('wait'), text = wait.textContent; document.body.classList.add('booted');
-  const load = () => document.body.append(Object.assign(el('script'), { type: 'module', src: `${here}viewer.js` }));
+  const load = () => document.body.append(Object.assign(el('script'), { type: 'module', src: `${here}disc.js` })); // it starts viewer.js
   const watch = new MutationObserver(() => { if (!wait.isConnected) { watch.disconnect(); setTimeout(finish, pressed ? Math.max(0, PATH.length * ROLL + 100 - (performance.now() - began)) : 0); } else if (wait.textContent !== text) { watch.disconnect(); hush(); hold(false); boot?.remove(); boot = null; } }); watch.observe($('view'), { childList: true, subtree: true, characterData: true });
   let pressed = false;
   if (calm || !/^(#explore)?$/.test(location.hash)) { start(); load(); } else {

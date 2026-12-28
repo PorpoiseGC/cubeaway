@@ -30,13 +30,15 @@ const found = new Set(), order = [];
 rmSync(OUT, { recursive: true, force: true }); mkdirSync(OUT);
 /** The viewer sits beside src/ and data/ on the site, so its paths lose their "../". Data is found from the script, not from the page. */
 const lift = (text) => { const t = text.replace(/fetch\(([`'"])\.\.\/data\/([^`'"]*)\1\)/g, 'fetch(new URL($1./data/$2$1, import.meta.url))').replace(/\.\.\/src\//g, './src/'); if (t.includes('../data/')) fail('the viewer loads data in a way this script does not understand'); return t; };
-for (const f of order) write(place(f), f.startsWith(join(ROOT, 'viewer')) ? lift(read(f)) : readFileSync(f));
+// site/disc.js runs the disc's motor, so the viewer's own turning of the disc is left out.
+const SPIN = " const d = gc.parts.get('disc'); if (d.visible) d.rotation.y -= dt * 20;", still = (f, text) => { if (!f.endsWith('viewer/viewer.js')) return text; if (text.split(SPIN).length !== 2) fail('the viewer turns the disc in a way this script does not understand'); return text.replace(SPIN, ''); };
+for (const f of order) write(place(f), f.startsWith(join(ROOT, 'viewer')) ? still(f, lift(read(f))) : readFileSync(f));
 for (const p of PACKAGES) write(`${libs[p]}/LICENSE`, readFileSync(join(MODULES, p, 'LICENSE')));
 for (const f of readdirSync(join(ROOT, 'viewer'))) if (/\.(css|svg|png|jpe?g|webp|woff2)$/.test(f)) write(`${app}/${f}`, f.endsWith('.css') ? lift(read(join(ROOT, 'viewer', f))) : readFileSync(join(ROOT, 'viewer', f)));
 const code = order.filter(f => !f.startsWith(MODULES)).map(read).join('\n'), data = readdirSync(join(ROOT, 'data')).filter(f => f.endsWith('.json') && new RegExp(`['"\`/]${f.slice(0, -5)}(\\.json)?['"\`]`).test(code));
 if (!data.length) fail('no data files were found in the viewer code'); for (const f of data) write(`${app}/data/${f}`, readFileSync(join(ROOT, 'data', f)));
 
-for (const f of ['site.js', 'site.css']) write(`${app}/${f}`, readFileSync(join(ROOT, 'site', f)));
+for (const f of ['site.js', 'site.css', 'disc.js']) write(`${app}/${f}`, readFileSync(join(ROOT, 'site', f)));
 const list = (d) => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? list(join(d, e.name)) : [join(d, e.name)]).sort(), digest = (files) => { const h = createHash('sha256'); for (const f of files) h.update(relative(OUT, f).replace(/^app[^/]*/, 'app')).update(readFileSync(f)); return h.digest('hex').slice(0, 10); };
 app = `app-${digest(list(join(OUT, 'app')))}`; renameSync(join(OUT, 'app'), join(OUT, app));
 
@@ -59,6 +61,8 @@ swap('title', /<title>[^<]*<\/title>/, `<title>${TITLE}</title>\n<link rel="cano
 swap('icon link', /<link rel="icon"[^>]*>/, ICON);
 swap('import map', /<script type="importmap">[^<]*<\/script>/, `<script type="importmap">${map}</script>`);
 swap('stylesheet', /<link rel="stylesheet" href="viewer\.css">/, `<link rel="stylesheet" href="./${app}/viewer.css">`);
+swap('disc switch', /<label><input type="checkbox" id="disc"> Game disc<\/label>/, ''); // it moves next to the lid switches
+swap('lid switch', /<label><input type="checkbox" id="xray"> See through case<\/label>/, '<label><input type="checkbox" id="clear" disabled> See through lid</label><label><input type="checkbox" id="disc"> Game disc</label><label><input type="checkbox" id="xray"> See through case</label>');
 swap('stage buttons', /<div id="stagebar">/, '<button id="share" type="button">Copy link</button><div id="stagebar">');
 swap('</head>', /<\/head>/, `<link rel="stylesheet" href="./${app}/site.css">\n${order.map(f => `<link rel="modulepreload" href="./${place(f)}">`).join('\n')}\n${FATHOM}\n</head>`);
 swap('viewer script', /<script type="module" src="viewer\.js"><\/script>/, ''); // site.js starts it
