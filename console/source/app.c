@@ -10,7 +10,7 @@ static float smooth(float t) { return t * t * (3 - 2 * t); }
 /* The same feel at 50 and 60 pictures a second */
 static float follow(float v, float to, float rate, float dt) { return to + (v - to) * expf(-rate * dt); }
 
-/* A spring lifts the lid while grease slows it; a hand pushes it shut until the latch clicks. From console-model/src/lid.js */
+/* A spring lifts the lid while grease slows it; a hand pushes it shut until the latch clicks. From web/src/lid.js */
 float lid_curve(float from, float t) {
 	if (from < .5f) { if (t >= 1) return 1; float u = fmaxf(0, (t - .07f) / .93f), k = 6.2f; return (1 - (1 + k * u) * expf(-k * u)) / (1 - (1 + k) * expf(-k)); }
 	if (t >= 1) return 0;

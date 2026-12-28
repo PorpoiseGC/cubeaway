@@ -1,5 +1,5 @@
 // Makes data/disc.bin, the picture on the game disc, from art/disc.png: a 256 × 256 texture with smaller copies for further away, in the graphics chip's own layout.
-// The artwork is the one from gamecube.guide (site/disc.js in console-model), original because the labels of real games belong to their publishers. `node tools/disc.mjs SITE_DISC_JS` draws art/disc.png again from there, with Chrome; without an argument it only packs the picture. Needs ffmpeg.
+// The artwork is the one from gamecube.guide (viewer/disc.js in web/), original because the labels of real games belong to their publishers. `node tools/disc.mjs SITE_DISC_JS` draws art/disc.png again from there, with Chrome; without an argument it only packs the picture. Needs ffmpeg.
 import { execFileSync } from 'node:child_process'; import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { fileURLToPath } from 'node:url';
 const HERE = fileURLToPath(new URL('..', import.meta.url)), PNG = `${HERE}art/disc.png`, CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 if (process.argv[2]) {

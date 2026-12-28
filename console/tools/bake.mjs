@@ -1,9 +1,9 @@
-// Turns the web model (../console-model) into data/model.bin, which the GameCube draws directly. Run: node tools/bake.mjs [path to console-model] [commit]
+// Turns the web model (../web) into data/model.bin, which the GameCube draws directly. Run: node tools/bake.mjs [path to the web version] [commit]
 // It reads a commit, not the working folder, so a half-finished change over there never ends up in here. The layout of the file is described in source/model.h.
 import { execFile, execFileSync } from 'node:child_process'; import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'; import { createHash } from 'node:crypto'; import { resolve } from 'node:path'; import { promisify } from 'node:util'; import { Worker } from 'node:worker_threads'; import { fileURLToPath, pathToFileURL } from 'node:url';
 import { weld, seal, dropSmall, simplify, normals, strips, groups } from './mesh.mjs';
 const RAW = process.argv.includes('--reference') && process.argv.splice(process.argv.indexOf('--reference'), 1).length > 0;                       // the web model as it is, nothing simplified or left out, for `make holes` to compare with
-const HERE = fileURLToPath(new URL('..', import.meta.url)), FROM = resolve(process.argv[2] || `${HERE}/../console-model`), REF = process.argv[3] || JSON.parse(readFileSync(`${HERE}/data/source.json`)).commit;
+const HERE = fileURLToPath(new URL('..', import.meta.url)), FROM = resolve(process.argv[2] || `${HERE}/../web`), REF = process.argv[3] || JSON.parse(readFileSync(`${HERE}/data/source.json`)).commit;
 const git = (...a) => execFileSync('git', ['-C', FROM, ...a], { maxBuffer: 1 << 28 }), commit = git('rev-parse', REF).toString().trim(), src = `${HERE}/build-bake/${commit.slice(0, 12)}`, started = Date.now(), took = () => `${((Date.now() - started) / 1000).toFixed(1)}s`;
 if (!existsSync(src)) { mkdirSync(src, { recursive: true }); execFileSync('tar', ['-x', '-C', src], { input: git('archive', commit, 'src', 'data', 'package.json') }); symlinkSync(`${FROM}/node_modules`, `${src}/node_modules`); }
 const load = (f) => import(pathToFileURL(`${src}/${f}`)), read = (f) => JSON.parse(readFileSync(`${src}/data/${f}.json`));

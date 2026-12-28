@@ -1,5 +1,5 @@
 # `make` builds the release, `make GCDEV=1` the instrumented build, `make unit` runs the tests that need no GameCube.
-NAME := console-explorer
+NAME := cubeaway
 OGC  := /opt/devkitpro/libogc2/gamecube
 LIBS :=
 include lib/gcdev/gcdev.mk

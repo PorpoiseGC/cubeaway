@@ -1,5 +1,5 @@
-name = "console-explorer"
-elf = "console-explorer-dev.elf"
+name = "cubeaway"
+elf = "cubeaway-dev.elf"
 unit = "make -s unit"
 checklist = [
   { say = "Every flow passes on the console", run = "gcdev test --console", needed = true },
@@ -110,7 +110,7 @@ long_frames = 0
 sound_late = 0
 
 [release]
-elf = "console-explorer.elf"
+elf = "cubeaway.elf"
 flow = "release"         # played on the finished files
 title = "GameCube Explorer"
 author = "Luke Towers"
