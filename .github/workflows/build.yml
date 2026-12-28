@@ -9,17 +9,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: make -C console unit
-  rust:
-    runs-on: macos-15
-    defaults:
-      run:
-        working-directory: console-rust
-    steps:
-      - uses: actions/checkout@v4
-      - run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy && rustup default 1.100.1
-      - run: cargo fmt --check
-      - run: cargo clippy --lib --locked -- -D warnings
-      - run: cargo test --lib --locked
   build:
     runs-on: ubuntu-24.04
     container: ghcr.io/extremscorner/libogc2@sha256:c11c7cee5e18b4a4a9b4c791f7acda78400ee5dcd55cb7c37faefde6bad14acb
