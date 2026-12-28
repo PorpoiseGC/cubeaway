@@ -74,15 +74,15 @@
     "note": "Height averaged from the same two photos, which agree within 1.5 mm."
   },
   "av": {
-    "digital": 5.4,
+    "digital": 5.2,
     "analog": -30.2,
     "confidence": "measured",
     "note": "Read off a straight-on photo of the back. Digital is nearer the middle, analog is under the power inlet. An earlier version had these two the wrong way round."
   },
   "dc": {
-    "x": [-57.2, -43.6],
+    "x": [-55, -41.2],
     "y": [53.4, 63.9],
-    "pins": [-51.7, -47.5],
+    "pins": [-49.9, -45.6],
     "confidence": "measured",
     "note": "D-shaped, round side toward the middle of the console, two pins side by side."
   },

@@ -86,11 +86,24 @@ const down = (c) => c === 'a' ? -1 : c === 'b' ? -2 : +c;
 const GLYPH = { A: '0004264440 0242', B: '000636454433 03334241 413000', C: '4536160501103041', D: '00062644422000', E: '40000646 0333', F: '000646 0333', G: '453616050110304143 2343', H: '0006 4046 0343', I: '1030 2026 1636', J: '0110304146', K: '0006 4603 1440', L: '060040', M: '0006234640', N: '00064046', O: '100105163645413010', P: '00063645443303', Q: '100105163645413010 2240', R: '00063645443303 2340', S: '011030414233130405163645', T: '2026 0646', U: '06011030414 6', V: '062046', W: '0610233046', X: '0046 0640', Y: '062346 2023', Z: '06460040', 0: '100105163645413010', 1: '152620 1030', 2: '05163645440040', 3: '0516364544334241301001 1333', 4: '30360141', 5: '460603334241301001', 6: '453616050110304142331302', 7: '064610', 8: '13040516364544331302011030414233', 9: '011030414536160504133344', '-': '1333', '.': '2021', ':': '2122 2425', '/': '0046', '(': '36252130', ')': '16252110', '+': '0343 2125', _: '0040', '=': '0242 0444', '>': '064300', '*': '1135 1531' };
 GLYPH.U = '060110304146';
 Object.assign(GLYPH, { a: '43341403011030 4440', b: '0600 03143443413010 01', c: '4334140301103041', d: '4640 43341403011030 41', e: '02424334140301103041', f: '36261510 0434', g: '444a3b1b 43341403011030 41', h: '0600 0314344340', i: '2420 2526', j: '242a1b 2526', k: '0600 3402 1330', l: '262130', m: '0400 03142420 24344340', n: '0400 0314344340', o: '140301103041433414', p: '040b 03143443413010 01', q: '444b 43341403011030 41', r: '0400 02143443', s: '43341403123241301001', t: '26213041 0434', u: '0401103041 4440', v: '042044', w: '0410223044', x: '0440 0044', y: '0420 441b', z: '04440040' }); // lowercase; a and b are one and two steps below the line
-export function text(str, size = 2, { weight = 0.13, align = 'center', valign = 'middle', gap = 0.32, line = 1.5, slant = 0 } = {}) {
+/** The strokes of a line of text, as [x0, y0, x1, y1, width]. */
+export function strokes(str, size = 2, { weight = 0.13, align = 'center', valign = 'middle', gap = 0.32, line = 1.5, slant = 0 } = {}) {
   const k = size / 6, adv = (4 / 6 + gap) * size, rows = String(str).split('\n'), segs = [];
   rows.forEach((row, n) => { const w = row.length * adv - gap * size, x0 = align === 'center' ? -w / 2 : align === 'right' ? -w : 0, y0 = (valign === 'middle' ? -size / 2 + (rows.length - 1) * size * line / 2 : valign === 'top' ? -size : (rows.length - 1) * size * line) - n * size * line;
     [...row].forEach((ch, i) => { for (const s of (GLYPH[ch] || '').split(' ')) { const p = s.match(/\d[\dab]/g); if (p) for (let j = 0; j < p.length - 1; j++) { const q = (c) => [x0 + i * adv + (+c[0] + slant * down(c[1])) * k, y0 + down(c[1]) * k]; segs.push([...q(p[j]), ...q(p[j + 1]), weight * size]); } } }); });
-  return lines(segs.length ? segs : [[0, 0, 0, 0, 0]]);
+  return segs;
+}
+export const text = (str, size, o) => { const s = strokes(str, size, o); return lines(s.length ? s : [[0, 0, 0, 0, 0]]); };
+/** Moulded letters that stand up from the surface by `high`. width: how wide the whole line is, which squeezes or stretches it. */
+export function raised(str, size, width, high = 0.4, weight = 0.2) {
+  const s = strokes(str, size, { weight }), x0 = min(...s.map(q => min(q[0], q[2]))), x1 = max(...s.map(q => max(q[0], q[2]))), k = (width - weight * size) / (x1 - x0), m = (x0 + x1) / 2;
+  return merge(s.map(([a, b, c, d, w]) => { const p = [(a - m) * k, b], q = [(c - m) * k, d], t = Math.atan2(q[1] - p[1], q[0] - p[0]), end = (o, from) => Array.from({ length: 7 }, (_, i) => { const e = from + PI * i / 6; return [o[0] + cos(e) * w / 2, o[1] + sin(e) * w / 2]; }); return ext('z', [...end(q, t - PI / 2), ...end(p, t + PI / 2)], 0, high); }));
+}
+/** A solid through a stack of outlines, each a list of the same number of points. They must be roughly round, because the ends are closed from their middles. */
+export function loft(rows) {
+  const P = [], n = rows[0].length, mid = (r) => [0, 1, 2].map(k => r.reduce((s, p) => s + p[k], 0) / n); for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < n; j++) { const [a, b, c, d] = [rows[i][j], rows[i][(j + 1) % n], rows[i + 1][(j + 1) % n], rows[i + 1][j]]; P.push([a, b, c], [a, c, d]); }
+  for (const [r, f] of [[rows[0], 1], [rows.at(-1), 0]]) { const m = mid(r); for (let j = 0; j < n; j++) { const a = r[j], b = r[(j + 1) % n]; P.push(f ? [m, b, a] : [m, a, b]); } }
+  const vol = P.reduce((s, [a, b, c]) => s + a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2]) + a[2] * (b[0] * c[1] - b[1] * c[0]), 0), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P.flatMap(t => vol < 0 ? [t[0], t[2], t[1]] : t).flat(), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length * 6), 2)); g.computeVertexNormals(); return clean(toCreasedNormals(g, 32 * DEG));
 }
 /** A filled outline facing +z. */
 export const fill = (pts, holes = []) => { const s = new THREE.Shape(pts.map(p => new THREE.Vector2(...p))); s.holes = holes.map(h => new THREE.Path(h.map(p => new THREE.Vector2(...p)))); return clean(new THREE.ShapeGeometry(s, 1)); };

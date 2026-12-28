@@ -72,14 +72,16 @@ export function buildBoard(D) {
   // ---- video sockets. The back panel's openings sit right behind their mouths ----
   const z0 = -75.2, zb = -50.5, y0 = top + 0.1; {
     // digital: bright metal box with springs cut into its top, a wide mouth with two clipped corners and one long tongue
-    const k = mb.child(new Part('port-av-digital')), x = D.av.digital; let s = cut(span(x - 12.2, x + 12.2, y0, y0 + 13.2, z0, zb, 0.7), ext('z', [[x - 11.7, y0 + 0.9], [x + 11.7, y0 + 0.9], [x + 11.7, y0 + 8.6], [x + 9.2, y0 + 11], [x - 9.2, y0 + 11], [x - 11.7, y0 + 8.6]], z0 - 2, zb - 4));
+    const k = mb.child(new Part('port-av-digital')), x = D.av.digital; let s = cut(span(x - 12.5, x + 12.5, y0, y0 + 13.2, z0, zb, 0.3), ext('z', [[x - 11.7, y0 + 0.9], [x + 11.7, y0 + 0.9], [x + 11.7, y0 + 8.6], [x + 9.2, y0 + 11], [x - 9.2, y0 + 11], [x - 11.7, y0 + 8.6]], z0 - 2, zb - 4));
     const spring = [span(x - 8.4, x - 7.9, y0 + 11.6, y0 + 15, -73, -64), span(x - 5, x - 4.5, y0 + 11.6, y0 + 15, -73, -64), span(x - 8.4, x - 4.5, y0 + 11.6, y0 + 15, -64.4, -63.9)]; s = cut(s, merge([...spring.map(g => g.clone()), ...spring.map(g => at(g, [2 * x, 0, 0], [0, Math.PI, 0]).translate(0, 0, -137))])); s = cut(s, ext('y', [[x - 2, -72.5], [x + 2, -72.5], [x + 1.1, -60], [x - 1.1, -60]], y0 + 11.6, y0 + 15)); k.add('steel', s);
     k.add('plastic', span(x - 11.4, x + 11.4, y0 + 1, y0 + 10.9, -56, zb - 3.9, 0.2), span(x - 10, x + 10, y0 + 4.2, y0 + 5.9, -74, -55.8, 0.2)); for (let i = 0; i < 21; i++) for (const s of [0, 1]) k.add('gold', at(box(0.5, 0.12, 16), [x + (i - 10) * 0.92, y0 + (s ? 5.95 : 4.15), -65.6]));
+    k.print('shade', fill([[x - 11.7, y0 + 0.9], [x + 11.7, y0 + 0.9], [x + 11.7, y0 + 8.6], [x + 9.2, y0 + 11], [x - 9.2, y0 + 11], [x - 11.7, y0 + 8.6]].map(([a, b]) => [-a, b])), [0, 0, z0 + 0.3], 'back');
     for (const s of [-1, 1]) k.add('steel', span(x + s * 13 - 1.1, x + s * 13 + 1.1, y0 - 0.05, y0 + 0.5, -60, -55));
   } {
     // analog: black housing with an eight-sided mouth, under a metal cover
     const k = mb.child(new Part('port-av-analog')), x = D.av.analog, mouth = [[-10.1, 4.2], [-8.2, 2.5], [8.2, 2.5], [10.1, 4.2], [10.1, 7.4], [8.2, 9.3], [3, 9.3], [3, 10], [-3, 10], [-3, 9.3], [-8.2, 9.3], [-10.1, 7.4]].map(([a, b]) => [x + a, y0 + b]);
-    k.add('plastic', cut(span(x - 12.1, x + 12.1, y0 + 0.2, y0 + 12.4, z0 - 1.2, -54, 0.3), ext('z', mouth, z0 - 3, -57))); k.add('plastic', span(x - 7.8, x + 7.8, y0 + 5.1, y0 + 6.9, -74.6, -56.8, 0.2)); for (let i = 0; i < 6; i++) for (const s of [0, 1]) k.add('gold', at(box(1.2, 0.12, 15), [x + (i - 2.5) * 2.5, y0 + (s ? 6.95 : 5.05), -65.8]));
+    k.add('plastic', cut(span(x - 11.95, x + 11.95, y0 + 0.25, y0 + 12.15, z0 - 1.2, -54, 0.3), ext('z', mouth, z0 - 3, -57))); k.add('plastic', span(x - 7.8, x + 7.8, y0 + 5.1, y0 + 6.9, -74.6, -56.8, 0.2)); for (let i = 0; i < 6; i++) for (const s of [0, 1]) k.add('gold', at(box(1.2, 0.12, 15), [x + (i - 2.5) * 2.5, y0 + (s ? 6.95 : 5.05), -65.8]));
+    k.print('shade', fill(mouth.map(([a, b]) => [-a, b])), [0, 0, z0 - 0.9], 'back');
     let lid = cut(span(x - 12.6, x + 12.6, y0 + 0.1, y0 + 13.2, z0 + 3, zb, 0.6), span(x - 12.15, x + 12.15, y0 - 1, y0 + 12.7, z0, zb - 0.6)); lid = cut(lid, merge([-6.5, 5].flatMap(o => [span(x + o, x + o + 0.6, y0 + 12, y0 + 15, -70, -60), span(x + o + 2.4, x + o + 3, y0 + 12, y0 + 15, -70, -60)]))); k.add('steel', lid);
     for (const s of [-1, 1]) k.add('steel', span(x + s * 13.2 - 1, x + s * 13.2 + 1, y0 - 0.05, y0 + 0.5, -60, -55));
   }

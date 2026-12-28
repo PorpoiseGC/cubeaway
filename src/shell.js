@@ -1,6 +1,6 @@
 // The case: top, lid, buttons, handle, base, the three port covers, the back panel and the four case screws.
 import * as THREE from 'three'; import { LID as HINGE } from './lid.js';
-import { Part, box, span, cyl, lathe, tube, ball, ext, cut, join, common, merge, at, rect, rounded, circle, arcPts, text, lines, fill, DEG, clean } from './kit.js';
+import { Part, box, span, cyl, lathe, tube, ball, ext, cut, join, common, merge, at, rect, rounded, circle, arcPts, text, raised, loft, lines, fill, DEG, clean } from './kit.js';
 
 /** A Phillips or gamebit screw whose head sits at the origin and whose thread points down. */
 export function screwGeometry({ head = 3, headHeight = 1.7, thread = 1.5, length = 8, kind = 'phillips' }) {
@@ -32,6 +32,11 @@ export function buildShell(D) {
   const { w, d, h, seam } = D.body, X = w / 2, Z = d / 2, P = D.posts, out = {};
   const plan = (g = 0, r = 5) => rounded([[-X + g, -Z + 4 + g], [-X + 3 + g, -Z + 4 + g], [-X + 3 + g, -Z + g], [X - 3 - g, -Z + g], [X - 3 - g, -Z + 4 + g], [X - g, -Z + 4 + g], [X - g, Z - g], [-X + g, Z - g]], [1, 1, 2, 2, 1, 1, r, r]);
 
+  // the back: the panel, the sloping frame around it, and how wide each is at a height y
+  const REAR = -Z - D.body.rear, SIDE = -Z - 3, FACE_ = (y) => y > seam ? 63.2 - (y - seam) * 0.0795 : 63.2 - (seam - y) * 0.08, EDGE = (y) => y > seam ? 71.3 - (y - seam) * 0.064 : 71.3 - (seam - y) * 0.09;
+  const PANEL = (g = 0) => shrink([[-FACE_(11.2), 11.2], [FACE_(11.2), 11.2], [FACE_(seam), seam], [FACE_(69), 69], [-FACE_(69), 69], [-FACE_(seam), seam]], g);
+  const rim = (y, x, face, side, i = Math.min(FACE_(y), x - 2)) => rounded([[-x, -Z + 0.3], [x, -Z + 0.3], [x, side], [i, face], [-i, face], [-x, side]], [0, 0, 1.5, 1, 1, 1.5], 5).map(([a, b]) => [a, y, b]);
+
   // ---- top ----
   const top = out['shell-top'] = new Part('shell-top');
   let s = ext('y', plan(), seam + 0.15, h, { bevel: 1.1 });
@@ -60,7 +65,9 @@ export function buildShell(D) {
   for (const [x, z] of P) { top.add('shell', at(tube(5.4, 3.5, 50, 'y', 28), [x, 73.8, z])); top.add('shell', at(tube(3.4, 2.1, 14, 'y', 20), [x, 64.6, z])); }
   for (const s of [-1, 1]) for (const z of [-4, 36]) top.add('shell', span(s > 0 ? 62 : -72.4, s > 0 ? 72.4 : -62, 97, 103, z, z + 1.4));
   // the back stands out from the body: this block carries the handle and sits above the back panel
-  top.add('shell', ext('z', [[-64.6, 70], [64.6, 70], [61.4, 98.6], [-61.4, 98.6]], -Z - D.body.rear, -Z + 0.2, { bevel: 0.8 })); for (const s of [-1, 1]) top.add('shell', at(cyl(3.6, 15.4, 'x', 28), [s * 51.8, 103.8, -Z + 3.7]));
+  // it slopes away at the sides, and frames the panel together with a matching piece on the base. Widest at the seam. Solved from two photos (tools/measure/rear.mjs)
+  top.add('shell', cut(loft([[seam + 0.15, 0], [94.6, 0], [96.4, 0.6], [97.8, 1.9], [98.3, 2.8, 0.25], [98.6, 3.6, 0.8]].map(([y, g, k = 0]) => rim(y, EDGE(y) - g, REAR + k, SIDE + k))), ext('z', PANEL(-0.12), REAR - 1, -Z + 1), ...[-1, 1].map(s => at(box(10.6, 4, 4), [s * 32.5, 69.1, REAR - 0.35], [-45 * DEG, 0, 0])))); // with a sloped edge above each of the panel's two notches
+  for (const s of [-1, 1]) top.add('shell', at(cyl(3.6, 15.4, 'x', 28), [s * 51.8, 103.8, -Z + 3.7]));
   top.print('emboss', text('OPEN', 2.6, { weight: 0.14 }), [58, h + 0.03, 66.4]).print('emboss', text('RESET', 2.6, { weight: 0.14 }), [-58, h + 0.03, 66.4]).print('emboss', text('POWER', 2.6, { weight: 0.14 }), [-64.4, h + 0.03, -29], 'up', 0);
   // frosted window for the power light, where a finger lifts the lid
   { const edge = (x) => 53 + 6.6 * (1 - (x / 47.4) ** 2), arc = Array.from({ length: 25 }, (_, i) => { const x = -16.5 + i * 33 / 24; return [x, edge(x) + 0.35 + 5.6 * (1 - (x / 16.5) ** 2)]; }), near = arc.map(([x]) => [x, edge(x) + 0.3]).reverse(); top.add('lamp', ext('y', [...arc, ...near.slice(1, -1)], h - 0.9, h + 0.12)); }
@@ -75,7 +82,7 @@ export function buildShell(D) {
   { const zf = (x) => 53 + 3.1 * (1 - (x / 43.9) ** 2) + 0.05, bend = (g, x0, y0) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + x0; p.setXYZ(i, x, p.getY(i) + y0, zf(x) + p.getZ(i)); } g.computeVertexNormals(); return g; }, plate = (w, q) => merge(Array.from({ length: 12 }, (_, i) => fill(rect(-w / 2 + i * w / 12, -w / 2 + (i + 1) * w / 12, -q / 2, q / 2))));
     for (const [x, w, s, a] of [[-32.2, 21, 'WARNING: READ THE INSTRUCTION\nBOOKLET BEFORE SETUP OR USE\nOF THIS SYSTEM.', 0.82], [-3, 31, 'DO NOT TOUCH THE LENS.\nINSERT DISC / MEMORY CARD SECURELY.\nNE PAS TOUCHER A LA LENTILLE.', 1]]) { lid.add('label', bend(plate(w, 8.6), x, 101.4)); lid.add('ink', bend(at(text(s, a, { weight: 0.13, gap: 0.2, line: 1.9 }), [0, 0, 0.06]), x, 101.4)); } }
   // hinge: a deep strip along the middle of the back edge with an arm at each end, turning on pins between two knuckles on the case. A coil spring beside the right knuckle pushes the lid up
-  lid.add('shell', span(-41.4, 41.4, 102.9, h - 1.9, -Z + 0.4, -Z + 2, 0.4)); for (const s of [-1, 1]) lid.add('steel', at(cyl(1.5, 2.8, 'x', 20), [s * 42.6, 103.8, -Z + 3.7])), lid.add('shell', ext('x', [[-Z + 1.2, h - 1.8], [-Z + 1.2, 102.4], ...arcPts(-Z + 3.7, 103.8, 2.7, 210, 330, 10), [-Z + 7.2, h - 3], [-Z + 26, h - 3], [-Z + 26, h - 1.8]], s * 41 - 1, s * 41 + 1, { bevel: 0.2 }));
+  lid.add('shell', span(-41, 41, 102.5, h - 0.02, -Z - 0.1, -Z + 1.9, 0.25)); for (const s of [-1, 1]) lid.add('steel', at(cyl(1.5, 2.8, 'x', 20), [s * 42.6, 103.8, -Z + 3.7])), lid.add('shell', ext('x', [[-Z + 1.2, h - 1.8], [-Z + 1.2, 102.4], ...arcPts(-Z + 3.7, 103.8, 2.7, 210, 330, 10), [-Z + 7.2, h - 3], [-Z + 26, h - 3], [-Z + 26, h - 1.8]], s * 41 - 1, s * 41 + 1, { bevel: 0.2 }));
   for (let i = 0; i < 3; i++) lid.add('spring', at(clean(new THREE.TorusGeometry(2.35, 0.24, 8, 28)), [42.45 + i * 0.52, 103.8, -Z + 3.7], [0, 90 * DEG, 0]));
   // the latch hook, and the arcs that reach down through the floor. They are centred on the hinge, so they slide through their slot as the lid swings. The toothed one turns the damper wheel. Both press the lid switches when the lid is shut
   { const [py, pz] = HINGE.pivot, arc = (r0, r1, a, b) => [...arcPts(pz, py, r1, a, b, 30), ...arcPts(pz, py, r0, b, a, 30)], R = HINGE.arc, step = 360 / Math.round((R + 1.2) / HINGE.wheel * 12), teeth = []; for (let a = 0; a > -92; a -= step) teeth.push(...[[0.18, 0.3], [0.32, 1.6], [0.68, 1.6], [0.82, 0.3]].map(([k, q]) => { const g = (a - k * step) * DEG; return [pz + (R + q) * Math.cos(g), py + (R + q) * Math.sin(g)]; }));
@@ -90,8 +97,11 @@ export function buildShell(D) {
   for (const b of D.buttons) { const k = top.child(new Part(b.id)), mat = b.id === 'button-power' ? 'button' : 'button2'; k.add(mat, at(lathe(b.id === 'button-open' ? [[0, -9], [b.r - 1, -9], [b.r - 1, -3], [b.r, -3], [b.r, 0.7], [b.r - 0.6, 1.2], [4.6, 1.2], [3, 0.5], [0, 0.3]] : [[0, -9], [b.r - 1, -9], [b.r - 1, -3], [b.r, -3], [b.r, 0.7], [b.r - 0.7, 1.3], [0, 1.7]], 'y', 48), [b.at[0], h - 0.2, b.at[1]])); k.add(mat, at(cyl(2, 8), [b.at[0], h - 13, b.at[1]])); }
 
   // ---- handle ----
-  const handle = top.child(new Part('handle')), arc = (a, b, n = 40) => Array.from({ length: n + 1 }, (_, i) => { const t = Math.PI * i / n; return [-a * Math.cos(t), -Z - D.body.rear - 0.1 - b * Math.pow(Math.sin(t), 0.92)]; });
-  handle.add('handle', ext('y', [...arc(63, 43), ...arc(56.5, 36.5).reverse()], 70.6, 95, { bevel: 1.6, crease: 40 }));
+  // two arcs around one centre, hollow underneath with five ribs, and a little lower in the middle. Solved from the same photos
+  { const handle = top.child(new Part('handle')), R1 = 69.2, R0 = 59.2, zc = REAR + 32.7, y0 = 68, y1 = 92, end = REAR - 0.1, reach = zc - end, arc = (r, e = reach, n = 48) => { const a = Math.acos(e / r); return Array.from({ length: n + 1 }, (_, i) => { const t = -a + 2 * a * i / n; return [r * Math.sin(t), zc - r * Math.cos(t)]; }); }, ring = (r1, r0, e) => [...arc(r1, e), ...arc(r0, e).reverse()];
+    let g = join(ext('y', ring(R1 - 0.3, R0, reach), y0, y0 + 6, { bevel: 0.5, crease: 40 }), ext('y', ring(R1, R0, reach), y0 + 3.1, y1, { bevel: 1, crease: 40 })); g = cut(g, ext('y', ring(R1 - 2.1, R0 + 1.8, reach + 1.8), y0 - 1, y1 - 2.4));
+    const dip = (g) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = Math.max(0, (end - p.getZ(i)) / (R1 - reach)), k = (p.getY(i) - y0) / (y1 - y0); p.setY(i, p.getY(i) - t * (2.8 + 1.2 * k)); } return g; };
+    handle.add('handle', dip(g), ...[-41.2, -20.6, 0, 20.6, 41.2].map(a => dip(at(box(1.1, y1 - y0 - 3.6, R1 - R0 - 3.7), [(R1 + R0 - 0.3) / 2 * Math.sin(a * DEG), (y0 + y1) / 2 - 0.6, zc - (R1 + R0 - 0.3) / 2 * Math.cos(a * DEG)], [0, -a * DEG, 0])))); }
 
   // ---- base ----
   const base = out['shell-base'] = new Part('shell-base'), floor = 1.6; let b = ext('y', plan(), floor, seam, { bevel: 0.7 });
@@ -107,6 +117,7 @@ export function buildShell(D) {
   b = cut(b, merge([[-10.5, 3], [-64.3, 3]].map(([z, w]) => span(7.6, 13.6, floor + 2.4, floor + 5.4, z - w, z + w)))); // where the hi-speed cover's hooks go in
   b = cut(b, span(-46.8, -39.2, floor + 1.6, floor + 5, 55, 60.4)); // and the hook on the serial port 2 cover
   b = cut(b, span(-66.4, 66.4, 7.4, seam + 8, -Z - 2, -Z + 7), span(-59, 59, 24.4, seam + 8, Z - 6, Z + 2)); // the back wall is a low lip, and the front panel drops into the front edge
+  base.add('shell', cut(loft([[3.5, 6.6, 3.4, 1], [4.1, 4.6, 2.9, 0.3], [5.2, 2.8, 2.6], [6.6, 1.3, 2], [8.4, 0.3, 1.2], [11.2, 0, 0], [seam - 0.1, 0, 0]].map(([y, g, k, q = 0]) => rim(y, EDGE(y) - g, REAR + k + q * 0.6, SIDE + 0.6 * (k > 2) + q))), ext('z', PANEL(-0.12), REAR - 1, -Z + 1)));
   const bores = merge(P.map(([x, z]) => at(cyl(4.7, 40, 'y', 32), [x, 15.8, z])));
   let posts = merge(P.map(([x, z]) => at(lathe([[0, 0], [7.2, 0], [7.2, 3.4], [6.6, 5], [6.4, 38], [5.9, 46], [3.2, 46.4], [3.2, 54.4], [0, 54.4]], 'y', 36), [x, floor + 0.6, z])));
   posts = cut(cut(cut(posts, merge(P.map(([x, z]) => at(cyl(5.9, 9, 'y', 40), [x, floor - 1.3, z])))), bores), merge(P.map(([x, z]) => at(cyl(2.3, 80, 'y', 20), [x, 42, z]))));
@@ -146,17 +157,18 @@ export function buildShell(D) {
 
   // ---- back panel. It stands out from the body, with the sockets at the bottom of a shallow recess ----
   const rear = out['rear-panel'] = new Part('rear-panel', [0, 8, -Z]), o = -Z - D.body.rear, floorZ = -Z + 0.7, av = D.av, dc = D.dc;
-  const vents = Array.from({ length: 10 }, (_, i) => rect(-42.2 + i * 6.18, -38.7 + i * 6.18, 15.3, 26.4, 0.2, 2)), recess = [-53.2, 53.5, 11.2, 50];
+  const vents = Array.from({ length: 10 }, (_, i) => rect(-42.1 + i * 6.12, -38.5 + i * 6.12, 15.3, 26.4, 0.2, 2)), recess = [-51, 51, 12.6, 50];
   const D_ = (g) => { const r = (dc.y[1] - dc.y[0]) / 2 + g, cy = (dc.y[0] + dc.y[1]) / 2, cx = dc.x[1] - r + g; return [...arcPts(cx, cy, r, -90, 90, 20), ...rounded([[dc.x[0] - g, cy + r], [dc.x[0] - g, cy - r]], 0)]; };
   const oct = (x, w, y0, y1, c, g = 0) => [[x - w / 2 - g, y0 - g], [x + w / 2 + g, y0 - g], [x + w / 2 + g, y1 - c + g * 0.4], [x + w / 2 - c + g * 0.4, y1 + g], [x - w / 2 + c - g * 0.4, y1 + g], [x - w / 2 - g, y1 - c + g * 0.4]];
-  const face = [[-65.6, 8], [65.6, 8], [64.6, 69], [-64.6, 69]], digital = oct(av.digital, 25.4, 32.6, 42.9, 2.7), analog = rect(av.analog - 12.5, av.analog + 12.5, 31.5, 44.5);
-  rear.add('rearPlastic', ext('z', face, o, o + 1.8, { bevel: 0.6, holes: [rect(...recess, 3), D_(0.9)] }), ext('z', face, o + 1.7, -Z + 0.3, { holes: [face.map(([x, y]) => [x - Math.sign(x) * 1.6, y + (y < 40 ? 1.6 : -1.6)])] }));
+  const plain = PANEL(), notch = [32.5, -32.5].flatMap(x => [[x + 5.3, 69], [x + 5.3, 65.2], [x - 5.3, 65.2], [x - 5.3, 69]]), face = [...plain.slice(0, 4), ...notch, ...plain.slice(4)], digital = oct(av.digital, 24.4, 32.6, 42.9, 2.7), analog = rect(av.analog - 12.1, av.analog + 12.1, 31.8, 44);
+  rear.add('rearPlastic', ext('z', face, o, o + 1.8, { bevel: 0.6, holes: [rect(...recess, 3), D_(0.9)] }), ext('z', plain, o + 1.7, -Z + 0.3, { holes: [shrink(plain, 1.6)] }));
   rear.add('rearPlastic', ext('z', rect(recess[0] - 1.4, recess[1] + 1.4, recess[2] - 1.4, recess[3] + 1.4, 4), o + 1.2, floorZ, { holes: [rect(...recess, 3)] }), ext('z', rect(recess[0] - 1, recess[1] + 1, recess[2] - 1, recess[3] + 1, 3.6), floorZ - 1.4, floorZ, { holes: [digital, analog, ...vents] }));
-  rear.add('rearPlastic', ext('z', oct(av.digital, 25.4, 32.6, 42.9, 2.7, 1.3), floorZ - 1.9, floorZ - 1.3, { bevel: 0.2, holes: [digital] }), ext('z', D_(1.7), o - 0.35, o + 0.2, { bevel: 0.15, holes: [D_(0.9)] }));
-  for (const x of [-33.4, 33.8]) rear.add('rearPlastic', span(x - 5.4, x + 5.4, 66.4, 69, o - 0.8, o + 0.4, 0.4)); // clips under the handle
-  const digitalLabel = rear.child(new Part('')); digitalLabel.rev = ['DOL-001', 'DOL-001-late', 'DOL-002']; digitalLabel.print('emboss', text('DIGITAL AV OUT', 2.3, { weight: 0.14 }), [av.digital + 2, 53.4, o - 0.03], 'back');
-  rear.print('emboss', text('ANALOG AV OUT', 2.3, { weight: 0.14 }), [av.analog + 2, 53.4, o - 0.03], 'back').print('emboss', text('DC 12V IN', 2.3, { weight: 0.14 }), [-31.8, 60.8, o - 0.03], 'back');
-  const plug = rear.child(new Part('')); plug.rev = ['DOL-101']; plug.add('rearPlastic', ext('z', oct(av.digital, 25.4, 32.6, 42.9, 2.7, 1.4), floorZ - 1.95, floorZ - 0.1)); // the DOL-101 has no digital opening
+  rear.add('rearPlastic', ext('z', oct(av.digital, 24.4, 32.6, 42.9, 2.7, 1.3), floorZ - 1.9, floorZ - 1.3, { bevel: 0.2, holes: [digital] }), ext('z', D_(1.7), o - 0.35, o + 0.2, { bevel: 0.15, holes: [D_(0.9)] }));
+  for (const x of [-32.5, 32.5]) rear.add('rearPlastic', span(x - 6, x + 6, 64.6, 68.6, o + 2.2, o + 3.4)); // behind the two notches
+  rear.print('shade', fill(rect(-18, 43, 14.6, 27)), [0, 0, floorZ + 0.1], 'back'); // it is dark behind the vents
+  const digitalLabel = rear.child(new Part('')); digitalLabel.rev = ['DOL-001', 'DOL-001-late', 'DOL-002']; digitalLabel.print('rearPlastic', raised('DIGITAL AV OUT', 2.5, 23.6), [4.8, 54.4, o + 0.02], 'back');
+  rear.print('rearPlastic', raised('ANALOG AV OUT', 2.5, 23.8), [-25.9, 54.4, o + 0.02], 'back').print('rearPlastic', raised('DC 12V IN', 2.5, 15), [-30.3, 62.2, o + 0.02], 'back');
+  const plug = rear.child(new Part('')); plug.rev = ['DOL-101']; plug.add('rearPlastic', ext('z', oct(av.digital, 24.4, 32.6, 42.9, 2.7, 1.4), floorZ - 1.95, floorZ - 0.1)); // the DOL-101 has no digital opening
   const noPort = base.child(new Part('')); noPort.rev = ['DOL-101', 'DOL-001-late']; noPort.add('shell', span(-52.6, -41.4, CEIL - 1.5, CEIL - 0.1, 28, 45, 0.2)); // plastic where Serial Port 2 would be
 
   // ---- case screws, driven up from underneath ----
