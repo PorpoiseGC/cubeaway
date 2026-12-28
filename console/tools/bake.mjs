@@ -17,7 +17,9 @@ const BENDS = ['front-ribbon', 'power-lead', 'controller-cable'], KEYS = [0, .02
 /** near: a part held up close. far: the whole console, where a pixel is about half a millimetre. coarse: pulled apart, more than a millimetre a pixel. A fourth, `out`, is the part of far that can be seen from outside. error and drop are in mm; turn is how finely directions are told apart, and coarser makes longer strips. */
 const LODS = [{ error: .08, drop: .5, print: .5, turn: 80 }, { error: .25, drop: 1.1, print: .8, turn: 20 }, { error: .55, drop: 2.4, print: 2.6, turn: 14 }];                 // print stays sharp at any distance: letters fall apart long before surfaces do
 /** Controllers are round all over, so they need more directions, and their shapes come from a grid of 1 mm, so a finer error would be wasted. */
-const ROUND = [{ error: .16, turn: 48 }, { error: .3, turn: 36 }, { error: .5, turn: 30 }];
+const ROUND = [{ error: .34, turn: 28 }, { error: .42, turn: 26 }, { error: .65, turn: 22 }];
+/** What is inside a controller shows only when it is open, so it can be rougher, and the tiny print on its boards may go. Without this the model leaves too little memory. */
+const INSIDE = /^(controller|wavebird)(-receiver)?-(board|guard-[lr]|pads|motor|wheel)$|^screw-(controller|guard|wavebird|waveguard|receiver|plughold)-/, ROUGH = [{ error: .5, drop: 1.4, print: 2.2, turn: 20 }, { error: .7, drop: 2.4, print: 4, turn: 16 }, { error: 1.1, drop: 4, print: 6, turn: 12 }];
 /** Groups whose lettering you can read from across the room. Print on the boards is for looking at close up. */
 const NAMED = new Set(['case', 'front', 'adapters', 'front-plugs']);
 const CASE = new Set(['shell', 'shellInner', 'front', 'button', 'button2', 'rearPlastic', 'door', 'handle', 'jewel']), ON_CASE = new Set(['shellInk', 'emboss', 'embossDark', 'seam', 'ink', 'inkGrey', 'inkDark']);
@@ -78,8 +80,8 @@ for (const m of meshes) {
     before += l.xyz.length / 9; const /* the controllers' own mesh does not quite meet along its seams */ loose = m.group === 'front-plugs', base = RAW || l.flat || morph ? weld(l.xyz) : loose ? seal(weld(l.xyz, .02), .03) : seal(weld(l.xyz)), colour = matOf(mat), batch = (m.group === 'case' || m.id === 'front-panel') && (CASE.has(mat) || ON_CASE.has(mat)) || CASE.has(mat) ? 1 : 0;
     const same = morph && m.shapes.map(s => { const x = s.get(mat).xyz; if (x.length !== l.xyz.length) throw new Error(`${m.id} changes its triangles as it bends`); return x; }), where = morph && (() => { const w = new Map(); for (let i = 0; i < l.xyz.length; i += 3) { const k = [0, 1, 2].map(a => Math.round(l.xyz[i + a] / 1e-3)).join(); if (!w.has(k)) w.set(k, i); } return w; })();
     // print is lifted clear of how far the surface under it may have moved
-    LODS.forEach((L, lod) => { if (m.group === 'front-plugs' && !l.flat && !morph) L = { ...L, ...ROUND[lod] };
-      const named = NAMED.has(m.group), thick = lod && l.flat && named && !morph ? weld(broaden(l.xyz, lod === 1 ? .62 : 1.2, lod === 1 ? .8 : 2)) : base;
+    LODS.forEach((L, lod) => { const inside = INSIDE.test(m.id); if (inside) L = { ...L, ...ROUGH[lod] }; else if (m.group === 'front-plugs' && !l.flat && !morph) L = { ...L, ...ROUND[lod] };
+      const named = NAMED.has(m.group) && !inside, thick = lod && l.flat && named && !morph ? weld(broaden(l.xyz, lod === 1 ? .62 : 1.2, lod === 1 ? .8 : 2)) : base;
       let s = RAW ? base.t.length > 180000 ? simplify(base, .02) /* a table holds 65,535 points */ : { p: base.p, t: base.t } : simplify(dropSmall(thick, l.flat ? (lod === 1 && !named ? 1.8 : L.print) : L.drop), l.flat && named ? .05 : lod === 1 && (m.group === 'case' || m.group === 'front' || m.id === 'disc') ? .13 : L.error, lod && l.flat && !named ? 1 : 40); let t = [...s.t]; const N0 = [normals(s)];
       if (morph) for (let k = 1; k < KEYS.length; k++) { const p = Float64Array.from(s.p); for (let v = 0; v < p.length; v += 3) { const i = where.get([0, 1, 2].map(a => Math.round(s.p[v + a] / 1e-3)).join()); for (let a = 0; a < 3; a++) p[v + a] = same[k][i + a]; } N0.push(normals({ p, t: s.t })); (s.poses ||= [s.p]).push(p); }
       const poses = s.poses || [s.p], lift = l.flat ? RAW ? .06 : [.06, .22, .4][lod] : 0;

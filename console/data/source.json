@@ -1,14 +1,14 @@
 {
- "commit": "6854d0754a64956e84f7cd99e965526ef8180676",
+ "commit": "b97415da29926c7eb2a26e1880f4a6cb703bae3f",
  "date": "2026-12-28",
  "triangles": {
-  "source": 806105,
-  "near": 229875,
-  "far": 111974,
-  "outside": 46738,
-  "coarse": 61388,
-  "close": 74240
+  "source": 1018453,
+  "near": 265580,
+  "far": 117243,
+  "outside": 47558,
+  "coarse": 65512,
+  "close": 94134
  },
- "parts": 133,
- "bytes": 10902696
+ "parts": 145,
+ "bytes": 12194764
 }
