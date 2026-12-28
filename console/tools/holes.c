@@ -32,7 +32,7 @@ static void pose(App *b, Model *q, int k, int views) {
 }
 int main(int n, char **arg) {
 	static Model raw; static App b; if (n < 3 || !model_load(&m, load(arg[1])) || !model_load(&raw, load(arg[2]))) return 1;
-	int views = n > 3 ? atoi(arg[3]) : 200, only = n > 5 ? atoi(arg[4]) : -1, share = n == 5 ? atoi(arg[4]) : 0; long bad[5] = {0}, by[MAX_PARTS] = {0}, seen = 0; int worst = 0, at = 0; long dots = 0; static bool gap[W * H]; const char *name[5] = {"whole", "whole, closer", "whole, closest", "half apart", "apart, closer"};
+	int views = n > 3 ? atoi(arg[3]) : 200, only = n > 5 ? atoi(arg[4]) : -1, share = n == 5 ? atoi(arg[4]) : 0; long bad[5] = {0}, by[MAX_PARTS] = {0}, seen = 0; int worst = 0, at = 0; long dots = 0; static long dotty[MAX_PARTS]; static bool gap[W * H]; const char *name[5] = {"whole", "whole, closer", "whole, closest", "half apart", "apart, closer"};
 	for (int k = only >= 0 ? only : share; k < (only >= 0 ? only + 1 : views); k += only >= 0 ? 1 : n == 5 ? 4 : 1) {
 		pose(&a, &m, k, views); pose(&b, &raw, k, views); view_work_out(&v, &a); memset(shown, 0, sizeof shown); memset(full, 0, sizeof full); memset(who, -1, sizeof who); memset(from, -1, sizeof from);
 		for (int i = 0; i < m.parts; i++) { const Part *p = &m.part[i]; if (p->mesh < 0 || !model_has(p, a.config) || i == a.disc_part || m.mesh[p->mesh].keys) continue; for (int c = 0; c < BATCHES; c++) { if (v.on[i]) draw(&m, i, c == CASE ? v.shell[i] : v.level[i], c, false, shown, from); draw(&raw, i, NEAR, c, true, full, who); } }
@@ -40,11 +40,12 @@ int main(int n, char **arg) {
 		int here = 0; for (int y = 1; y < H - 1; y++) for (int x = 1; x < W - 1; x++) { int i = y * W + x, near = 0; for (int q = -1; q <= 1; q++) near += gap[i + q * W - 1] + gap[i + q * W] + gap[i + q * W + 1]; if (near == 9) { here++; by[who[i]]++; } }
 		bad[k / 4 % 5] += here; if (here > worst) { worst = here; at = k; }
 		/* a dot in the middle of a smooth face: rounding opened a joint between two triangles */
-		for (int y = 1; y < H - 1; y++) for (int x = 1; x < W - 1; x++) { int i = y * W + x; if (!full[i] || (shown[i] && 1 / shown[i] - 1 / full[i] < 4)) continue; bool face = true; for (int q = -1; q <= 1 && face; q++) for (int o = -1; o <= 1; o++) { int j = i + q * W + o; if (who[j] != who[i] || fabsf(1 / full[j] - 1 / full[i]) > .8f) { face = false; break; } } if (face) dots++; }
+		for (int y = 1; y < H - 1; y++) for (int x = 1; x < W - 1; x++) { int i = y * W + x; if (!full[i] || (shown[i] && 1 / shown[i] - 1 / full[i] < 4)) continue; bool face = true; for (int q = -1; q <= 1 && face; q++) for (int o = -1; o <= 1; o++) { int j = i + q * W + o; if (who[j] != who[i] || fabsf(1 / full[j] - 1 / full[i]) > .8f) { face = false; break; } } if (face) dots++, dotty[who[i]]++; }
 		if (only >= 0) { FILE *f = fopen(arg[5], "wb"); fprintf(f, "P6 %d %d 255\n", W, H); for (int i = 0; i < W * H; i++) { int c = full[i] ? (who[i] * 53 % 90) + 60 : 20; fputc(gap[i] ? 255 : c, f); fputc(gap[i] ? 0 : c, f); fputc(gap[i] ? 0 : c, f); } fclose(f); }
 	}
 	long all = 0; for (int i = 0; i < 5; i++) { all += bad[i]; printf("%-15s %7.1f\n", name[i], bad[i] / (views / (n == 5 ? 20.0 : 5.0))); } printf("missing pixels a picture, leaving out edges up to two pixels wide. Worst: view %d with %d\n", at, worst);
 	printf("dots in smooth faces: %.1f a picture\n", dots / (views / (n == 5 ? 4.0 : 1.0)));
+	for (int t = 0; t < 8; t++) { int q = 0; for (int i = 0; i < m.parts; i++) if (dotty[i] > dotty[q]) q = i; if (!dotty[q]) break; printf("  %6.2f dots a picture in %s\n", dotty[q] / (views / (n == 5 ? 4.0 : 1.0)), m.part[q].id); dotty[q] = 0; }
 	for (int t = 0; t < 14; t++) { int q = 0; for (int i = 0; i < m.parts; i++) if (by[i] > by[q]) q = i; if (!by[q]) break; printf("  %6ld %s\n", by[q], m.part[q].id); by[q] = 0; }
 	return all * 20000 > seen || dots > views * 10; /* 5 for the console alone; the controllers were drawn with seams that do not quite meet, and add a few */
 }
