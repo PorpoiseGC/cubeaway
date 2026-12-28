@@ -8,25 +8,26 @@ Take a GameCube apart without a screwdriver. Cubeaway is a 3D GameCube you can t
 |---|---|
 | [`web/`](web) | The browser version, the 3D model itself, and the PicoLoader installation guide that plays on it |
 | [`console/`](console) | The GameCube version, in C with [libogc2](https://github.com/extremscorner/libogc2). Its shapes are made from the model in `web/` |
+| [`console-rust/`](console-rust) | The same GameCube version again, in Rust with [Porpoise](https://github.com/PorpoiseGC/framework). It uses the shapes, letters and sounds in `console/data/` |
 
-Both keep their full history from when they were separate projects.
+All keep their full history from when they were separate projects.
 
 ## Try it
 
 **In a browser:** `cd web && npm install && npm start`, then open http://localhost:8767/viewer/.
 
-**On a GameCube:** `cd console && make` with devkitPPC and libogc2. This makes `cubeaway.dol`. The [console README](console/README.md) has the controls.
+**On a GameCube:** `cd console && make` with devkitPPC and libogc2. This makes `cubeaway.dol`. The [console README](console/README.md) has the controls. The [Rust version](console-rust/README.md) needs Porpoise.
 
 ## What has been tested
 
 | Version | Tested on |
 |---|---|
 | Browser | Chrome on a Mac, and automatic checks of every part, screw and guide step |
-| GameCube | The Dolphin emulator only. **It has not run on a real console yet** |
+| GameCube, in C and in Rust | The Dolphin emulator only. **Neither has run on a real console yet** |
 
 ## More from PorpoiseGC
 
-[gamecube.guide](https://gamecube.guide) explains how to run your own software on a GameCube. The console version is built and tested with [gcdev](https://github.com/PorpoiseGC/gcdev). [Porpoise](https://github.com/PorpoiseGC/framework) is for making games in Rust, and Cubeaway is one of [its samples](https://github.com/PorpoiseGC/porpoise-samples) too.
+[gamecube.guide](https://gamecube.guide) explains how to run your own software on a GameCube. The console version is built and tested with [gcdev](https://github.com/PorpoiseGC/gcdev). [Porpoise](https://github.com/PorpoiseGC/framework) is for making games in Rust. The version in [`console-rust/`](console-rust) is made with it, and is listed with [its samples](https://github.com/PorpoiseGC/porpoise-samples).
 
 ## How this was made
 

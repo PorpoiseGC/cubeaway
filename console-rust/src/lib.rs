@@ -1,4 +1,4 @@
-//! Console Explorer: turn a GameCube, open it, see through it and take it apart. The first explorer was written in C, in the folder `console-explorer` beside Porpoise's. This one looks and behaves the same.
+//! Cubeaway in Rust: turn a GameCube, open it, see through it and take it apart. The first version was written in C, in `../console`. This one looks and behaves the same.
 use porpoise::prelude::*;
 
 mod behaviour;

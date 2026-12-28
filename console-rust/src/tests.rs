@@ -1,4 +1,4 @@
-//! What the first explorer promises, checked on this one.
+//! What the C version promises, checked on this one.
 use crate::{
     PARTS,
     behaviour::{

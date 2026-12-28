@@ -1,5 +1,5 @@
 [package]
-name = "console-explorer"
+name = "cubeaway"
 description = "Turn a GameCube, open its lid, see through it and take it apart."
 version = "0.1.0"
 edition = "2024"

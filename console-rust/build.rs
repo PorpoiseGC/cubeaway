@@ -1,4 +1,4 @@
-//! Makes the shapes, pictures and letters from the files of the first Cubeaway. They are in another repository and are only read.
+//! Makes the shapes, pictures and letters from the files of the C version in `../console/data`. They are only read here.
 #[path = "build/baked.rs"]
 mod baked;
 #[path = "build/pictures.rs"]
@@ -8,20 +8,16 @@ mod sounds;
 
 use baked::{Baked, Batch, Detail, Mesh};
 use porpoise_build::{Assets, Geometry};
-use std::{
-    fmt::Write,
-    fs,
-    path::{Path, PathBuf},
-};
+use std::{fmt::Write, fs, path::Path};
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
-const FOLDER: &str = "cubeaway/console/data";
+const FOLDER: &str = "../console/data";
 
 fn main() {
     println!("cargo::rerun-if-changed=build");
     porpoise_build::assets_and(|assets| {
-        let folder = find_folder()?;
+        let folder = Path::new(FOLDER);
         let read = |name: &str| {
             let file = folder.join(name);
             println!("cargo::rerun-if-changed={}", file.display());
@@ -31,14 +27,6 @@ fn main() {
         write_sounds(&read("sound.bin")?, assets)?;
         write_console(&Baked::read(read("model.bin")?)?, assets)
     });
-}
-
-/// Looks in the folders around this one.
-fn find_folder() -> Result<PathBuf> {
-    let here = std::env::current_dir()?;
-    let mut folders = here.ancestors().skip(1).map(|folder| folder.join(FOLDER));
-    let found = folders.find(|folder| Path::is_file(&folder.join("model.bin")));
-    found.ok_or_else(|| format!("{FOLDER} is not beside this repository. It has the shapes of all parts. Get it with: git clone https://github.com/PorpoiseGC/cubeaway").into())
 }
 
 /// Both pieces of music, then the effects in the order of `Effect`, and at last the fan.

@@ -1,4 +1,4 @@
-# Cubeaway
+# Cubeaway in Rust
 
 Turn a GameCube, open its lid, look through its case and take it apart, on a GameCube. Every part has a name, and words about what it does.
 
@@ -6,14 +6,16 @@ Turn a GameCube, open its lid, look through its case and take it apart, on a Gam
 
 **Source code:** [the program](src), [its tests](src/tests.rs), [the scripts that play it](flows)
 
-It needs the first [Cubeaway](https://github.com/PorpoiseGC/cubeaway) beside this repository, because the shapes of all parts, the music and the letters come from there:
+It is made with [Porpoise](https://github.com/PorpoiseGC/framework), and it is one of [its samples](https://github.com/PorpoiseGC/porpoise-samples). The shapes of all parts, the music and the letters come from the [C version](../console) beside it.
+
+[Get Porpoise](https://github.com/PorpoiseGC/framework#start) first, with what it needs. Then:
 
 ```bash
-git clone https://github.com/PorpoiseGC/cubeaway ../cubeaway
+git clone https://github.com/PorpoiseGC/cubeaway
 ```
 
 ```bash
-cd games/console-explorer
+cd cubeaway/console-rust
 ```
 
 ```bash
@@ -67,7 +69,7 @@ seen.sort_by(|a, b| a.distance.total_cmp(&b.distance));
 
 ## How it is tested
 
-The first version of this program was written in C, and its pictures are the ones this version must match: 15 views and 4 screens. Tests go through every part, and check that the camera never ends up inside the console. Nine views have a limit for how much the chip may have to draw.
+The [first version](../console) of this program was written in C, and its pictures are the ones this version must match: 15 views and 4 screens. Tests go through every part, and check that the camera never ends up inside the console. Nine views have a limit for how much the chip may have to draw.
 
 ## Try this
 
@@ -77,7 +79,7 @@ The first version of this program was written in C, and its pictures are the one
 
 ## Licence
 
-Unlike the other samples, this one is under the [GPL, version 2](https://github.com/PorpoiseGC/cubeaway/blob/main/LICENSE) only, because some of its shapes are.
+Like all of Cubeaway, it is under the [GPL, version 2](../LICENSE) only, because some of its shapes are. Porpoise and its other samples are under the MIT licence.
 
 ## What is not checked
 

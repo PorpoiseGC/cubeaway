@@ -1,6 +1,6 @@
-# Console Explorer, on Porpoise
+# Cubeaway in Rust: notes
 
-Turn a GameCube, open its lid, see through its case and take it apart. The first explorer was written in C and lives in `../console-explorer`, beside Porpoise's folder. This one reads the shapes, pictures, letters and sounds from there, so it only builds where that folder is.
+Turn a GameCube, open its lid, see through its case and take it apart. The first version was written in C and lives in [`../console`](../console). It is called the first explorer below. This one reads the shapes, pictures, letters and sounds from `../console/data`.
 
 ## The same as the first one
 
