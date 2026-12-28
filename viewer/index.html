@@ -28,7 +28,10 @@
     <details class="group" id="group-front" name="panel"><summary><span>Controllers and cards</span><small></small></summary><div class="inside">
       <fieldset><legend>Plugged in at the front</legend><div class="row"><label><input type="checkbox" id="controller"> Controller</label><label><input type="checkbox" id="wavebird"> WaveBird</label><label><input type="checkbox" id="memory-card-a"> Card in Slot A</label><label><input type="checkbox" id="memory-card-b"> Card in Slot B</label></div><div id="kits-front" class="kits"></div></fieldset>
     </div></details>
-    <div id="parts"><button type="button" id="parts-open" aria-expanded="true" aria-controls="parts-body"><span>All parts</span><small></small></button><div id="parts-body"><input type="search" id="find" aria-label="Find a part" placeholder="Find a part" autocomplete="off"><div id="list" aria-label="Parts"></div></div></div>
+    <details class="group" id="parts" open><summary><span>All parts</span><small></small></summary><div class="inside">
+      <input type="search" id="find" aria-label="Find a part" placeholder="Find a part" autocomplete="off">
+      <div id="list" aria-label="Parts"></div>
+    </div></details>
   </section>
   <section id="guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
     <div id="step" aria-live="polite"></div>

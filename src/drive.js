@@ -43,7 +43,7 @@ export function buildDrive(D) {
 
   // ---- lid switches: two levers on a small brown board, on their own bracket beside the tray ----
   const sw = d.child(new Part('lid-switches')), sy = L.switches; sw.add('plastic', span(25.6, 46, 57, sy - 0.02, -71.4, -69.8, 0.3), span(25.6, 27.2, 57, sy - 0.02, -71.4, -50, 0.3), span(44.4, 46, 57, sy - 0.02, -71.4, -50, 0.3), ext('y', rect(25.6, 46, -71.4, -46.4, 1), sy - 1.8, sy - 0.02)); sw.add('pcbBrown', ext('y', rect(26.6, 45, -70.6, -50.2, 0.8), sy, sy + 1.4));
-  for (const x of [32, 39]) { sw.add('plastic', cut(span(x - 3.2, x + 3.2, sy + 1.4, sy + 8.6, -68.8, -59, 0.3), span(x - 1.1, x + 1.1, sy + 5, sy + 10, -70, -60))); sw.add('plasticShiny', at(ext('x', rounded([[-1.4, 0], [1.4, 0], [1.1, 9], [2.6, 14], [0.4, 15.4], [-1.6, 9.6]], 0.6), -0.8, 0.8), [x, sy + 2.2, -63.4])); }
+  for (const x of [32, 39]) { sw.add('plastic', cut(span(x - 3.2, x + 3.2, sy + 1.4, sy + 8.6, -68.8, -59, 0.3), span(x - 1.1, x + 1.1, sy + 5, sy + 10, -70, -60))); sw.add('plasticShiny', at(ext('x', rounded([[-1.4, 0], [1.4, 0], [1.1, 8.4], [2.6, 12.5], [0.4, 13.9], [-1.6, 8.6]], 0.6), -0.8, 0.8), [x, sy + 2.2, -63.4])); }
   sw.add('white', span(38.4, 44.6, sy + 1.4, sy + 6, -57.4, -51.6, 0.3)); sw.add('screw', at(screwGeometry({ head: 1.7, headHeight: 1, thread: 0.8, length: 1.6 }), [31, sy + 1.42, -54.4])); for (const [i, m] of ['wireBlue', 'wireBlue', 'wireBlack'].entries()) sw.add(m, wire([[44.4, sy + 3.4, -56 + i * 1.5], [47.4, sy + 3.2, -55.6 + i * 1.5], [49.4 + i * 0.3, sy, -52.6 + i * 1.3], [48.6 + i * 0.5, sy - 0.6, -48.4 + i * 0.5], [46 + i * 1.3, sy + 1.2, -45], [45.4 + i * 1.6, sy + 1.5, -41]], 0.45));
   return out;
 }

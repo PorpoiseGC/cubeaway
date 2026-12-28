@@ -53,7 +53,8 @@
   grip.onpointermove = (e) => { if (!from) return; const d = from.y - e.clientY; if (!from.moved && Math.abs(d) < 6) return; from.moved = true; const h = from.h + d; fold(h < innerHeight * 0.18); side.style.setProperty('--sheet', `${Math.min(innerHeight * 0.8, Math.max(h, innerHeight * 0.22))}px`); };
   let dragged = false; grip.onpointerup = () => { dragged = !!from?.moved; from = null; }; grip.onpointercancel = () => { from = null; }; grip.onclick = () => { if (dragged) { dragged = false; return; } fold(!document.body.classList.contains('folded')); };
   // A new part or step starts at the top of the panel, so bring it into view.
-  for (const id of ['info', 'step']) { let was = ''; new MutationObserver(() => { const now = $(id).querySelector('h2')?.textContent || ''; if (now && now !== was && !$('list').querySelector(':focus-visible')) top(); /* the arrow keys in the list of parts stay where they are */ was = now; }).observe($(id), { childList: true }); }
+  const roomy = matchMedia('(min-width:821px) and (min-height:701px)'); new ResizeObserver(() => $('explore').style.setProperty('--info', `${$('info').offsetHeight}px`)).observe($('info'));
+  for (const id of ['info', 'step']) { let was = ''; new MutationObserver(() => { const now = $(id).querySelector('h2')?.textContent || ''; if (now && now !== was && !$('list').querySelector(roomy.matches ? ':focus' : ':focus-visible,.kind:focus')) top(); /* going through the list of parts leaves it where it is */ was = now; }).observe($(id), { childList: true }); }
 
   // ---- the panel: each group says what is chosen in it ----
   for (const d of document.querySelectorAll('.group')) d.querySelector('summary').onclick = () => setTimeout(() => { if (d.open) d.scrollIntoView({ block: small.matches ? 'start' : 'nearest' }); }, 30);
