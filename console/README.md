@@ -24,7 +24,7 @@ It begins with a cube that rolls around a square, the same as the web version. A
 
 ## Working on it
 
-It is built with libogc2 and [gcdev](https://github.com/LukeTowers/gcdev).
+It is built with libogc2 and gcdev, a development tool of ours that is not public yet. `make` works without it.
 
 | | |
 |---|---|
@@ -112,4 +112,4 @@ The install guide, the hardware versions, the Game Boy Player, taking parts out 
 
 ## Licence
 
-Not decided. The PicoLoader parts come from a GPL-2.0 project, so publishing this program, as source or as a DOL, means following those terms. The music was made with Suno, whose terms depend on the plan it was made with: check them before publishing. See `THIRD-PARTY.txt`. `gcdev release` refuses until `gcdev.toml` names a licence.
+GPL-2.0-only, because the PicoLoader shapes come from a GPL-2.0 project. See [`../LICENSE`](../LICENSE) and [`THIRD-PARTY.txt`](THIRD-PARTY.txt).

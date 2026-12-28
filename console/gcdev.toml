@@ -116,5 +116,5 @@ title = "Cubeaway"
 author = "Luke Towers"
 description = "Turn, open and pull apart a GameCube, part by part."
 category = "utilities"      # games, emulators, utilities, demos or media
-license = ""              # not decided, see README.md. an SPDX name such as MIT. A release needs one, and a LICENSE file
-repository = ""           # OWNER/NAME on GitHub, for the Dolphin Depot manifest
+license = "GPL-2.0-only"
+repository = "PorpoiseGC/cubeaway"

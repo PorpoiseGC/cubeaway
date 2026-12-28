@@ -28,8 +28,14 @@ Both keep their full history from when they were separate projects.
 
 The code, model and text were made by Claude, an AI model, directed by Luke Towers. Measurements come from photographs, published dimensions and design files, listed in [`web/references/SOURCES.md`](web/references/SOURCES.md). Some sizes are estimates, and the data says which. The music was made with Suno.
 
-## Credits
+## Licence and credits
 
-The PicoLoader boards come from the design files of [PicoLoader](https://github.com/makeo/PicoLoader) by makeo, under GPL-2.0. The other work we use is listed in [`console/THIRD-PARTY.txt`](console/THIRD-PARTY.txt).
+Cubeaway is under the [GNU General Public License, version 2](LICENSE) only.
 
-Nintendo and GameCube are names of Nintendo. This project is not connected with Nintendo.
+- **PicoLoader** by [makeo](https://github.com/makeo/PicoLoader), GPL-2.0. The shapes of its boards and mounts come from its design files, converted by [`web/tools/import-picoloader.py`](web/tools/import-picoloader.py).
+- **Laser Bear Industries** designs and sells the PicoLoaderLB kit, the SD2SP2 V2.0 ACE and the ETH2SP1. We drew our own models of them by looking at photographs, so they are approximate. If you want one, [buy it from them](https://www.laserbear.net). They have not reviewed or endorsed this project.
+- **Everything else** is listed in [`console/THIRD-PARTY.txt`](console/THIRD-PARTY.txt), [`web/README.md`](web/README.md) and [`web/references/SOURCES.md`](web/references/SOURCES.md). The music is not under the GPL: it may be shared as part of Cubeaway, and not on its own.
+
+If something here is yours and you want it changed or removed, please [open an issue](https://github.com/PorpoiseGC/cubeaway/issues).
+
+Nintendo, GameCube and the other product names belong to their owners. This project is not connected with any of them.
