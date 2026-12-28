@@ -1,6 +1,7 @@
 // Added to the viewer by tools/build-site.mjs, and starts viewer.js. The power button, the loading animation with its sound, and the panel you can drag on phones.
 // The animation and the sounds are original. They nod to consoles of the time and copy nothing from Nintendo.
 (() => {
+  const here = new URL('.', document.currentScript.src).href;
   const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls || '', textContent: text || '' }), $ = (id) => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---- loading animation: a cube rolls round a square and lights the tiles it lands on ----
@@ -33,13 +34,14 @@
 
   // ---- start. The plain address waits for the power button, because browsers allow sound only after a press. A link to a part or a guide step loads straight away, without sound ----
   const wait = $('wait'), text = wait.textContent; document.body.classList.add('booted');
-  const load = () => document.body.append(Object.assign(el('script'), { type: 'module', src: './viewer.js' }));
+  const load = () => document.body.append(Object.assign(el('script'), { type: 'module', src: `${here}viewer.js` }));
   const watch = new MutationObserver(() => { if (!wait.isConnected) { watch.disconnect(); setTimeout(finish, pressed ? Math.max(0, PATH.length * ROLL + 100 - (performance.now() - began)) : 0); } else if (wait.textContent !== text) { watch.disconnect(); hush(); hold(false); boot?.remove(); boot = null; } }); watch.observe($('view'), { childList: true, subtree: true, characterData: true });
   let pressed = false;
   if (calm || !/^(#explore)?$/.test(location.hash)) { start(); load(); } else {
-    const off = el('div'), b = el('button'); off.id = 'off'; b.type = 'button'; b.innerHTML = '<svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path d="M12 3v9M6.7 6.7a7.5 7.5 0 1 0 10.6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'; b.setAttribute('aria-label', 'Turn on the GameCube model, with sound'); off.append(b, el('p', '', 'Press power')); hold(true); document.body.append(off); b.focus({ preventScroll: true });
+    const off = el('div'), b = el('button'); off.id = 'off'; b.type = 'button'; b.innerHTML = '<svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path d="M12 3v9M6.7 6.7a7.5 7.5 0 1 0 10.6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'; b.setAttribute('aria-label', 'Turn on the GameCube model, with sound'); const go = el('button', 'plain', 'Go straight to the install guide'); go.type = 'button'; off.append(el('h2', '', 'GameCube in 3D'), el('p', '', 'Take one apart, screw by screw.'), b, el('p', 'cue', 'Press power'), go); const by = el('p', 'by', 'Made by '); by.append(Object.assign(el('a', '', 'Luke Towers'), { href: 'https://luketowers.ca' })); off.append(by); hold(true); document.body.append(off); b.focus({ preventScroll: true });
     // Fetch the data while the person is looking at the button. The code is already on its way through the links in the page head.
-    for (const f of ['console', 'picoloader-parts', 'parts', 'install']) fetch(`./data/${f}.json`).catch(() => {});
+    for (const f of ['console', 'picoloader-parts', 'parts', 'install']) fetch(`${here}data/${f}.json`).catch(() => {});
+    go.onclick = () => { history.replaceState(null, '', '#guide/laserbear/1'); b.onclick(); };
     b.onclick = () => { if (pressed) return; pressed = true; wake(); start(); off.remove(); ticks(); requestAnimationFrame(() => requestAnimationFrame(load)); };
   }
   $('intro').onclick = () => { if (boot) return; wake(); start(); if (calm) { setTimeout(finish, 900); return; } ticks(); setTimeout(finish, PATH.length * ROLL + 250); };
@@ -52,4 +54,13 @@
   let dragged = false; grip.onpointerup = () => { dragged = !!from?.moved; from = null; }; grip.onpointercancel = () => { from = null; }; grip.onclick = () => { if (dragged) { dragged = false; return; } fold(!document.body.classList.contains('folded')); };
   // A new part or step starts at the top of the panel, so bring it into view.
   for (const id of ['info', 'step']) { let was = ''; new MutationObserver(() => { const now = $(id).querySelector('h2')?.textContent || ''; if (now && now !== was && small.matches) side.scrollTop = 0; was = now; }).observe($(id), { childList: true }); }
+
+  // ---- guide progress, links and installing ----
+  new MutationObserver(() => { const [n, of] = ($('step').querySelector('.count')?.textContent.match(/\d+/g) || [0, 1]); $('guide').style.setProperty('--done', n / of); }).observe($('step'), { childList: true });
+  const share = $('share'), touch = matchMedia('(pointer: coarse)').matches && navigator.share; if (touch) share.textContent = 'Share'; let back = 0;
+  share.onclick = async () => { try { if (touch) await navigator.share({ title: document.title, url: location.href }); else { await navigator.clipboard.writeText(location.href); share.textContent = 'Link copied'; clearTimeout(back); back = setTimeout(() => { share.textContent = 'Copy link'; }, 1800); } } catch (e) { if (e.name !== 'AbortError') share.textContent = 'Copy it from the address bar'; } };
+  const install = $('install'), app = navigator.standalone || matchMedia('(display-mode: standalone)').matches, apple = /iPhone|iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); let offer = null;
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); offer = e; install.hidden = false; }); addEventListener('appinstalled', () => { offer = null; install.hidden = true; }); if (apple && !app) install.hidden = false;
+  install.onclick = async () => { if (!offer) { $('how').hidden = !$('how').hidden; return; } offer.prompt(); await offer.userChoice; offer = null; install.hidden = true; };
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch((e) => console.warn('No offline copy', e)));
 })();

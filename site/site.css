@@ -1,19 +1,28 @@
 /* Added to the viewer by tools/build-site.mjs. */
-#credits{margin-top:auto;padding:14px 20px 18px;border-top:1px solid var(--line);color:var(--dim);font-size:13px}#credits a{color:var(--accent)}
+#about{margin-top:auto;padding:18px 20px 22px;border-top:1px solid var(--line);font-size:14px}#about h1{font-size:16px;margin:0 0 4px}#about p{margin:0 0 8px}#about a{color:var(--accent)}#about .links{margin:12px 0}#about .small{color:var(--dim);font-size:13px;margin:0}
 noscript{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);padding:24px;text-align:center}
 .page{display:block;height:auto;overflow:auto}.page main{max-width:68ch;margin:0 auto;padding:40px 20px 64px}.page h1{font-size:28px;line-height:1.2;margin:0 0 16px}.page h2{font-size:19px;margin:32px 0 8px}.page p{margin:0 0 12px}.page a{color:var(--accent);overflow-wrap:anywhere}
-#credits button{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline}
 
-#boot{position:fixed;inset:0;z-index:10;display:grid;place-content:center;justify-items:center;gap:6px;background:#0f0d1c;color:#cfcaf2;font-size:14px;overflow:hidden}#boot p{margin:0}#off{position:fixed;inset:0;z-index:10;display:grid;place-content:center;justify-items:center;gap:18px;background:#0f0d1c;color:#cfcaf2}#off p{margin:0;font-size:15px}#off button{display:grid;place-items:center;width:104px;height:104px;border-radius:50%;border:0;color:#fff;background:#6a5fd0;box-shadow:0 7px 0 #3c3488;transition:transform .08s,box-shadow .08s}#off button:hover{background:#7a6fe0}#off button:active{transform:translateY(5px);box-shadow:0 2px 0 #3c3488}#off button:focus-visible{outline:2px solid #cfcaf2;outline-offset:14px}
+#boot{position:fixed;inset:0;z-index:10;display:grid;place-content:center;justify-items:center;gap:6px;background:#0f0d1c;color:#cfcaf2;font-size:14px;overflow:hidden}#boot p{margin:0}#off{position:fixed;inset:0;z-index:10;display:grid;place-content:center;justify-items:center;gap:18px;background:#0f0d1c;color:#cfcaf2}#off p{margin:0;font-size:15px}#off h2{margin:0;font-size:30px;line-height:1.1;color:#fff}#off h2+p{margin:-8px 0 26px}#off .cue{margin-bottom:22px}#off .by{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:14px}#off a{color:inherit}#off .plain{border:0;background:none;color:#cfcaf2;text-decoration:underline;text-underline-offset:3px;min-height:44px}#off button:not(.plain){display:grid;place-items:center;width:104px;height:104px;border-radius:50%;border:0;color:#fff;background:#6a5fd0;box-shadow:0 7px 0 #3c3488;transition:transform .08s,box-shadow .08s}#off button:not(.plain):hover{background:#7a6fe0}#off button:not(.plain):active{transform:translateY(5px);box-shadow:0 2px 0 #3c3488}#off :focus-visible{outline:2px solid #cfcaf2;outline-offset:4px}
 .scene{position:relative;width:0;height:0;margin:180px 0 120px;transform-style:preserve-3d;transform:rotateX(-32deg) rotateY(-45deg)}.scene .solid,.scene .tile{position:absolute;left:0;top:0;transform-style:preserve-3d;will-change:transform}.scene .solid i{position:absolute;left:0;top:0;background:#6a5fd0;box-shadow:inset 0 0 0 1.5px #b3abff}.scene .solid i:nth-child(5){background:#8f86ee}.scene .tile{background:#6a5fd0;box-shadow:inset 0 0 0 1.5px #b3abff;border-radius:3px}/* Never fade a .solid itself: that makes the browser draw it flat. */
+
+.row label:has(>input[type=checkbox]):last-child:nth-child(odd){grid-column:1/-1}#guide .row.two{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+/* What you picked, or the step you are on, comes first in the panel. Settings follow. */
+#info{order:-2}#explore:has(#info:not(:empty)) .hint{display:none}.hint{order:-1}#step{order:-2}.nav{order:-1}
+#guide::before{content:"";order:-3;height:4px;border-radius:2px;background:linear-gradient(var(--accent),var(--accent)) no-repeat 0/calc(var(--done,0)*100%) 100%,var(--line)}
+.row label:has(>input[type=checkbox]){border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:40px;line-height:1.25;cursor:pointer}.row label:has(>input[type=checkbox]):hover{border-color:var(--accent)}.row label:has(>input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}.row label:has(>input:disabled){cursor:default;border-color:var(--line)}
+.row label>input{flex:none}select,input[type=search]{min-height:42px}.field:has(>#find){border-top:1px solid var(--line);padding-top:16px}
+#view{background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--panel) 85%,transparent),transparent 68%)}
+#share{position:absolute;z-index:1;top:14px;right:14px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 14px;font-size:14px;font-weight:600}
+#stagebar button:hover:enabled,#share:hover,.links button:not(.main):hover,.nav button:not(.main):hover:enabled,#mine:hover{border-color:var(--accent)}
 
 #grip{display:none}
 @media (max-width:820px){
   body{grid-template-rows:minmax(0,1fr) auto}aside{height:var(--sheet,34dvh)}
   #grip{display:block;flex:none;position:sticky;top:0;z-index:3;width:100%;height:24px;border:0;background:var(--panel);touch-action:none;cursor:ns-resize}#grip::before{content:"";display:block;width:44px;height:5px;border-radius:3px;margin:auto;background:var(--dim);opacity:.55}
   .tabs{top:24px}.tabs button{padding:6px 0 9px}section{padding-top:14px}
-  #info{order:-1}#step{order:-2}.nav{order:-1}
-  body.folded aside{height:auto;overflow:hidden}body.folded #explore,body.folded #credits,body.folded #guide>:not(#step,.nav),body.folded #step>:not(.count,h2){display:none}body.folded #guide{padding-bottom:0;gap:0}body.folded #step h2{font-size:17px;margin:0}
+  .hint{order:0}body.folded #guide::before{margin-bottom:8px}
+  body.folded aside{height:auto;overflow:hidden}body.folded #explore,body.folded #about,body.folded #guide>:not(#step,.nav),body.folded #step>:not(.count,h2){display:none}body.folded #guide{padding-bottom:0;gap:0}body.folded #step h2{font-size:17px;margin:0}
 }
 /* A phone on its side: the panel goes back beside the model. */
 @media (max-width:950px) and (max-height:500px) and (orientation:landscape){body{grid-template:minmax(0,1fr)/minmax(0,1fr) 300px}aside{height:auto;border-top:0;border-left:1px solid var(--line)}#grip{display:none}.tabs{top:0}}
