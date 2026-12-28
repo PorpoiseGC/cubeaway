@@ -1,0 +1,2129 @@
+{
+ "groups": {
+  "case": "Case",
+  "screws": "Screws",
+  "front": "Front panel",
+  "drive": "Disc drive",
+  "cooling": "Cooling and power",
+  "shield": "Shields",
+  "board": "Motherboard",
+  "mod": "PicoLoader",
+  "adapters": "Adapters",
+  "front-plugs": "Controllers and memory cards"
+ },
+ "parts": {
+  "shell-top": {
+   "name": "Top case",
+   "group": "case",
+   "text": "The large upper shell. It lifts off in one piece with the lid, buttons and handle once the four case screws are out.",
+   "explode": [
+    0,
+    175,
+    0
+   ]
+  },
+  "disc-lid": {
+   "name": "Disc lid",
+   "group": "case",
+   "text": "Hinged at the back, where a spring pushes it up to about 50 degrees. Keep it open when the top case goes back on, or it can break the lid switches.",
+   "explode": [
+    0,
+    45,
+    0
+   ]
+  },
+  "lid-damper": {
+   "name": "Lid damper wheel",
+   "group": "case",
+   "text": "A small gear wheel that turns in thick grease. The toothed arc on the lid runs against it, which is why the lid rises slowly instead of snapping open.",
+   "explode": [
+    0,
+    -20,
+    0
+   ]
+  },
+  "jewel": {
+   "name": "Lid badge",
+   "group": "case",
+   "text": "The round black badge on the lid.",
+   "explode": [
+    0,
+    22,
+    0
+   ]
+  },
+  "button-open": {
+   "name": "Open button",
+   "group": "case",
+   "text": "Releases the lid latch.",
+   "explode": [
+    0,
+    24,
+    0
+   ]
+  },
+  "button-reset": {
+   "name": "Reset button",
+   "group": "case",
+   "text": "Presses a small switch on the front board.",
+   "explode": [
+    0,
+    24,
+    0
+   ]
+  },
+  "button-power": {
+   "name": "Power button",
+   "group": "case",
+   "text": "Presses the spring-loaded switch on the power board.",
+   "explode": [
+    0,
+    24,
+    0
+   ]
+  },
+  "handle": {
+   "name": "Handle",
+   "group": "case",
+   "text": "Fixed to the back of the top case.",
+   "explode": [
+    0,
+    0,
+    -50
+   ]
+  },
+  "shell-base": {
+   "name": "Base",
+   "group": "case",
+   "text": "Holds everything. The four corner posts take the case screws.",
+   "explode": [
+    0,
+    -70,
+    0
+   ]
+  },
+  "cover-serial-1": {
+   "name": "Serial Port 1 cover",
+   "group": "case",
+   "text": "Hides the socket used by the broadband and modem adapters.",
+   "explode": [
+    0,
+    -100,
+    0
+   ]
+  },
+  "cover-serial-2": {
+   "name": "Serial Port 2 cover",
+   "group": "case",
+   "text": "Hides the socket that an SD2SP2 card reader fits. Missing on some later consoles.",
+   "explode": [
+    0,
+    -100,
+    0
+   ]
+  },
+  "cover-hi-speed": {
+   "name": "Hi Speed Port cover",
+   "group": "case",
+   "text": "Hides the socket used by the Game Boy Player.",
+   "explode": [
+    0,
+    -100,
+    0
+   ]
+  },
+  "rear-panel": {
+   "name": "Back panel",
+   "group": "case",
+   "text": "Black panel around the video sockets and the power inlet. It lifts out once the top case is off.",
+   "explode": [
+    0,
+    0,
+    -75
+   ]
+  },
+  "screw-case-1": {
+   "name": "Case screw 1 of 4",
+   "group": "screws",
+   "text": "Needs a 4.5 mm Gamebit driver. Some consoles have #2 Phillips screws here instead. Reached from underneath.",
+   "explode": [
+    0,
+    -135,
+    0
+   ],
+   "kind": "case"
+  },
+  "screw-case-2": {
+   "name": "Case screw 2 of 4",
+   "group": "screws",
+   "text": "Needs a 4.5 mm Gamebit driver. Some consoles have #2 Phillips screws here instead. Reached from underneath.",
+   "explode": [
+    0,
+    -135,
+    0
+   ],
+   "kind": "case"
+  },
+  "screw-case-3": {
+   "name": "Case screw 3 of 4",
+   "group": "screws",
+   "text": "Needs a 4.5 mm Gamebit driver. Some consoles have #2 Phillips screws here instead. Reached from underneath.",
+   "explode": [
+    0,
+    -135,
+    0
+   ],
+   "kind": "case"
+  },
+  "screw-case-4": {
+   "name": "Case screw 4 of 4",
+   "group": "screws",
+   "text": "Needs a 4.5 mm Gamebit driver. Some consoles have #2 Phillips screws here instead. Reached from underneath.",
+   "explode": [
+    0,
+    -135,
+    0
+   ],
+   "kind": "case"
+  },
+  "screw-drive-1": {
+   "name": "Drive screw 1 of 10",
+   "group": "screws",
+   "text": "#2 Phillips. Holds the disc drive and top shield to the base.",
+   "explode": [
+    0,
+    88,
+    0
+   ],
+   "kind": "drive"
+  },
+  "screw-drive-2": {
+   "name": "Drive screw 2 of 10",
+   "group": "screws",
+   "text": "#2 Phillips. Holds the disc drive and top shield to the base.",
+   "explode": [
+    0,
+    88,
+    0
+   ],
+   "kind": "drive"
+  },
+  "screw-drive-3": {
+   "name": "Drive screw 3 of 10",
+   "group": "screws",
+   "text": "#2 Phillips. Holds the disc drive and top shield to the base.",
+   "explode": [
+    0,
+    88,
+    0
+   ],
+   "kind": "drive"
+  },
+  "screw-drive-4": {
+   "name": "Drive screw 4 of 10",
+   "group": "screws",
+   "text": "#2 Phillips. Holds the disc drive and top shield to the base.",
+   "explode": [
+    0,
+    88,
+    0
+   ],
+   "kind": "drive"
+  },
+  "screw-drive-5": {
+   "name": "Drive screw 5 of 10",
+   "group": "screws",
+   "text": "#2 Phillips. Holds the disc drive and top shield to the base.",
+   "explode": [
+    0,
+    88,
+    0
+   ],
+   "kind": "drive"
+  },
+  "screw-drive-6": {
+   "name": "Drive screw 6 of 10",
+   "group": "screws",
+   "text": "#2 Phillips. Holds the disc drive and top shield to the base.",
+   "explode": [
+    -92,
+    44,
+    0
+   ],
+   "kind": "drive"
+  },
+  "screw-drive-7": {
+   "name": "Drive screw 7 of 10",
+   "group": "screws",
+   "text": "#2 Phillips. Holds the disc drive and top shield to the base.",
+   "explode": [
+    -92,
+    44,
+    0
+   ],
+   "kind": "drive"
+  },
+  "screw-drive-8": {
+   "name": "Drive screw 8 of 10",
+   "group": "screws",
+   "text": "#2 Phillips. Holds the disc drive and top shield to the base.",
+   "explode": [
+    0,
+    88,
+    0
+   ],
+   "kind": "drive"
+  },
+  "screw-drive-9": {
+   "name": "Drive screw 9 of 10",
+   "group": "screws",
+   "text": "#2 Phillips. Holds the disc drive and top shield to the base.",
+   "explode": [
+    0,
+    88,
+    0
+   ],
+   "kind": "drive"
+  },
+  "screw-drive-10": {
+   "name": "Drive screw 10 of 10",
+   "group": "screws",
+   "text": "#2 Phillips. Holds the disc drive and top shield to the base.",
+   "explode": [
+    0,
+    88,
+    0
+   ],
+   "kind": "drive"
+  },
+  "screw-hidden-1": {
+   "name": "Hidden drive screw 1 of 4",
+   "group": "screws",
+   "text": "#2 Phillips. Covered by the fan assembly.",
+   "explode": [
+    0,
+    88,
+    0
+   ],
+   "kind": "hidden"
+  },
+  "screw-hidden-2": {
+   "name": "Hidden drive screw 2 of 4",
+   "group": "screws",
+   "text": "#2 Phillips. Covered by the fan assembly.",
+   "explode": [
+    0,
+    88,
+    0
+   ],
+   "kind": "hidden"
+  },
+  "screw-hidden-3": {
+   "name": "Hidden drive screw 3 of 4",
+   "group": "screws",
+   "text": "#2 Phillips. Covered by the fan assembly.",
+   "explode": [
+    0,
+    88,
+    0
+   ],
+   "kind": "hidden"
+  },
+  "screw-hidden-4": {
+   "name": "Hidden drive screw 4 of 4",
+   "group": "screws",
+   "text": "#2 Phillips. Covered by the fan assembly.",
+   "explode": [
+    0,
+    88,
+    0
+   ],
+   "kind": "hidden"
+  },
+  "screw-slot-1": {
+   "name": "Ground strip screw 1 of 4",
+   "group": "screws",
+   "text": "#0 or #1 Phillips. Holds a ground strip on a memory card slot.",
+   "explode": [
+    0,
+    100,
+    0
+   ],
+   "kind": "slot"
+  },
+  "screw-slot-2": {
+   "name": "Ground strip screw 2 of 4",
+   "group": "screws",
+   "text": "#0 or #1 Phillips. Holds a ground strip on a memory card slot.",
+   "explode": [
+    0,
+    100,
+    0
+   ],
+   "kind": "slot"
+  },
+  "screw-slot-3": {
+   "name": "Ground strip screw 3 of 4",
+   "group": "screws",
+   "text": "#0 or #1 Phillips. Holds a ground strip on a memory card slot.",
+   "explode": [
+    0,
+    100,
+    0
+   ],
+   "kind": "slot"
+  },
+  "screw-slot-4": {
+   "name": "Ground strip screw 4 of 4",
+   "group": "screws",
+   "text": "#0 or #1 Phillips. Holds a ground strip on a memory card slot.",
+   "explode": [
+    0,
+    100,
+    0
+   ],
+   "kind": "slot"
+  },
+  "screw-heatsink-1": {
+   "name": "Heatsink screw 1 of 6",
+   "group": "screws",
+   "text": "Holds the heatsink against the chips. Leave these alone for a PicoLoader install.",
+   "explode": [
+    0,
+    34,
+    0
+   ],
+   "kind": "heatsink"
+  },
+  "screw-heatsink-2": {
+   "name": "Heatsink screw 2 of 6",
+   "group": "screws",
+   "text": "Holds the heatsink against the chips. Leave these alone for a PicoLoader install.",
+   "explode": [
+    0,
+    34,
+    0
+   ],
+   "kind": "heatsink"
+  },
+  "screw-heatsink-3": {
+   "name": "Heatsink screw 3 of 6",
+   "group": "screws",
+   "text": "Holds the heatsink against the chips. Leave these alone for a PicoLoader install.",
+   "explode": [
+    0,
+    34,
+    0
+   ],
+   "kind": "heatsink"
+  },
+  "screw-heatsink-4": {
+   "name": "Heatsink screw 4 of 6",
+   "group": "screws",
+   "text": "Holds the heatsink against the chips. Leave these alone for a PicoLoader install.",
+   "explode": [
+    0,
+    34,
+    0
+   ],
+   "kind": "heatsink"
+  },
+  "screw-heatsink-5": {
+   "name": "Heatsink screw 5 of 6",
+   "group": "screws",
+   "text": "Holds the heatsink against the chips. Leave these alone for a PicoLoader install.",
+   "explode": [
+    0,
+    34,
+    0
+   ],
+   "kind": "heatsink"
+  },
+  "screw-heatsink-6": {
+   "name": "Heatsink screw 6 of 6",
+   "group": "screws",
+   "text": "Holds the heatsink against the chips. Leave these alone for a PicoLoader install.",
+   "explode": [
+    0,
+    34,
+    0
+   ],
+   "kind": "heatsink"
+  },
+  "front-panel": {
+   "name": "Front panel",
+   "group": "front",
+   "text": "Four controller ports and two memory card openings. It unhooks from the front posts and stays attached by its ribbon.",
+   "explode": [
+    0,
+    8,
+    90
+   ]
+  },
+  "front-board": {
+   "name": "Controller board",
+   "group": "front",
+   "text": "Controller sockets, reset switch, power light and clock battery.",
+   "explode": [
+    0,
+    0,
+    -26
+   ]
+  },
+  "battery": {
+   "name": "Clock battery",
+   "group": "front",
+   "text": "CR2032. If you unplug the front ribbon, the clock resets.",
+   "explode": [
+    0,
+    0,
+    14
+   ]
+  },
+  "front-ribbon": {
+   "name": "Front ribbon cable",
+   "group": "front",
+   "text": "Joins the front board to the motherboard. It can stay plugged in for a PicoLoader install."
+  },
+  "disc": {
+   "name": "Game disc",
+   "group": "drive",
+   "text": "80 mm across.",
+   "explode": [
+    0,
+    150,
+    0
+   ]
+  },
+  "drive": {
+   "name": "Disc drive",
+   "group": "drive",
+   "text": "Lifts straight up together with the top shield. Its own plug pulls out of the motherboard as it rises.",
+   "explode": [
+    0,
+    88,
+    0
+   ]
+  },
+  "drive-mechanism": {
+   "name": "Disc mechanism",
+   "group": "drive",
+   "text": "Motor and laser under a dust cover.",
+   "explode": [
+    0,
+    22,
+    0
+   ]
+  },
+  "spindle": {
+   "name": "Spindle",
+   "group": "drive",
+   "text": "Three spring balls grip the disc.",
+   "explode": [
+    0,
+    14,
+    0
+   ]
+  },
+  "laser": {
+   "name": "Laser",
+   "group": "drive",
+   "text": "Slides along two rails to read the disc.",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  "drive-chassis": {
+   "name": "Drive chassis",
+   "group": "drive",
+   "text": "Metal tray under the drive.",
+   "explode": [
+    0,
+    -14,
+    0
+   ]
+  },
+  "drive-board": {
+   "name": "Drive circuit board",
+   "group": "drive",
+   "text": "Runs the drive. The plug underneath goes into socket P9.",
+   "explode": [
+    0,
+    -5,
+    0
+   ]
+  },
+  "lid-switches": {
+   "name": "Lid switches",
+   "group": "drive",
+   "text": "Two small levers that tell the console the lid is shut. Easy to break if the case is closed with the lid down.",
+   "explode": [
+    0,
+    14,
+    -14
+   ]
+  },
+  "fan-assembly": {
+   "name": "Fan and power assembly",
+   "group": "cooling",
+   "text": "Fan, air duct, power inlet and power switch in one piece. It tilts aside on its wires.",
+   "explode": [
+    -85,
+    40,
+    0
+   ]
+  },
+  "fan-rotor": {
+   "name": "Fan",
+   "group": "cooling",
+   "text": "Pulls air across the heatsink and out of the left side.",
+   "explode": [
+    -26,
+    0,
+    0
+   ]
+  },
+  "heatsink": {
+   "name": "Heatsink",
+   "group": "cooling",
+   "text": "One block of aluminium that touches the processor, graphics chip and memory.",
+   "explode": [
+    0,
+    28,
+    0
+   ]
+  },
+  "power-lead": {
+   "name": "Power lead",
+   "group": "cooling",
+   "text": "Red and black. Runs from the power inlet, over the fan and down its outside, to the power supply board under the motherboard."
+  },
+  "regulator": {
+   "name": "Power supply board",
+   "group": "cooling",
+   "text": "Turns the 12 V input into the voltages the motherboard needs. It sits under the motherboard, which plugs straight into it.",
+   "explode": [
+    0,
+    -26,
+    0
+   ]
+  },
+  "regulator-cage": {
+   "name": "Power supply cage",
+   "group": "cooling",
+   "text": "Punched metal box around the power supply board.",
+   "explode": [
+    0,
+    -36,
+    0
+   ]
+  },
+  "shield-base": {
+   "name": "Port bay plates",
+   "group": "shield",
+   "text": "Two plates and two grounding clips in the base, over the port bays.",
+   "explode": [
+    0,
+    -44,
+    0
+   ]
+  },
+  "shield-top": {
+   "name": "Top shield",
+   "group": "shield",
+   "text": "Folded metal box over the motherboard. The mod cable leaves through the gap at its front right corner. The edges are sharp.",
+   "explode": [
+    0,
+    58,
+    0
+   ]
+  },
+  "shield-tab": {
+   "name": "Shield flap",
+   "group": "shield",
+   "text": "The free edge beside the slit at the front right corner. It is bent outward 2 or 3 mm so the mod cable can pass through."
+  },
+  "shield-bottom": {
+   "name": "Bottom shield",
+   "group": "shield",
+   "text": "Metal tray that carries the motherboard.",
+   "explode": [
+    0,
+    -32,
+    0
+   ]
+  },
+  "ground-strip-a": {
+   "name": "Ground strip, Slot A",
+   "group": "shield",
+   "text": "Springy strip that grounds the front panel.",
+   "explode": [
+    0,
+    80,
+    0
+   ]
+  },
+  "ground-strip-b": {
+   "name": "Ground strip, Slot B",
+   "group": "shield",
+   "text": "Springy strip that grounds the front panel.",
+   "explode": [
+    0,
+    80,
+    0
+   ]
+  },
+  "motherboard": {
+   "name": "Motherboard",
+   "group": "board",
+   "text": "About 119 by 126 mm. Chips on top, expansion sockets underneath.",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  "chip-gekko": {
+   "name": "Gekko processor",
+   "group": "board",
+   "text": "IBM PowerPC at 486 MHz.",
+   "explode": [
+    0,
+    9,
+    0
+   ]
+  },
+  "chip-flipper": {
+   "name": "Flipper graphics chip",
+   "group": "board",
+   "text": "Graphics, sound and most input and output. The large chip in the middle.",
+   "explode": [
+    0,
+    9,
+    0
+   ]
+  },
+  "chip-ram-1": {
+   "name": "Main memory 1",
+   "group": "board",
+   "text": "Half of the 24 MB of fast 1T-SRAM.",
+   "explode": [
+    0,
+    9,
+    0
+   ]
+  },
+  "chip-ram-2": {
+   "name": "Main memory 2",
+   "group": "board",
+   "text": "The other half of the 24 MB of fast 1T-SRAM.",
+   "explode": [
+    0,
+    9,
+    0
+   ]
+  },
+  "chip-aram": {
+   "name": "Audio memory",
+   "group": "board",
+   "text": "16 MB, mostly used for sound.",
+   "explode": [
+    0,
+    9,
+    0
+   ]
+  },
+  "chip-ipl": {
+   "name": "Boot and clock chip",
+   "group": "board",
+   "text": "Holds the start-up menu and the clock. PicoBoot solders to this chip; PicoLoader does not.",
+   "explode": [
+    0,
+    7,
+    0
+   ]
+  },
+  "port-drive": {
+   "name": "Disc drive socket (P9)",
+   "group": "board",
+   "text": "The PicoLoader cable is folded into this socket, and the drive plugs in on top of it.",
+   "explode": [
+    0,
+    9,
+    0
+   ]
+  },
+  "port-front-ribbon": {
+   "name": "Front ribbon socket (P3)",
+   "group": "board",
+   "text": "Takes the front board ribbon.",
+   "explode": [
+    0,
+    6,
+    0
+   ]
+  },
+  "port-av-digital": {
+   "name": "Digital video socket (P2)",
+   "group": "board",
+   "text": "For component cables and digital HDMI adapters.",
+   "explode": [
+    0,
+    5,
+    -12
+   ]
+  },
+  "port-av-analog": {
+   "name": "Analog video socket (P7)",
+   "group": "board",
+   "text": "The standard video cable.",
+   "explode": [
+    0,
+    5,
+    -12
+   ]
+  },
+  "slot-a": {
+   "name": "Memory card Slot A",
+   "group": "board",
+   "text": "An SD Gecko card reader fits here too.",
+   "explode": [
+    0,
+    5,
+    12
+   ]
+  },
+  "slot-b": {
+   "name": "Memory card Slot B",
+   "group": "board",
+   "text": "An SD Gecko card reader fits here too.",
+   "explode": [
+    0,
+    5,
+    12
+   ]
+  },
+  "door-slot-a": {
+   "name": "Slot A door",
+   "group": "board",
+   "text": "Sprung flap.",
+   "explode": [
+    0,
+    0,
+    7
+   ]
+  },
+  "door-slot-b": {
+   "name": "Slot B door",
+   "group": "board",
+   "text": "Sprung flap.",
+   "explode": [
+    0,
+    0,
+    7
+   ]
+  },
+  "port-serial-1": {
+   "name": "Serial Port 1 socket (P6)",
+   "group": "board",
+   "text": "For the broadband or modem adapter.",
+   "explode": [
+    0,
+    -8,
+    0
+   ]
+  },
+  "port-serial-2": {
+   "name": "Serial Port 2 socket (P8)",
+   "group": "board",
+   "text": "An SD2SP2 card reader plugs in here.",
+   "explode": [
+    0,
+    -8,
+    0
+   ]
+  },
+  "port-hi-speed": {
+   "name": "Hi Speed Port socket (P10)",
+   "group": "board",
+   "text": "For the Game Boy Player.",
+   "explode": [
+    0,
+    -8,
+    0
+   ]
+  },
+  "port-power": {
+   "name": "Power socket (P1)",
+   "group": "board",
+   "text": "Brings power in from the regulator side.",
+   "explode": [
+    0,
+    -8,
+    0
+   ]
+  },
+  "flex": {
+   "name": "Flex cable",
+   "group": "mod",
+   "text": "Sits between the motherboard and the drive so the Pico can listen and answer. Curve it, never crease it.",
+   "explode": [
+    0,
+    34,
+    0
+   ],
+   "mod": "solder"
+  },
+  "pico": {
+   "name": "Raspberry Pi Pico",
+   "group": "mod",
+   "text": "Pretends to be the disc drive at start-up, then hands back to the real one.",
+   "explode": [
+    78,
+    20,
+    0
+   ],
+   "mod": "solder"
+  },
+  "pico-solder": {
+   "name": "Solder joints",
+   "group": "mod",
+   "text": "One at each edge pad. The three pads at the bottom can be left.",
+   "explode": [
+    78,
+    20,
+    0
+   ],
+   "mod": "solder"
+  },
+  "mount": {
+   "name": "Printed mount",
+   "group": "mod",
+   "text": "Screws down with two of the drive screws.",
+   "explode": [
+    42,
+    6,
+    0
+   ],
+   "mod": "solder"
+  },
+  "diode": {
+   "name": "Schottky diode",
+   "group": "mod",
+   "text": "1N5819, on the back of the cable. The white stripe faces the USB socket.",
+   "explode": [
+    60,
+    13,
+    0
+   ],
+   "mod": "solder"
+  },
+  "screw-pico-1": {
+   "name": "Pico screw 1 of 2",
+   "group": "mod",
+   "text": "M2 x 5 mm self-tapping.",
+   "explode": [
+    100,
+    26,
+    0
+   ],
+   "mod": "solder",
+   "kind": "pico"
+  },
+  "screw-pico-2": {
+   "name": "Pico screw 2 of 2",
+   "group": "mod",
+   "text": "M2 x 5 mm self-tapping.",
+   "explode": [
+    100,
+    26,
+    0
+   ],
+   "mod": "solder",
+   "kind": "pico"
+  },
+  "flex-solderless": {
+   "name": "Solderless flex cable",
+   "group": "mod",
+   "text": "Clips into the module. Not interchangeable with the FlippyDrive cable.",
+   "explode": [
+    0,
+    34,
+    0
+   ],
+   "mod": "solderless"
+  },
+  "module": {
+   "name": "PicoLoader module",
+   "group": "mod",
+   "text": "Ready-made board, supplied with Swiss installed.",
+   "explode": [
+    78,
+    20,
+    0
+   ],
+   "mod": "solderless"
+  },
+  "mount-solderless": {
+   "name": "Printed mount",
+   "group": "mod",
+   "text": "Holds the module and screws down with two of the drive screws.",
+   "explode": [
+    42,
+    6,
+    0
+   ],
+   "mod": "solderless"
+  },
+  "spacer": {
+   "name": "Printed spacer",
+   "group": "mod",
+   "text": "Goes under the screw that holds the module.",
+   "explode": [
+    100,
+    26,
+    0
+   ],
+   "mod": "solderless"
+  },
+  "screw-module": {
+   "name": "Module screw",
+   "group": "mod",
+   "text": "One of the drive screws, reused.",
+   "explode": [
+    118,
+    32,
+    0
+   ],
+   "mod": "solderless"
+  },
+  "flex-laserbear": {
+   "name": "Plug-in flex cable",
+   "group": "mod",
+   "text": "Black cable that comes with the Laser Bear kit. Sold separately as a spare. It may not fit other PicoLoader boards.",
+   "explode": [
+    0,
+    34,
+    0
+   ],
+   "mod": "laserbear"
+  },
+  "board-laserbear": {
+   "name": "PicoLoaderLB board",
+   "group": "mod",
+   "text": "Ready-made board with a USB-C socket, supplied with Swiss installed.",
+   "explode": [
+    78,
+    20,
+    0
+   ],
+   "mod": "laserbear"
+  },
+  "mount-laserbear": {
+   "name": "Printed mount",
+   "group": "mod",
+   "text": "Arrives screwed to the board. Fixes to the console with two of the drive screws.",
+   "explode": [
+    42,
+    6,
+    0
+   ],
+   "mod": "laserbear"
+  },
+  "screw-laserbear": {
+   "name": "Board screw",
+   "group": "mod",
+   "text": "M2 x 6 mm. Already fitted.",
+   "explode": [
+    100,
+    26,
+    0
+   ],
+   "mod": "laserbear",
+   "kind": "pico"
+  },
+  "sd2sp2": {
+   "name": "SD2SP2 V2.0 ACE",
+   "group": "adapters",
+   "text": "A microSD card reader from Laser Bear that takes the place of the Serial Port 2 cover. The card goes in from the left side of the console. Needs Swiss r1667 or later.",
+   "explode": [
+    0,
+    -100,
+    0
+   ],
+   "adapter": "sd2sp2"
+  },
+  "sd2sp2-board": {
+   "name": "SD2SP2 circuit board",
+   "group": "adapters",
+   "text": "Holds the card socket. The small upright board in the tower is the plug.",
+   "explode": [
+    0,
+    24,
+    0
+   ],
+   "adapter": "sd2sp2"
+  },
+  "microsd": {
+   "name": "microSD card",
+   "group": "adapters",
+   "text": "Holds your games and the Swiss settings.",
+   "explode": [
+    -50,
+    -100,
+    0
+   ],
+   "adapter": "sd2sp2"
+  },
+  "eth2sp1": {
+   "name": "ETH2SP1",
+   "group": "adapters",
+   "text": "A network adapter from Laser Bear that takes the place of the Serial Port 1 cover. The network socket faces out of the right side of the console. Needs Swiss 0.6r2018 or later.",
+   "explode": [
+    0,
+    -100,
+    0
+   ],
+   "adapter": "eth2sp1"
+  },
+  "eth2sp1-lid": {
+   "name": "ETH2SP1 lid",
+   "group": "adapters",
+   "text": "Closes the printed box. The plug sticks out through the slot.",
+   "explode": [
+    0,
+    44,
+    0
+   ],
+   "adapter": "eth2sp1"
+  },
+  "eth2sp1-board": {
+   "name": "ETH2SP1 network board",
+   "group": "adapters",
+   "text": "A W5500 network chip and socket. The orange cable carries its signals to the plug.",
+   "explode": [
+    0,
+    22,
+    0
+   ],
+   "adapter": "eth2sp1"
+  },
+  "network-cable": {
+   "name": "Network cable",
+   "group": "adapters",
+   "text": "An ordinary Ethernet cable to your router or switch.",
+   "explode": [
+    70,
+    -100,
+    0
+   ],
+   "adapter": "eth2sp1"
+  },
+  "gbplayer": {
+   "name": "Game Boy Player",
+   "group": "adapters",
+   "text": "DOL-017, from 2003. Plays Game Boy, Game Boy Color and Game Boy Advance cartridges on the TV. It takes the place of the Hi Speed Port cover and the whole console stands on it. It needs its start-up disc, or the Game Boy Interface homebrew.",
+   "explode": [
+    0,
+    -190,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "gbplayer-lid": {
+   "name": "Game Boy Player lid",
+   "group": "adapters",
+   "text": "The four rings sit in the deep holes under the console. The raised part fills the bay around the Hi Speed Port. Eight Gamebit screws hold it.",
+   "explode": [
+    0,
+    96,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "gbplayer-shield": {
+   "name": "Upper shield",
+   "group": "adapters",
+   "text": "Metal cover over the circuit board, with a smaller one around the plug.",
+   "explode": [
+    0,
+    62,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "gbplayer-board": {
+   "name": "Game Boy Player circuit board",
+   "group": "adapters",
+   "text": "Marked DOL-GBS-10. It has the processor of a real Game Boy Advance on its underside, so games run on the original hardware. The upright board carries the plug.",
+   "explode": [
+    0,
+    36,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "gbplayer-shield-lower": {
+   "name": "Lower shield",
+   "group": "adapters",
+   "text": "Metal tray under the circuit board.",
+   "explode": [
+    0,
+    14,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "gbplayer-eject": {
+   "name": "Eject lever",
+   "group": "adapters",
+   "text": "Slide it toward the front and the cartridge comes out.",
+   "explode": [
+    26,
+    4,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "gbplayer-screw-1": {
+   "name": "Attachment screw 1 of 2",
+   "group": "adapters",
+   "text": "Turn it with a coin or a flat screwdriver, not too tight. It stays in the Game Boy Player.",
+   "explode": [
+    0,
+    -26,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "gbplayer-screw-2": {
+   "name": "Attachment screw 2 of 2",
+   "group": "adapters",
+   "text": "Turn it with a coin or a flat screwdriver, not too tight. It stays in the Game Boy Player.",
+   "explode": [
+    0,
+    -26,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "screw-player-1": {
+   "name": "Game Boy Player lid screw 1 of 8",
+   "group": "adapters",
+   "text": "Holds the lid of the Game Boy Player down. Reached from above once the Player is off the console. Needs a small Gamebit driver.",
+   "explode": [
+    0,
+    150,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "screw-player-2": {
+   "name": "Game Boy Player lid screw 2 of 8",
+   "group": "adapters",
+   "text": "Holds the lid of the Game Boy Player down. Reached from above once the Player is off the console. Needs a small Gamebit driver.",
+   "explode": [
+    0,
+    150,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "screw-player-3": {
+   "name": "Game Boy Player lid screw 3 of 8",
+   "group": "adapters",
+   "text": "Holds the lid of the Game Boy Player down. Reached from above once the Player is off the console. Needs a small Gamebit driver.",
+   "explode": [
+    0,
+    150,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "screw-player-4": {
+   "name": "Game Boy Player lid screw 4 of 8",
+   "group": "adapters",
+   "text": "Holds the lid of the Game Boy Player down. Reached from above once the Player is off the console. Needs a small Gamebit driver.",
+   "explode": [
+    0,
+    150,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "screw-player-5": {
+   "name": "Game Boy Player lid screw 5 of 8",
+   "group": "adapters",
+   "text": "Holds the lid of the Game Boy Player down. Reached from above once the Player is off the console. Needs a small Gamebit driver.",
+   "explode": [
+    0,
+    150,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "screw-player-6": {
+   "name": "Game Boy Player lid screw 6 of 8",
+   "group": "adapters",
+   "text": "Holds the lid of the Game Boy Player down. Reached from above once the Player is off the console. Needs a small Gamebit driver.",
+   "explode": [
+    0,
+    150,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "screw-player-7": {
+   "name": "Game Boy Player lid screw 7 of 8",
+   "group": "adapters",
+   "text": "Holds the lid of the Game Boy Player down. Reached from above once the Player is off the console. Needs a small Gamebit driver.",
+   "explode": [
+    0,
+    150,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "screw-player-8": {
+   "name": "Game Boy Player lid screw 8 of 8",
+   "group": "adapters",
+   "text": "Holds the lid of the Game Boy Player down. Reached from above once the Player is off the console. Needs a small Gamebit driver.",
+   "explode": [
+    0,
+    150,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "game-pak": {
+   "name": "Game Boy Advance cartridge",
+   "group": "adapters",
+   "text": "Goes in at the front with its label facing down. Original Game Boy and Game Boy Color cartridges fit too.",
+   "explode": [
+    0,
+    -190,
+    60
+   ],
+   "adapter": "gbplayer"
+  },
+  "drive-plug": {
+   "name": "Drive plug",
+   "group": "adapters",
+   "text": "Only for a console without its disc drive. It presses the cable into the socket.",
+   "mod": "tools"
+  },
+  "pliers": {
+   "name": "Small pliers",
+   "group": "adapters",
+   "text": "For bending the flap at the corner of the top shield.",
+   "mod": "tools"
+  },
+  "screw-tray": {
+   "name": "Screw tray",
+   "group": "adapters",
+   "text": "The lid of an LTT precision bit case. It comes off its hinge and has 13 compartments, with magnets in the case to hold loose screws. Each kind of screw gets its own compartment.",
+   "mod": "tools"
+  },
+  "fold-key": {
+   "name": "Fold key",
+   "group": "adapters",
+   "text": "Printed tool for folding the cable in the right three places.",
+   "mod": "tools"
+  },
+  "controller": {
+   "name": "Controller",
+   "group": "front-plugs",
+   "text": "DOL-003, the wired controller that came with the console. About 140 by 100 mm. This is its front half, which holds the buttons.",
+   "explode": [
+    0,
+    60,
+    40
+   ]
+  },
+  "controller-plug": {
+   "name": "Controller plug",
+   "group": "front-plugs",
+   "text": "Plugs into controller port 1. The flat side of the metal goes up.",
+   "explode": [
+    0,
+    0,
+    26
+   ]
+  },
+  "controller-cable": {
+   "name": "Controller cable",
+   "group": "front-plugs",
+   "text": "About 2 m on the real thing. Shortened here."
+  },
+  "screw-controller-1": {
+   "name": "Controller screw 1 of 6",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. Reached from the back of the controller.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "controller"
+  },
+  "screw-controller-2": {
+   "name": "Controller screw 2 of 6",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. Reached from the back of the controller.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "controller"
+  },
+  "screw-controller-3": {
+   "name": "Controller screw 3 of 6",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. Reached from the back of the controller.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "controller"
+  },
+  "screw-controller-4": {
+   "name": "Controller screw 4 of 6",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. Reached from the back of the controller.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "controller"
+  },
+  "screw-controller-5": {
+   "name": "Controller screw 5 of 6",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. This one is down a deep hole at the end of a grip.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "controller"
+  },
+  "screw-controller-6": {
+   "name": "Controller screw 6 of 6",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. This one is down a deep hole at the end of a grip.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "controller"
+  },
+  "controller-back": {
+   "name": "Controller back",
+   "group": "front-plugs",
+   "text": "Comes off once six screws are out. The triggers stay in it.",
+   "explode": [
+    0,
+    -40,
+    0
+   ]
+  },
+  "controller-guard-l": {
+   "name": "L trigger guard",
+   "group": "front-plugs",
+   "text": "Holds the trigger in. Two small Phillips screws hold it to the back.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "screw-guard-1": {
+   "name": "Trigger guard screw 1 of 4",
+   "group": "front-plugs",
+   "text": "Phillips. Holds the L trigger guard.",
+   "explode": [
+    0,
+    26,
+    0
+   ],
+   "kind": "guard"
+  },
+  "screw-guard-2": {
+   "name": "Trigger guard screw 2 of 4",
+   "group": "front-plugs",
+   "text": "Phillips. Holds the L trigger guard.",
+   "explode": [
+    0,
+    26,
+    0
+   ],
+   "kind": "guard"
+  },
+  "controller-guard-r": {
+   "name": "R trigger guard",
+   "group": "front-plugs",
+   "text": "Holds the trigger in. Two small Phillips screws hold it to the back.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "screw-guard-3": {
+   "name": "Trigger guard screw 3 of 4",
+   "group": "front-plugs",
+   "text": "Phillips. Holds the R trigger guard.",
+   "explode": [
+    0,
+    26,
+    0
+   ],
+   "kind": "guard"
+  },
+  "screw-guard-4": {
+   "name": "Trigger guard screw 4 of 4",
+   "group": "front-plugs",
+   "text": "Phillips. Holds the R trigger guard.",
+   "explode": [
+    0,
+    26,
+    0
+   ],
+   "kind": "guard"
+  },
+  "controller-trigger-l": {
+   "name": "L trigger",
+   "group": "front-plugs",
+   "text": "Measures how far you press it, then clicks at the end.",
+   "explode": [
+    0,
+    12,
+    -14
+   ]
+  },
+  "controller-trigger-r": {
+   "name": "R trigger",
+   "group": "front-plugs",
+   "text": "Measures how far you press it, then clicks at the end.",
+   "explode": [
+    0,
+    12,
+    -14
+   ]
+  },
+  "controller-board": {
+   "name": "Controller board",
+   "group": "front-plugs",
+   "text": "Reads the buttons, sticks and triggers and sends them down the cable. The black frame on its back carries the trigger sensors. The C stick sits on a small board of its own.",
+   "explode": [
+    0,
+    -14,
+    0
+   ]
+  },
+  "controller-motor": {
+   "name": "Rumble motor",
+   "group": "front-plugs",
+   "text": "Spins a weight that is heavier on one side. It lies on its side in a rubber sleeve and its two wires are soldered to the board.",
+   "explode": [
+    0,
+    -14,
+    0
+   ]
+  },
+  "controller-pads": {
+   "name": "Button pads",
+   "group": "front-plugs",
+   "text": "Soft pads with a dot of carbon under each button. Pressing one joins two contacts on the board.",
+   "explode": [
+    0,
+    -7,
+    0
+   ]
+  },
+  "controller-a": {
+   "name": "A button",
+   "group": "front-plugs",
+   "text": "The large green button.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "controller-b": {
+   "name": "B button",
+   "group": "front-plugs",
+   "text": "The small red button.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "controller-x": {
+   "name": "X button",
+   "group": "front-plugs",
+   "text": "Curves around A.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "controller-y": {
+   "name": "Y button",
+   "group": "front-plugs",
+   "text": "Curves around A.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "controller-start": {
+   "name": "Start button",
+   "group": "front-plugs",
+   "text": "Also pauses the game.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "controller-dpad": {
+   "name": "Control pad",
+   "group": "front-plugs",
+   "text": "Four directions in one piece.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "controller-z": {
+   "name": "Z button",
+   "group": "front-plugs",
+   "text": "The blue bar above R. The controller has only one.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "controller-stick": {
+   "name": "Control stick",
+   "group": "front-plugs",
+   "text": "The cap pulls off the stick on the board. The eight-sided hole helps you push it straight.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "controller-c-stick": {
+   "name": "C stick",
+   "group": "front-plugs",
+   "text": "Often used to move the camera.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "wavebird": {
+   "name": "WaveBird",
+   "group": "front-plugs",
+   "text": "DOL-004, the wireless controller from 2002. It talks to its receiver by radio, runs on two AA batteries and does not rumble. This is its front half, which holds the buttons.",
+   "explode": [
+    0,
+    60,
+    40
+   ]
+  },
+  "wavebird-door": {
+   "name": "Battery door",
+   "group": "front-plugs",
+   "text": "Press the catch at the top and it swings out. It has to come off before the controller opens.",
+   "explode": [
+    0,
+    -30,
+    0
+   ]
+  },
+  "wavebird-cell-1": {
+   "name": "AA battery 1 of 2",
+   "group": "front-plugs",
+   "text": "Its raised end points to the top. The two lie opposite ways.",
+   "explode": [
+    0,
+    -24,
+    0
+   ]
+  },
+  "wavebird-cell-2": {
+   "name": "AA battery 2 of 2",
+   "group": "front-plugs",
+   "text": "Its raised end points to the bottom. The two lie opposite ways.",
+   "explode": [
+    0,
+    -24,
+    0
+   ]
+  },
+  "screw-wavebird-1": {
+   "name": "WaveBird screw 1 of 8",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. Reached from the back of the controller.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "wavebird"
+  },
+  "screw-wavebird-2": {
+   "name": "WaveBird screw 2 of 8",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. Reached from the back of the controller.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "wavebird"
+  },
+  "screw-wavebird-3": {
+   "name": "WaveBird screw 3 of 8",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. Reached from the back of the controller.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "wavebird"
+  },
+  "screw-wavebird-4": {
+   "name": "WaveBird screw 4 of 8",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. Reached from the back of the controller.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "wavebird"
+  },
+  "screw-wavebird-5": {
+   "name": "WaveBird screw 5 of 8",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. Reached from the back of the controller.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "wavebird"
+  },
+  "screw-wavebird-6": {
+   "name": "WaveBird screw 6 of 8",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. Reached from the back of the controller.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "wavebird"
+  },
+  "screw-wavebird-7": {
+   "name": "WaveBird screw 7 of 8",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. Reached from the back of the controller.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "wavebird"
+  },
+  "screw-wavebird-8": {
+   "name": "WaveBird screw 8 of 8",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. Reached from the back of the controller.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "wavebird"
+  },
+  "wavebird-back": {
+   "name": "WaveBird back",
+   "group": "front-plugs",
+   "text": "Comes off once the batteries and eight screws are out. The triggers stay in it. Its middle is a bay for the batteries.",
+   "explode": [
+    0,
+    -40,
+    0
+   ]
+  },
+  "wavebird-guard-l": {
+   "name": "WaveBird L trigger guard",
+   "group": "front-plugs",
+   "text": "Holds the trigger in. Two small Phillips screws hold it to the back.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "screw-waveguard-1": {
+   "name": "WaveBird trigger guard screw 1 of 4",
+   "group": "front-plugs",
+   "text": "Phillips. Holds the L trigger guard.",
+   "explode": [
+    0,
+    26,
+    0
+   ],
+   "kind": "waveguard"
+  },
+  "screw-waveguard-2": {
+   "name": "WaveBird trigger guard screw 2 of 4",
+   "group": "front-plugs",
+   "text": "Phillips. Holds the L trigger guard.",
+   "explode": [
+    0,
+    26,
+    0
+   ],
+   "kind": "waveguard"
+  },
+  "wavebird-guard-r": {
+   "name": "WaveBird R trigger guard",
+   "group": "front-plugs",
+   "text": "Holds the trigger in. Two small Phillips screws hold it to the back.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "screw-waveguard-3": {
+   "name": "WaveBird trigger guard screw 3 of 4",
+   "group": "front-plugs",
+   "text": "Phillips. Holds the R trigger guard.",
+   "explode": [
+    0,
+    26,
+    0
+   ],
+   "kind": "waveguard"
+  },
+  "screw-waveguard-4": {
+   "name": "WaveBird trigger guard screw 4 of 4",
+   "group": "front-plugs",
+   "text": "Phillips. Holds the R trigger guard.",
+   "explode": [
+    0,
+    26,
+    0
+   ],
+   "kind": "waveguard"
+  },
+  "wavebird-board": {
+   "name": "WaveBird board",
+   "group": "front-plugs",
+   "text": "One large board with the radio aerial standing at the top. The black frame on its back carries the battery contacts and the trigger sensors. The C stick sits on a small board of its own.",
+   "explode": [
+    0,
+    -14,
+    0
+   ]
+  },
+  "wavebird-wheel": {
+   "name": "Controller channel wheel",
+   "group": "front-plugs",
+   "text": "Sixteen channels. It pulls off the switch on the back of the board. Set it to the same number as the receiver.",
+   "explode": [
+    0,
+    -10,
+    0
+   ]
+  },
+  "wavebird-pads": {
+   "name": "WaveBird button pads",
+   "group": "front-plugs",
+   "text": "Soft pads with a dot of carbon under each button. Pressing one joins two contacts on the board.",
+   "explode": [
+    0,
+    -7,
+    0
+   ]
+  },
+  "wavebird-receiver": {
+   "name": "WaveBird receiver",
+   "group": "front-plugs",
+   "text": "DOL-005. Plugs into a controller port. This one is in port 2. The RECEIVE light shows when it hears the controller. This is its front, which the channel wheel turns in.",
+   "explode": [
+    0,
+    0,
+    40
+   ]
+  },
+  "screw-receiver-1": {
+   "name": "Receiver screw 1 of 2",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. On the back of the receiver, at the bottom.",
+   "explode": [
+    0,
+    0,
+    -40
+   ],
+   "kind": "receiver"
+  },
+  "screw-receiver-2": {
+   "name": "Receiver screw 2 of 2",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. On the back of the receiver, at the bottom.",
+   "explode": [
+    0,
+    0,
+    -40
+   ],
+   "kind": "receiver"
+  },
+  "wavebird-receiver-back": {
+   "name": "Receiver back",
+   "group": "front-plugs",
+   "text": "Black, and shaped to follow the front of the console. Comes off once two screws are out. It carries the plug.",
+   "explode": [
+    0,
+    0,
+    -26
+   ]
+  },
+  "screw-plughold-1": {
+   "name": "Receiver plug screw 1 of 4",
+   "group": "front-plugs",
+   "text": "Phillips. Holds the plug to the inside of the back.",
+   "explode": [
+    0,
+    0,
+    20
+   ],
+   "kind": "plughold"
+  },
+  "screw-plughold-2": {
+   "name": "Receiver plug screw 2 of 4",
+   "group": "front-plugs",
+   "text": "Phillips. Holds the plug to the inside of the back.",
+   "explode": [
+    0,
+    0,
+    20
+   ],
+   "kind": "plughold"
+  },
+  "screw-plughold-3": {
+   "name": "Receiver plug screw 3 of 4",
+   "group": "front-plugs",
+   "text": "Phillips. Holds the plug to the inside of the back.",
+   "explode": [
+    0,
+    0,
+    20
+   ],
+   "kind": "plughold"
+  },
+  "screw-plughold-4": {
+   "name": "Receiver plug screw 4 of 4",
+   "group": "front-plugs",
+   "text": "Phillips. Holds the plug to the inside of the back.",
+   "explode": [
+    0,
+    0,
+    20
+   ],
+   "kind": "plughold"
+  },
+  "wavebird-receiver-plug": {
+   "name": "Receiver plug",
+   "group": "front-plugs",
+   "text": "The same plug as on a wired controller. Its wires end in a small white connector that goes into the board.",
+   "explode": [
+    0,
+    0,
+    -16
+   ]
+  },
+  "wavebird-receiver-board": {
+   "name": "Receiver board",
+   "group": "front-plugs",
+   "text": "The aerial is at the top, the radio is in the metal can, and the channel switch is at the bottom. The chip that talks to the console is on the back.",
+   "explode": [
+    0,
+    0,
+    -12
+   ]
+  },
+  "wavebird-channel": {
+   "name": "Channel wheel",
+   "group": "front-plugs",
+   "text": "Sixteen channels. The wheel on the bottom edge of the controller has to match.",
+   "explode": [
+    0,
+    0,
+    -6
+   ]
+  },
+  "wavebird-switch": {
+   "name": "WaveBird power switch",
+   "group": "front-plugs",
+   "text": "Slides up for on.",
+   "explode": [
+    0,
+    10,
+    0
+   ]
+  },
+  "wavebird-a": {
+   "name": "WaveBird A button",
+   "group": "front-plugs",
+   "text": "The large green button.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "wavebird-b": {
+   "name": "WaveBird B button",
+   "group": "front-plugs",
+   "text": "The small red button.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "wavebird-x": {
+   "name": "WaveBird X button",
+   "group": "front-plugs",
+   "text": "Curves around A.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "wavebird-y": {
+   "name": "WaveBird Y button",
+   "group": "front-plugs",
+   "text": "Curves around A.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "wavebird-start": {
+   "name": "WaveBird start button",
+   "group": "front-plugs",
+   "text": "Also pauses the game.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "wavebird-dpad": {
+   "name": "WaveBird control pad",
+   "group": "front-plugs",
+   "text": "Four directions in one piece.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "wavebird-z": {
+   "name": "WaveBird Z button",
+   "group": "front-plugs",
+   "text": "The blue bar above R. The controller has only one.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "wavebird-stick": {
+   "name": "WaveBird control stick",
+   "group": "front-plugs",
+   "text": "The eight-sided hole helps you push it straight.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "wavebird-c-stick": {
+   "name": "WaveBird C stick",
+   "group": "front-plugs",
+   "text": "Often used to move the camera.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "wavebird-trigger-l": {
+   "name": "WaveBird L trigger",
+   "group": "front-plugs",
+   "text": "Measures how far you press it, then clicks at the end.",
+   "explode": [
+    0,
+    8,
+    -14
+   ]
+  },
+  "wavebird-trigger-r": {
+   "name": "WaveBird R trigger",
+   "group": "front-plugs",
+   "text": "Measures how far you press it, then clicks at the end.",
+   "explode": [
+    0,
+    8,
+    -14
+   ]
+  },
+  "memory-card-a": {
+   "name": "Memory card in Slot A",
+   "group": "front-plugs",
+   "text": "Holds game saves. Nintendo made three sizes: 59 blocks in grey (DOL-008), 251 in black (DOL-014) and 1019 in white (DOL-020).",
+   "explode": [
+    0,
+    0,
+    44
+   ]
+  },
+  "memory-card-b": {
+   "name": "Memory card in Slot B",
+   "group": "front-plugs",
+   "text": "Holds game saves. Nintendo made three sizes: 59 blocks in grey (DOL-008), 251 in black (DOL-014) and 1019 in white (DOL-020).",
+   "explode": [
+    0,
+    0,
+    44
+   ]
+  }
+ }
+}

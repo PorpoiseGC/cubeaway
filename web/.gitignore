@@ -1,0 +1,7 @@
+node_modules/
+*.glb
+shots/
+.DS_Store
+references/raw/
+dist/
+.wrangler/

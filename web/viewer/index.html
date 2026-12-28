@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GameCube in 3D</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="viewer.css">
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/","three-bvh-csg":"../node_modules/three-bvh-csg/build/index.module.js","three-mesh-bvh":"../node_modules/three-mesh-bvh/build/index.module.js"}}</script>
+</head>
+<body>
+<main id="view" aria-label="3D model of the GameCube. Drag to turn it, scroll to zoom, click a part to use it or see what it is."><p id="wait">Building the console…</p><div id="tip" hidden></div><button id="share" type="button">Copy link</button><div id="stagebar"><button id="over">Turn it over</button><button id="tidy" disabled>Put everything back</button><button id="skip" hidden>Skip to the end</button><span id="say" role="status"></span></div></main>
+<aside>
+  <div class="tabs" role="tablist" aria-label="Mode"><button role="tab" id="tab-explore" aria-controls="explore" aria-selected="true">Explore</button><button role="tab" id="tab-guide" aria-controls="guide" aria-selected="false">Install guide</button></div>
+  <section id="explore" role="tabpanel" aria-labelledby="tab-explore">
+    <label class="slide">Take apart<input id="explode" type="range" min="0" max="1" step="0.005" value="0"></label>
+    <div class="row"><label><input type="checkbox" id="lid"> Lid open</label><label><input type="checkbox" id="clear"> See through lid</label><label><input type="checkbox" id="disc"> Game disc</label><label><input type="checkbox" id="xray"> See through case</label><label><input type="checkbox" id="power"> Power on</label></div>
+    <p class="hint">Click buttons, the lid, covers, adapters, controller buttons and screws to work them. Double-click a bigger part to take it out, and click it on the table to put it back.</p>
+    <div id="info" aria-live="polite"></div>
+    <details class="group" id="group-console" name="panel"><summary><span>Console</span><small></small></summary><div class="inside">
+      <div class="row two"><label class="field">Colour<select id="colour"></select></label><label class="field">Console version<select id="revision"></select></label></div>
+      <p id="boards" class="src"></p>
+    </div></details>
+    <details class="group" id="group-mods" name="panel"><summary><span>Mods and adapters</span><small></small></summary><div class="inside">
+      <label class="field">PicoLoader<select id="mod"><option value="none">Not fitted</option><option value="laserbear">Laser Bear kit</option><option value="solder">Soldered Pico</option><option value="solderless">Open module</option></select></label>
+      <fieldset><legend>Adapters underneath</legend><div class="row"><label><input type="checkbox" id="sd2sp2"> SD2SP2 ACE</label><label><input type="checkbox" id="eth2sp1"> ETH2SP1</label><label><input type="checkbox" id="gbplayer"> Game Boy Player</label></div><div id="kits" class="kits"></div></fieldset>
+      <button id="mine">Show a Platinum with all three mods</button>
+    </div></details>
+    <details class="group" id="group-front" name="panel"><summary><span>Controllers and cards</span><small></small></summary><div class="inside">
+      <fieldset><legend>Plugged in at the front</legend><div class="row"><label><input type="checkbox" id="controller"> Controller</label><label><input type="checkbox" id="wavebird"> WaveBird</label><label><input type="checkbox" id="memory-card-a"> Card in Slot A</label><label><input type="checkbox" id="memory-card-b"> Card in Slot B</label></div><div id="kits-front" class="kits"></div></fieldset>
+    </div></details>
+    <details class="group" id="parts" open><summary><span>All parts</span><small></small></summary><div class="inside">
+      <input type="search" id="find" aria-label="Find a part" placeholder="Find a part" autocomplete="off">
+      <div id="list" aria-label="Parts"></div>
+    </div></details>
+  </section>
+  <section id="guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+    <div id="step" aria-live="polite"></div>
+    <details class="group" id="group-kit"><summary><span>Your kit</span><small></small></summary><div class="inside">
+      <div class="row two"><label class="field">Version<select id="version"></select></label><label class="field">Speed<select id="speed"><option value="0.5">Slow</option><option value="1" selected>Normal</option><option value="2">Fast</option></select></label></div>
+      <fieldset><legend>Also fit</legend><div class="row"><label><input type="checkbox" id="g-sd2sp2" checked> SD2SP2 ACE</label><label><input type="checkbox" id="g-eth2sp1" checked> ETH2SP1</label><label><input type="checkbox" id="g-gbplayer"> Game Boy Player</label></div></fieldset>
+    </div></details>
+    <details class="group" id="group-steps"><summary><span>All steps</span><small></small></summary><div class="inside">
+      <ol id="steps"></ol>
+    </div></details>
+    <div class="nav"><button id="prev">Back</button><button id="replay">Replay</button><button id="next" class="main">Next</button></div>
+  </section>
+  <details id="sound"><summary>Sound</summary><div><div class="row"><label><input type="checkbox" id="effects"> Sound effects</label><label><input type="checkbox" id="music"> Music</label></div><label class="slide">Volume<input id="volume" type="range" min="0" max="1" step="0.01"></label>
+    <details><summary>Use your own recordings</summary><p class="hint">These sounds were made for this page. If you have recordings from your own GameCube, choose them here. They stay in this browser and are not uploaded.</p><div id="own"></div></details></div></details>
+  <footer id="foot"><p><strong>GameCube in 3D</strong> by <a href="https://luketowers.ca">Luke Towers</a></p><button type="button" id="install" hidden>Install</button><button type="button" id="more">About</button></footer>
+</aside>
+<dialog id="about" aria-labelledby="about-title">
+    <h1 id="about-title">GameCube in 3D</h1>
+    <p>Take a GameCube apart in your browser, then follow a PicoLoader install step by step. Made by <a href="https://luketowers.ca">Luke Towers</a>.</p>
+    <p id="how" hidden>To install it, tap the Share button in Safari, then Add to Home Screen. It works offline after that.</p>
+    <p>This is an unofficial fan project. It is not made, approved or supported by Nintendo or Laser Bear. <a href="https://gamecube.guide/credits">Credits, licences and privacy</a></p>
+    <div class="links"><button type="button" id="intro">Replay the intro</button><button type="button" class="main" id="close">Close</button></div>
+</dialog>
+<script type="module" src="page.js"></script>
+<noscript>This page needs JavaScript to draw the model.</noscript>
+</body>
+</html>

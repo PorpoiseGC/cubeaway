@@ -1,0 +1,3 @@
+#!/bin/sh
+# Flattens the underside photo into a straight-down view at 9 pixels per mm, using the four corner screw holes (x 63 and -63, z 63 and -65) as fixed points. A point at pixel (px, py) is x = px / 9 - 80, z = 80 - py / 9. Only the bottom surface is true to scale: anything deeper is shifted by about 1.3 mm right and 1.05 mm back for every mm of depth.
+cd "$(dirname "$0")/../../references/raw" && magick wikimedia/Nintendo-GameCube-Console-Bottom-BR.jpg -virtual-pixel white -distort Perspective '1527,339 153,153  395.6,839 153,1305  2461,913 1287,153  1313,1458 1287,1305' -crop 1440x1440+0+0 +repage sheets/underside-flat.jpg

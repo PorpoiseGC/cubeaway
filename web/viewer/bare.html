@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><title>GameCube model, bare test page</title><style>html,body{margin:0;height:100%;background:#e9ebee}#v{height:100%}</style><div id="v"></div>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/","three-bvh-csg":"../node_modules/three-bvh-csg/build/index.module.js","three-mesh-bvh":"../node_modules/three-mesh-bvh/build/index.module.js"}}</script>
+<script type="module">
+// Used by tools/shots.mjs and check pages: nothing but the model, posed from outside through window.gc and window.stage.
+import { createStage } from './stage.js'; import { createGameCube } from '../src/index.js'; import * as THREE from 'three';
+const get = (f) => fetch('../data/' + f).then(r => r.json()), [c, p, i] = await Promise.all(['console.json', 'picoloader-parts.json', 'parts.json'].map(get));
+window.stage = createStage(document.getElementById('v')); window.gc = createGameCube({ console: c, picoloader: p, parts: i }); window.THREE = THREE; stage.scene.add(gc.root); stage.draw(); window.TRAYMOD = await import('../src/tray.js'); window.ready = true;
+</script>

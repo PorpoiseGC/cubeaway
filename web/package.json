@@ -1,0 +1,16 @@
+{
+  "name": "gamecube-console-model",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A to-scale, fully taken-apart 3D model of a Nintendo GameCube (DOL-001) and the PicoLoader mod.",
+  "exports": { ".": "./src/index.js", "./data/*": "./data/*" },
+  "scripts": {
+    "start": "node serve.mjs",
+    "check": "node check.mjs",
+    "export": "node export.mjs",
+    "import:picoloader": "python3 -I tools/import-picoloader.py"
+  },
+  "dependencies": { "three": "0.188.0", "three-bvh-csg": "0.0.19", "three-mesh-bvh": "0.9.11" },
+  "devDependencies": { "playwright-core": "^1.62.1" }
+}

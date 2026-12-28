@@ -1,0 +1,2494 @@
+{
+ "about": "PicoLoader install guide, one entry per step. Written in our own words from the PicoLoader wiki and Laser Bear's product page and video. Read by src/procedure.js. do: what changes in this step. from: where a part flies in from or out to, relative to its place. version: only in that version of the mod. adapter and without: only when that adapter is, or is not, being fitted.",
+ "source": "https://github.com/makeo/PicoLoader/wiki",
+ "versions": {
+  "laserbear": {
+   "name": "Laser Bear kit (no soldering)"
+  },
+  "solder": {
+   "name": "Raspberry Pi Pico (soldered)"
+  },
+  "solderless": {
+   "name": "Open-source module (no soldering)"
+  }
+ },
+ "tools": {
+  "gamebit": "4.5 mm Gamebit driver",
+  "ph2": "#2 Phillips screwdriver",
+  "ph1": "#0 or #1 Phillips screwdriver",
+  "iron": "Soldering iron and solder",
+  "tweezers": "Tweezers",
+  "tape": "Kapton or clear tape (optional)",
+  "pliers": "Small pliers",
+  "coin": "A coin",
+  "gbp": "Game Boy Player",
+  "pak": "A Game Boy, Game Boy Color or Game Boy Advance cartridge",
+  "key": "Printed fold key",
+  "usb": "USB cable and computer",
+  "sd": "SD card and adapter (SD2SP2 or SD Gecko)",
+  "sd2sp2": "SD2SP2 V2.0 ACE",
+  "eth2sp1": "ETH2SP1",
+  "card": "microSD card",
+  "lan": "Network cable"
+ },
+ "steps": [
+  {
+   "id": "test",
+   "title": "Test the console first",
+   "text": "Plug the console in and check that it starts and shows a picture. If something is wrong now, find out before you change anything. Then unplug it.",
+   "do": [
+    {
+     "light": 1
+    }
+   ],
+   "camera": {
+    "eye": [
+     230,
+     250,
+     430
+    ],
+    "at": [
+     0,
+     48,
+     0
+    ]
+   },
+   "tools": [],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation"
+  },
+  {
+   "id": "case-screws",
+   "title": "Take out the four case screws",
+   "text": "Unplug everything. Turn the console upside down and undo the screw at the bottom of each corner hole. Most consoles need a 4.5 mm Gamebit driver. Some have #2 Phillips screws.",
+   "do": [
+    {
+     "light": 0,
+     "root": {
+      "turn": [
+       0,
+       0,
+       180
+      ],
+      "move": [
+       0,
+       112,
+       0
+      ]
+     }
+    },
+    {
+     "part": "screw-case-*",
+     "show": false,
+     "from": [
+      0,
+      -64,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     90,
+     400,
+     360
+    ],
+    "at": [
+     0,
+     62,
+     0
+    ]
+   },
+   "tools": [
+    "gamebit"
+   ],
+   "highlight": [
+    "screw-case-*"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation"
+  },
+  {
+   "id": "lift-top",
+   "title": "Lift off the top",
+   "text": "Turn the console the right way up and lift the top straight off. The lid, buttons and handle come with it.",
+   "do": [
+    {
+     "root": {}
+    },
+    {
+     "part": "shell-top",
+     "show": false,
+     "from": [
+      0,
+      190,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     250,
+     270,
+     420
+    ],
+    "at": [
+     0,
+     60,
+     0
+    ]
+   },
+   "tools": [],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation"
+  },
+  {
+   "id": "panels",
+   "title": "Lay down the front panel and take off the back",
+   "text": "Unhook the front panel from its two posts and lay it face down in front. Leave its ribbon plugged in. Lift the black back panel out.",
+   "do": [
+    {
+     "part": "front-panel",
+     "move": [
+      0,
+      -17,
+      4
+     ],
+     "turn": [
+      90,
+      0,
+      0
+     ],
+     "via": [
+      {
+       "move": [
+        0,
+        1,
+        26
+       ]
+      },
+      {
+       "move": [
+        0,
+        -4,
+        30
+       ],
+       "turn": [
+        50,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "part": "rear-panel",
+     "show": false,
+     "via": [
+      [
+       0,
+       0,
+       -34
+      ]
+     ],
+     "from": [
+      0,
+      60,
+      -90
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     170,
+     330,
+     400
+    ],
+    "at": [
+     0,
+     35,
+     40
+    ]
+   },
+   "tools": [],
+   "caution": "Do not pull on the ribbon. If it comes out, the clock resets.",
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation"
+  },
+  {
+   "id": "drive-screws",
+   "title": "Take out the ten drive screws",
+   "text": "Five are along the right side, three along the back and two on the left. Keep them together. They are all the same.",
+   "do": [
+    {
+     "part": "screw-drive-*",
+     "show": false
+    }
+   ],
+   "camera": {
+    "eye": [
+     130,
+     420,
+     240
+    ],
+    "at": [
+     0,
+     40,
+     0
+    ]
+   },
+   "tools": [
+    "ph2"
+   ],
+   "highlight": [
+    "screw-drive-*"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation"
+  },
+  {
+   "id": "fan-aside",
+   "title": "Move the fan aside and take out four hidden screws",
+   "text": "Lift the fan and power assembly out to the left. It stays on its wires. Four more screws are underneath.",
+   "do": [
+    {
+     "part": "fan-assembly",
+     "move": [
+      -70,
+      -10,
+      0
+     ],
+     "turn": [
+      0,
+      0,
+      80
+     ],
+     "via": [
+      {
+       "move": [
+        0,
+        64,
+        0
+       ]
+      },
+      {
+       "move": [
+        -60,
+        64,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        30
+       ]
+      }
+     ]
+    },
+    {
+     "part": "screw-hidden-*",
+     "show": false
+    }
+   ],
+   "camera": {
+    "eye": [
+     -210,
+     340,
+     250
+    ],
+    "at": [
+     -30,
+     40,
+     0
+    ]
+   },
+   "tools": [
+    "ph2"
+   ],
+   "highlight": [
+    "screw-hidden-*"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation"
+  },
+  {
+   "id": "ground-strips",
+   "title": "Take out the ground strip screws",
+   "text": "Four small screws hold two springy metal strips above the memory card slots. Take out the screws and the strips.",
+   "do": [
+    {
+     "part": "screw-slot-*",
+     "show": false
+    },
+    {
+     "part": [
+      "ground-strip-a",
+      "ground-strip-b"
+     ],
+     "show": false,
+     "together": true,
+     "from": [
+      0,
+      70,
+      40
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     70,
+     260,
+     330
+    ],
+    "at": [
+     0,
+     40,
+     50
+    ]
+   },
+   "tools": [
+    "ph1"
+   ],
+   "highlight": [
+    "screw-slot-*",
+    "ground-strip-a",
+    "ground-strip-b"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation"
+  },
+  {
+   "id": "drive-out",
+   "title": "Lift out the disc drive",
+   "text": "Lift the drive and the metal shield under it straight up, as one piece. The drive's plug pulls out of the motherboard.",
+   "do": [
+    {
+     "part": [
+      "drive",
+      "shield-top"
+     ],
+     "show": false,
+     "together": true,
+     "from": [
+      0,
+      170,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     170,
+     330,
+     330
+    ],
+    "at": [
+     0,
+     50,
+     0
+    ]
+   },
+   "tools": [],
+   "highlight": [
+    "port-drive"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation"
+  },
+  {
+   "id": "fold",
+   "title": "Fold the cable on the fold key",
+   "text": "Fold the cable at the white centre line first, around the middle spoke of the key. The words DVD DRIVE SIDE should be on the outside at this point. Turn the key over and fold both sides over its outer spokes.",
+   "do": [
+    {
+     "part": "flex-laserbear",
+     "show": true,
+     "move": [
+      -22,
+      46,
+      100
+     ],
+     "from": [
+      60,
+      70,
+      60
+     ]
+    },
+    {
+     "part": "fold-key",
+     "show": true,
+     "move": [
+      -20,
+      0,
+      60
+     ],
+     "from": [
+      60,
+      40,
+      60
+     ]
+    },
+    {
+     "flex": {
+      "fold": 1
+     }
+    }
+   ],
+   "camera": {
+    "eye": [
+     90,
+     240,
+     350
+    ],
+    "at": [
+     62,
+     60,
+     125
+    ]
+   },
+   "tools": [
+    "key"
+   ],
+   "caution": "Make curves, never creases, and do not bend it close to the gold contacts. A crease breaks the cable.",
+   "highlight": [
+    "flex-laserbear"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation",
+   "version": "laserbear",
+   "links": [
+    {
+     "text": "Laser Bear video, 0:21",
+     "url": "https://www.youtube.com/watch?v=Q5jLDpBj9iI&t=21s"
+    }
+   ],
+   "note": "You can also fold it by hand, as the video shows."
+  },
+  {
+   "id": "fit-cable",
+   "title": "Fit the cable into the drive socket",
+   "text": "Set the folded cable gently into the drive socket on the motherboard, then fold both sides down.",
+   "do": [
+    {
+     "part": "fold-key",
+     "show": false,
+     "from": [
+      60,
+      40,
+      60
+     ]
+    },
+    {
+     "flex": {
+      "out": 1
+     }
+    },
+    {
+     "part": "flex-laserbear",
+     "move": [
+      0,
+      0,
+      0
+     ],
+     "via": [
+      [
+       0,
+       60,
+       40
+      ],
+      [
+       0,
+       60,
+       0
+      ]
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     130,
+     200,
+     190
+    ],
+    "at": [
+     44,
+     36,
+     34
+    ]
+   },
+   "tools": [],
+   "highlight": [
+    "port-drive",
+    "flex-laserbear"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation",
+   "version": "laserbear",
+   "links": [
+    {
+     "text": "Laser Bear video, 1:35",
+     "url": "https://www.youtube.com/watch?v=Q5jLDpBj9iI&t=95s"
+    }
+   ]
+  },
+  {
+   "id": "bend-shield",
+   "title": "Bend the shield to make room for the cable",
+   "text": "Hold the drive with the shield still on it and find the front right corner of the shield. A narrow slit runs down that corner, and the cable has to come out through it. Grip the flap beside the slit with pliers and bend its free edge outward by 2 or 3 mm.",
+   "do": [
+    {
+     "part": [
+      "drive",
+      "shield-top"
+     ],
+     "show": true,
+     "together": true,
+     "move": [
+      0,
+      96,
+      0
+     ],
+     "from": [
+      0,
+      90,
+      0
+     ]
+    },
+    {
+     "part": "pliers",
+     "show": true,
+     "move": [
+      0,
+      96,
+      0
+     ],
+     "from": [
+      70,
+      0,
+      20
+     ]
+    },
+    {
+     "bend": 1
+    },
+    {
+     "part": "pliers",
+     "with": true,
+     "sec": 1.6,
+     "move": [
+      0,
+      96,
+      1.94
+     ],
+     "turn": [
+      0,
+      -25.9,
+      0
+     ]
+    },
+    {
+     "part": "pliers",
+     "show": false,
+     "from": [
+      66,
+      0,
+      34
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     158,
+     186,
+     196
+    ],
+    "at": [
+     60,
+     134,
+     48
+    ]
+   },
+   "tools": [
+    "pliers",
+    "tape"
+   ],
+   "caution": "The edges are sharp and can cut the cable. Cover the edge the cable will touch with tape.",
+   "highlight": [
+    "shield-tab"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation",
+   "version": "laserbear",
+   "note": "If the cable already passes through easily, you can leave the shield as it is.",
+   "links": [
+    {
+     "text": "Laser Bear video, 2:40",
+     "url": "https://www.youtube.com/watch?v=Q5jLDpBj9iI&t=160s"
+    }
+   ]
+  },
+  {
+   "id": "drive-in",
+   "title": "Lower the drive back in",
+   "text": "Pass the cable out through the gap at the front right corner of the shield and behind the plastic post. Lower the drive and press until it is fully seated.",
+   "do": [
+    {
+     "part": [
+      "drive",
+      "shield-top"
+     ],
+     "show": true,
+     "home": true,
+     "together": true
+    }
+   ],
+   "camera": {
+    "eye": [
+     270,
+     190,
+     230
+    ],
+    "at": [
+     30,
+     48,
+     20
+    ]
+   },
+   "tools": [
+    "tape"
+   ],
+   "caution": "The shield has sharp edges, so tape helps. Make sure the cable is not pinched. If it needs a lot of force, stop and look again.",
+   "highlight": [
+    "flex-laserbear"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation",
+   "version": "laserbear",
+   "note": "Leaving the drive out? Press the printed drive plug into the socket instead.",
+   "links": [
+    {
+     "text": "Laser Bear video, 2:40",
+     "url": "https://www.youtube.com/watch?v=Q5jLDpBj9iI&t=160s"
+    }
+   ]
+  },
+  {
+   "id": "fold",
+   "title": "Fold the cable on the fold key",
+   "text": "Fold the cable at the white centre line first, around the middle spoke of the key. The words DVD DRIVE SIDE should be on the outside at this point. Turn the key over and fold both sides over its outer spokes.",
+   "do": [
+    {
+     "part": "flex",
+     "show": true,
+     "move": [
+      -22,
+      46,
+      100
+     ],
+     "from": [
+      60,
+      70,
+      60
+     ]
+    },
+    {
+     "part": "fold-key",
+     "show": true,
+     "move": [
+      -20,
+      0,
+      60
+     ],
+     "from": [
+      60,
+      40,
+      60
+     ]
+    },
+    {
+     "flex": {
+      "fold": 1
+     }
+    }
+   ],
+   "camera": {
+    "eye": [
+     90,
+     240,
+     350
+    ],
+    "at": [
+     62,
+     60,
+     125
+    ]
+   },
+   "tools": [
+    "key"
+   ],
+   "caution": "Make curves, never creases, and do not bend it close to the gold contacts. A crease breaks the cable.",
+   "highlight": [
+    "flex"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation",
+   "version": "solder"
+  },
+  {
+   "id": "fit-cable",
+   "title": "Fit the cable into the drive socket",
+   "text": "Set the folded cable gently into the drive socket on the motherboard, then fold both sides down.",
+   "do": [
+    {
+     "part": "fold-key",
+     "show": false,
+     "from": [
+      60,
+      40,
+      60
+     ]
+    },
+    {
+     "flex": {
+      "out": 1
+     }
+    },
+    {
+     "part": "flex",
+     "move": [
+      0,
+      0,
+      0
+     ],
+     "via": [
+      [
+       0,
+       60,
+       40
+      ],
+      [
+       0,
+       60,
+       0
+      ]
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     130,
+     200,
+     190
+    ],
+    "at": [
+     44,
+     36,
+     34
+    ]
+   },
+   "tools": [],
+   "highlight": [
+    "port-drive",
+    "flex"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation",
+   "version": "solder"
+  },
+  {
+   "id": "bend-shield",
+   "title": "Bend the shield to make room for the cable",
+   "text": "Hold the drive with the shield still on it and find the front right corner of the shield. A narrow slit runs down that corner, and the cable has to come out through it. Grip the flap beside the slit with pliers and bend its free edge outward by 2 or 3 mm.",
+   "do": [
+    {
+     "part": [
+      "drive",
+      "shield-top"
+     ],
+     "show": true,
+     "together": true,
+     "move": [
+      0,
+      96,
+      0
+     ],
+     "from": [
+      0,
+      90,
+      0
+     ]
+    },
+    {
+     "part": "pliers",
+     "show": true,
+     "move": [
+      0,
+      96,
+      0
+     ],
+     "from": [
+      70,
+      0,
+      20
+     ]
+    },
+    {
+     "bend": 1
+    },
+    {
+     "part": "pliers",
+     "with": true,
+     "sec": 1.6,
+     "move": [
+      0,
+      96,
+      1.94
+     ],
+     "turn": [
+      0,
+      -25.9,
+      0
+     ]
+    },
+    {
+     "part": "pliers",
+     "show": false,
+     "from": [
+      66,
+      0,
+      34
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     158,
+     186,
+     196
+    ],
+    "at": [
+     60,
+     134,
+     48
+    ]
+   },
+   "tools": [
+    "pliers",
+    "tape"
+   ],
+   "caution": "The edges are sharp and can cut the cable. Cover the edge the cable will touch with tape.",
+   "highlight": [
+    "shield-tab"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation",
+   "version": "solder",
+   "note": "If the cable already passes through easily, you can leave the shield as it is."
+  },
+  {
+   "id": "drive-in",
+   "title": "Lower the drive back in",
+   "text": "Pass the cable out through the gap at the front right corner of the shield and behind the plastic post. Lower the drive and press until it is fully seated.",
+   "do": [
+    {
+     "part": [
+      "drive",
+      "shield-top"
+     ],
+     "show": true,
+     "home": true,
+     "together": true
+    }
+   ],
+   "camera": {
+    "eye": [
+     270,
+     190,
+     230
+    ],
+    "at": [
+     30,
+     48,
+     20
+    ]
+   },
+   "tools": [
+    "tape"
+   ],
+   "caution": "The shield has sharp edges, so tape helps. Make sure the cable is not pinched. If it needs a lot of force, stop and look again.",
+   "highlight": [
+    "flex"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation",
+   "version": "solder",
+   "note": "Leaving the drive out? Press the printed drive plug into the socket instead."
+  },
+  {
+   "id": "fold",
+   "title": "Fold the cable on the fold key",
+   "text": "Fold the cable at the white centre line first, around the middle spoke of the key. The words DVD DRIVE SIDE should be on the outside at this point. Turn the key over and fold both sides over its outer spokes.",
+   "do": [
+    {
+     "part": "flex-solderless",
+     "show": true,
+     "move": [
+      -22,
+      46,
+      100
+     ],
+     "from": [
+      60,
+      70,
+      60
+     ]
+    },
+    {
+     "part": "fold-key",
+     "show": true,
+     "move": [
+      -20,
+      0,
+      60
+     ],
+     "from": [
+      60,
+      40,
+      60
+     ]
+    },
+    {
+     "flex": {
+      "fold": 1
+     }
+    }
+   ],
+   "camera": {
+    "eye": [
+     90,
+     240,
+     350
+    ],
+    "at": [
+     62,
+     60,
+     125
+    ]
+   },
+   "tools": [
+    "key"
+   ],
+   "caution": "Make curves, never creases, and do not bend it close to the gold contacts. A crease breaks the cable.",
+   "highlight": [
+    "flex-solderless"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.2.-Solderless-Installation",
+   "version": "solderless"
+  },
+  {
+   "id": "fit-cable",
+   "title": "Fit the cable into the drive socket",
+   "text": "Set the folded cable gently into the drive socket on the motherboard, then fold both sides down.",
+   "do": [
+    {
+     "part": "fold-key",
+     "show": false,
+     "from": [
+      60,
+      40,
+      60
+     ]
+    },
+    {
+     "flex": {
+      "out": 1
+     }
+    },
+    {
+     "part": "flex-solderless",
+     "move": [
+      0,
+      0,
+      0
+     ],
+     "via": [
+      [
+       0,
+       60,
+       40
+      ],
+      [
+       0,
+       60,
+       0
+      ]
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     130,
+     200,
+     190
+    ],
+    "at": [
+     44,
+     36,
+     34
+    ]
+   },
+   "tools": [],
+   "highlight": [
+    "port-drive",
+    "flex-solderless"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.2.-Solderless-Installation",
+   "version": "solderless"
+  },
+  {
+   "id": "bend-shield",
+   "title": "Bend the shield to make room for the cable",
+   "text": "Hold the drive with the shield still on it and find the front right corner of the shield. A narrow slit runs down that corner, and the cable has to come out through it. Grip the flap beside the slit with pliers and bend its free edge outward by 2 or 3 mm.",
+   "do": [
+    {
+     "part": [
+      "drive",
+      "shield-top"
+     ],
+     "show": true,
+     "together": true,
+     "move": [
+      0,
+      96,
+      0
+     ],
+     "from": [
+      0,
+      90,
+      0
+     ]
+    },
+    {
+     "part": "pliers",
+     "show": true,
+     "move": [
+      0,
+      96,
+      0
+     ],
+     "from": [
+      70,
+      0,
+      20
+     ]
+    },
+    {
+     "bend": 1
+    },
+    {
+     "part": "pliers",
+     "with": true,
+     "sec": 1.6,
+     "move": [
+      0,
+      96,
+      1.94
+     ],
+     "turn": [
+      0,
+      -25.9,
+      0
+     ]
+    },
+    {
+     "part": "pliers",
+     "show": false,
+     "from": [
+      66,
+      0,
+      34
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     158,
+     186,
+     196
+    ],
+    "at": [
+     60,
+     134,
+     48
+    ]
+   },
+   "tools": [
+    "pliers",
+    "tape"
+   ],
+   "caution": "The edges are sharp and can cut the cable. Cover the edge the cable will touch with tape.",
+   "highlight": [
+    "shield-tab"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.2.-Solderless-Installation",
+   "version": "solderless",
+   "note": "If the cable already passes through easily, you can leave the shield as it is."
+  },
+  {
+   "id": "drive-in",
+   "title": "Lower the drive back in",
+   "text": "Pass the cable out through the gap at the front right corner of the shield and behind the plastic post. Lower the drive and press until it is fully seated.",
+   "do": [
+    {
+     "part": [
+      "drive",
+      "shield-top"
+     ],
+     "show": true,
+     "home": true,
+     "together": true
+    }
+   ],
+   "camera": {
+    "eye": [
+     270,
+     190,
+     230
+    ],
+    "at": [
+     30,
+     48,
+     20
+    ]
+   },
+   "tools": [
+    "tape"
+   ],
+   "caution": "The shield has sharp edges, so tape helps. Make sure the cable is not pinched. If it needs a lot of force, stop and look again.",
+   "highlight": [
+    "flex-solderless"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.2.-Solderless-Installation",
+   "version": "solderless",
+   "note": "Leaving the drive out? Press the printed drive plug into the socket instead."
+  },
+  {
+   "id": "mount",
+   "title": "Fix the mount in place",
+   "text": "Hold the mount against the right side with one drive screw for now. It makes the next steps easier.",
+   "do": [
+    {
+     "flex": {
+      "route": 1
+     }
+    },
+    {
+     "part": "mount",
+     "show": true,
+     "from": [
+      70,
+      20,
+      0
+     ]
+    },
+    {
+     "part": "screw-drive-3",
+     "show": true,
+     "move": [
+      0,
+      2.3,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     330,
+     130,
+     70
+    ],
+    "at": [
+     56,
+     45,
+     8
+    ]
+   },
+   "tools": [
+    "ph2"
+   ],
+   "highlight": [
+    "mount"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation",
+   "version": "solder"
+  },
+  {
+   "id": "sandwich",
+   "title": "Screw the Pico and cable to the mount",
+   "text": "Put the Pico over the end of the cable with its USB socket at the top. Two M2 x 5 mm screws hold the Pico, cable and mount together with no gap.",
+   "do": [
+    {
+     "part": "pico",
+     "show": true,
+     "from": [
+      80,
+      10,
+      0
+     ]
+    },
+    {
+     "part": [
+      "screw-pico-1",
+      "screw-pico-2"
+     ],
+     "show": true,
+     "from": [
+      26,
+      0,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     310,
+     120,
+     60
+    ],
+    "at": [
+     60,
+     56,
+     10
+    ]
+   },
+   "tools": [
+    "ph1"
+   ],
+   "caution": "Use the two holes that line up with the holes in the cable. A screw through the wrong one can cut the cable.",
+   "highlight": [
+    "pico",
+    "screw-pico-*"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation",
+   "version": "solder"
+  },
+  {
+   "id": "solder",
+   "title": "Solder the Pico to the cable",
+   "text": "Lay the console on its left side. Solder every pad along both long edges. The three pads at the bottom can be left.",
+   "do": [
+    {
+     "root": {
+      "turn": [
+       0,
+       0,
+       78
+      ],
+      "move": [
+       52,
+       76,
+       0
+      ]
+     }
+    },
+    {
+     "part": "pico-solder",
+     "show": true,
+     "from": [
+      14,
+      0,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     -6,
+     350,
+     120
+    ],
+    "at": [
+     -6,
+     130,
+     14
+    ]
+   },
+   "tools": [
+    "iron"
+   ],
+   "caution": "Do not hold the iron on one pad for long, or the mount melts.",
+   "highlight": [
+    "pico-solder"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation",
+   "version": "solder"
+  },
+  {
+   "id": "diode",
+   "title": "Solder the diode to the back",
+   "text": "Take the mount off and screw it to the other post, so you can reach the back of the cable. Solder the diode on with its white stripe toward the USB socket. It is the only part on this side.",
+   "do": [
+    {
+     "root": {}
+    },
+    {
+     "part": "screw-drive-3",
+     "show": false
+    },
+    {
+     "part": "flex",
+     "move": [
+      3.7,
+      0,
+      0
+     ]
+    },
+    {
+     "flex": {
+      "route": 0
+     }
+    },
+    {
+     "part": "diode",
+     "show": true,
+     "from": [
+      0,
+      12,
+      -50
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     165,
+     120,
+     -120
+    ],
+    "at": [
+     98,
+     64,
+     46
+    ]
+   },
+   "tools": [
+    "ph2",
+    "iron",
+    "tweezers"
+   ],
+   "caution": "The diode only works one way round. Check the stripe before you solder.",
+   "highlight": [
+    "diode"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation",
+   "version": "solder"
+  },
+  {
+   "id": "mount-final",
+   "title": "Fit the mount for good",
+   "text": "Swing the mount back and fix it with two drive screws. It covers one screw hole, so one drive screw is left over. It stores in the hole on the side of the mount.",
+   "do": [
+    {
+     "flex": {
+      "route": 1
+     }
+    },
+    {
+     "part": "flex",
+     "move": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "part": "screw-drive-1",
+     "show": true,
+     "move": [
+      0,
+      2.3,
+      0
+     ],
+     "from": [
+      0,
+      9,
+      0
+     ]
+    },
+    {
+     "part": "screw-drive-3",
+     "show": true,
+     "move": [
+      0,
+      2.3,
+      0
+     ]
+    },
+    {
+     "part": "screw-drive-2",
+     "show": true,
+     "move": [
+      -0.6,
+      10.3,
+      -24.8
+     ],
+     "turn": [
+      0,
+      0,
+      -90
+     ],
+     "from": [
+      26,
+      0,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     330,
+     150,
+     70
+    ],
+    "at": [
+     56,
+     45,
+     8
+    ]
+   },
+   "tools": [
+    "ph2"
+   ],
+   "highlight": [
+    "mount",
+    "screw-drive-1",
+    "screw-drive-2",
+    "screw-drive-3"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation",
+   "version": "solder"
+  },
+  {
+   "id": "module",
+   "title": "Put the module on its mount",
+   "text": "Line up the module, the mount and the small spacer. One of the drive screws holds them together.",
+   "do": [
+    {
+     "part": [
+      "module",
+      "mount-solderless"
+     ],
+     "show": true,
+     "together": true,
+     "from": [
+      60,
+      30,
+      0
+     ]
+    },
+    {
+     "part": "spacer",
+     "show": true,
+     "from": [
+      60,
+      0,
+      45
+     ]
+    },
+    {
+     "part": "screw-module",
+     "show": true,
+     "from": [
+      26,
+      0,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     170,
+     130,
+     260
+    ],
+    "at": [
+     88,
+     48,
+     44
+    ]
+   },
+   "tools": [
+    "ph2"
+   ],
+   "highlight": [
+    "module",
+    "spacer",
+    "screw-module"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.2.-Solderless-Installation",
+   "version": "solderless"
+  },
+  {
+   "id": "clip",
+   "title": "Plug the cable into the module",
+   "text": "Push the end of the cable into the white connector with the printed arrows on the same side. Close the black lever by pressing its centre only.",
+   "do": [],
+   "camera": {
+    "eye": [
+     120,
+     90,
+     170
+    ],
+    "at": [
+     82,
+     44,
+     48
+    ]
+   },
+   "tools": [],
+   "caution": "Pressing one end of the lever can snap it.",
+   "highlight": [
+    "flex-solderless"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.2.-Solderless-Installation",
+   "version": "solderless"
+  },
+  {
+   "id": "module-mount",
+   "title": "Fix the mount to the console",
+   "text": "Tuck the cable behind the plastic post and fix the mount with two drive screws.",
+   "do": [
+    {
+     "flex": {
+      "route": 1
+     }
+    },
+    {
+     "part": "screw-drive-1",
+     "show": true,
+     "move": [
+      0,
+      2.3,
+      0
+     ],
+     "from": [
+      0,
+      9,
+      0
+     ]
+    },
+    {
+     "part": "screw-drive-3",
+     "show": true,
+     "move": [
+      0,
+      2.3,
+      0
+     ],
+     "from": [
+      0,
+      14,
+      0
+     ],
+     "side": [
+      22,
+      12,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     320,
+     130,
+     80
+    ],
+    "at": [
+     56,
+     42,
+     12
+    ]
+   },
+   "tools": [
+    "ph2"
+   ],
+   "highlight": [
+    "mount-solderless",
+    "screw-drive-1",
+    "screw-drive-3"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.2.-Solderless-Installation",
+   "version": "solderless"
+  },
+  {
+   "id": "clip",
+   "title": "Plug the cable into the board",
+   "text": "Bring in the board, which is already screwed to its mount. Open the connector's black bar, slide the end of the cable all the way in and level, then close the bar by pressing its middle.",
+   "do": [
+    {
+     "part": [
+      "board-laserbear",
+      "mount-laserbear",
+      "screw-laserbear"
+     ],
+     "show": true,
+     "together": true,
+     "from": [
+      60,
+      30,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     130,
+     95,
+     170
+    ],
+    "at": [
+     92,
+     42,
+     48
+    ]
+   },
+   "tools": [],
+   "caution": "Pressing one end of the bar can snap it. The cable must go in straight.",
+   "highlight": [
+    "board-laserbear"
+   ],
+   "note": "Laser Bear's video shows an older kit with the cable already attached, so it skips this step.",
+   "source": "https://www.laserbear.net/products/picoloader-rev-1-4",
+   "version": "laserbear"
+  },
+  {
+   "id": "module-mount",
+   "title": "Fix the mount to the console",
+   "text": "Tuck the slack behind the plastic post and fix the mount with two drive screws. It covers one screw hole, so one drive screw is left over. Keep it somewhere safe.",
+   "do": [
+    {
+     "flex": {
+      "route": 1
+     }
+    },
+    {
+     "part": "screw-drive-1",
+     "show": true,
+     "move": [
+      0,
+      2.7,
+      0
+     ],
+     "from": [
+      0,
+      9,
+      0
+     ]
+    },
+    {
+     "part": "screw-drive-3",
+     "show": true,
+     "move": [
+      0,
+      2.7,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     320,
+     130,
+     80
+    ],
+    "at": [
+     56,
+     42,
+     12
+    ]
+   },
+   "tools": [
+    "ph2"
+   ],
+   "highlight": [
+    "mount-laserbear",
+    "screw-drive-1",
+    "screw-drive-3"
+   ],
+   "source": "https://www.laserbear.net/products/picoloader-rev-1-4",
+   "version": "laserbear"
+  },
+  {
+   "id": "drive-down",
+   "title": "Screw the drive down",
+   "text": "Put back the hidden screws, the other drive screws and the ground strips, then the fan. The cable only makes good contact once the drive is screwed down, so do this before you test.",
+   "do": [
+    {
+     "part": "screw-hidden-*",
+     "show": true
+    },
+    {
+     "part": [
+      "ground-strip-a",
+      "ground-strip-b"
+     ],
+     "show": true,
+     "together": true
+    },
+    {
+     "part": "screw-slot-*",
+     "show": true
+    },
+    {
+     "part": "fan-assembly",
+     "home": true,
+     "via": [
+      {
+       "move": [
+        -60,
+        64,
+        0
+       ],
+       "turn": [
+        0,
+        0,
+        30
+       ]
+      },
+      {
+       "move": [
+        0,
+        64,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "part": [
+      "screw-drive-4",
+      "screw-drive-5",
+      "screw-drive-6",
+      "screw-drive-7",
+      "screw-drive-8",
+      "screw-drive-9",
+      "screw-drive-10"
+     ],
+     "show": true
+    }
+   ],
+   "camera": {
+    "eye": [
+     -190,
+     370,
+     260
+    ],
+    "at": [
+     -10,
+     40,
+     0
+    ]
+   },
+   "tools": [
+    "ph2",
+    "ph1"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation"
+  },
+  {
+   "id": "firmware",
+   "title": "Load the software onto the Pico",
+   "text": "Keep the console off. Hold the BOOTSEL button while you plug the Pico into your computer. It shows up as a USB drive. Copy your .uf2 file onto it. A steady light means it is ready.",
+   "do": [
+    {
+     "pico": 1
+    }
+   ],
+   "camera": {
+    "eye": [
+     240,
+     115,
+     50
+    ],
+    "at": [
+     60,
+     66,
+     10
+    ]
+   },
+   "tools": [
+    "usb"
+   ],
+   "caution": "PicoBoot files do not work on a PicoLoader. Use a file made for PicoLoader, or make one with its online converter with \"Include firmware\" ticked.",
+   "highlight": [
+    "pico"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/3.-Software-Installation",
+   "version": "solder",
+   "note": "No light: the firmware is missing. Blinking: there is no program to start. On a Pico W the light always stays off.",
+   "links": [
+    {
+     "text": "PicoLoader converter",
+     "url": "https://makeo.github.io/PicoLoader/converter/"
+    }
+   ]
+  },
+  {
+   "id": "firmware",
+   "title": "Check the software on the module",
+   "text": "The module comes with Swiss loaded, so you can go straight to testing. To change it later, keep the console off, hold the button while you plug the module into your computer, and copy a .uf2 file onto it.",
+   "do": [
+    {
+     "pico": 1
+    }
+   ],
+   "camera": {
+    "eye": [
+     240,
+     115,
+     50
+    ],
+    "at": [
+     60,
+     48,
+     12
+    ]
+   },
+   "tools": [],
+   "caution": "PicoBoot files do not work on a PicoLoader.",
+   "highlight": [
+    "module"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/3.-Software-Installation",
+   "version": "solderless",
+   "links": [
+    {
+     "text": "PicoLoader converter",
+     "url": "https://makeo.github.io/PicoLoader/converter/"
+    }
+   ]
+  },
+  {
+   "id": "firmware",
+   "title": "Check the software on the board",
+   "text": "The board comes with Swiss loaded, so you can go straight to testing. To change it later, keep the console off, hold the button while you plug the board into your computer, and copy a .uf2 file onto it.",
+   "do": [
+    {
+     "pico": 1
+    }
+   ],
+   "camera": {
+    "eye": [
+     240,
+     115,
+     50
+    ],
+    "at": [
+     60,
+     44,
+     16
+    ]
+   },
+   "tools": [],
+   "caution": "PicoBoot files do not work on a PicoLoader.",
+   "highlight": [
+    "board-laserbear"
+   ],
+   "links": [
+    {
+     "text": "PicoLoader converter",
+     "url": "https://makeo.github.io/PicoLoader/converter/"
+    }
+   ],
+   "source": "https://www.laserbear.net/products/picoloader-rev-1-4",
+   "version": "laserbear"
+  },
+  {
+   "id": "try-it",
+   "title": "Test before you close it",
+   "text": "Unplug the USB cable. Connect power and video and turn the console on. The program you loaded should start instead of the usual menu.",
+   "do": [
+    {
+     "part": "front-panel",
+     "home": true,
+     "via": [
+      {
+       "move": [
+        0,
+        -4,
+        30
+       ],
+       "turn": [
+        50,
+        0,
+        0
+       ]
+      },
+      {
+       "move": [
+        0,
+        1,
+        26
+       ]
+      }
+     ]
+    },
+    {
+     "part": "rear-panel",
+     "show": true,
+     "via": [
+      [
+       0,
+       0,
+       -34
+      ]
+     ],
+     "from": [
+      0,
+      60,
+      -90
+     ]
+    },
+    {
+     "light": 1
+    }
+   ],
+   "camera": {
+    "eye": [
+     240,
+     240,
+     400
+    ],
+    "at": [
+     0,
+     50,
+     0
+    ]
+   },
+   "tools": [],
+   "source": "https://github.com/makeo/PicoLoader/wiki/3.-Software-Installation",
+   "note": "Nothing on screen? Press down on the drive, check its screws, then check the cable."
+  },
+  {
+   "id": "close",
+   "title": "Put the top back on with the lid open",
+   "text": "Turn it off and unplug it. Open the disc lid and lower the top over the console.",
+   "do": [
+    {
+     "light": 0,
+     "pico": 0,
+     "lid": 1
+    },
+    {
+     "part": "shell-top",
+     "show": true,
+     "from": [
+      0,
+      190,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     -200,
+     330,
+     400
+    ],
+    "at": [
+     0,
+     75,
+     0
+    ]
+   },
+   "tools": [],
+   "caution": "Keep the lid open. With the lid shut, the top can snap the two small lid switches at the back.",
+   "highlight": [
+    "lid-switches"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/3.-Software-Installation"
+  },
+  {
+   "id": "screws-in",
+   "title": "Put the case screws back",
+   "text": "Close the lid, turn the console over and tighten the four screws.",
+   "do": [
+    {
+     "lid": 0
+    },
+    {
+     "root": {
+      "turn": [
+       0,
+       0,
+       180
+      ],
+      "move": [
+       0,
+       112,
+       0
+      ]
+     }
+    },
+    {
+     "part": "screw-case-*",
+     "show": true,
+     "from": [
+      0,
+      -64,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     90,
+     400,
+     360
+    ],
+    "at": [
+     0,
+     62,
+     0
+    ]
+   },
+   "tools": [
+    "gamebit"
+   ],
+   "highlight": [
+    "screw-case-*"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation"
+  },
+  {
+   "id": "sd",
+   "title": "Add an SD card",
+   "text": "The PicoLoader only starts the program. Swiss needs an SD card to load games and save its settings. An SD2SP2 adapter fits behind the Serial Port 2 cover. An SD Gecko fits a memory card slot. Late DOL-001 consoles and every DOL-101 have no Serial Port 2, so use an SD Gecko there.",
+   "do": [
+    {
+     "part": "cover-serial-2",
+     "show": false,
+     "from": [
+      0,
+      -70,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     60,
+     380,
+     300
+    ],
+    "at": [
+     20,
+     62,
+     10
+    ]
+   },
+   "tools": [
+    "sd"
+   ],
+   "highlight": [
+    "port-serial-2"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/3.-Software-Installation",
+   "without": "sd2sp2"
+  },
+  {
+   "id": "fit-sd2sp2",
+   "title": "Swap the Serial Port 2 cover for the SD2SP2",
+   "text": "Leave the console upside down. Press the clip on the Serial Port 2 cover and lift the cover out. Keep it. Line the tower on the SD2SP2 up with the socket, press it straight in until the clip clicks, and check that it lies flush.",
+   "do": [
+    {
+     "part": "cover-serial-2",
+     "show": false,
+     "from": [
+      0,
+      -70,
+      0
+     ]
+    },
+    {
+     "part": "sd2sp2",
+     "show": true,
+     "from": [
+      0,
+      -70,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     90,
+     330,
+     210
+    ],
+    "at": [
+     30,
+     95,
+     25
+    ]
+   },
+   "tools": [
+    "sd2sp2"
+   ],
+   "highlight": [
+    "sd2sp2"
+   ],
+   "source": "https://www.laserbear.net/products/gamecube-sd2sp2-v2-0-sd-card-adapter-for-serial-port-2",
+   "sourceName": "Laser Bear product page",
+   "adapter": "sd2sp2",
+   "caution": "Fit it with the console unplugged. If it stops early, take it out and look for a crooked start. Do not force it."
+  },
+  {
+   "id": "fit-eth2sp1",
+   "title": "Swap the Serial Port 1 cover for the ETH2SP1",
+   "text": "Squeeze the two clips on the Serial Port 1 cover and lift the cover out. Hold the ETH2SP1 with its network socket toward the side of the console and press it straight down until both clips click.",
+   "do": [
+    {
+     "part": "cover-serial-1",
+     "show": false,
+     "from": [
+      0,
+      -70,
+      0
+     ]
+    },
+    {
+     "part": "eth2sp1",
+     "show": true,
+     "from": [
+      0,
+      -70,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     -60,
+     330,
+     250
+    ],
+    "at": [
+     -20,
+     95,
+     30
+    ]
+   },
+   "tools": [
+    "eth2sp1"
+   ],
+   "highlight": [
+    "eth2sp1"
+   ],
+   "source": "https://www.laserbear.net/products/gamecube-eth2sp1-ethernet-adapter-for-swiss-bba-alternative",
+   "sourceName": "Laser Bear product page",
+   "adapter": "eth2sp1",
+   "caution": "Fit it with the console unplugged."
+  },
+  {
+   "id": "fit-gbplayer",
+   "title": "Fit the Game Boy Player",
+   "text": "Leave the console upside down. Take off the Hi Speed Port cover and keep it. Line the Game Boy Player up with the console, with EJECT on the same side as the console's right side, and press it down until the plug is all the way in. Turn its two screws with a coin until they are snug.",
+   "do": [
+    {
+     "root": {
+      "turn": [
+       0,
+       0,
+       180
+      ],
+      "move": [
+       0,
+       112,
+       0
+      ]
+     }
+    },
+    {
+     "part": [
+      "gbplayer-screw-1",
+      "gbplayer-screw-2"
+     ],
+     "now": true,
+     "move": [
+      0,
+      -6.4,
+      0
+     ],
+     "turn": [
+      0,
+      1440,
+      0
+     ]
+    },
+    {
+     "part": "cover-hi-speed",
+     "show": false,
+     "from": [
+      0,
+      -70,
+      0
+     ]
+    },
+    {
+     "part": "gbplayer",
+     "show": true,
+     "from": [
+      0,
+      -80,
+      0
+     ]
+    },
+    {
+     "part": "gbplayer-screw-1",
+     "home": true
+    },
+    {
+     "part": "gbplayer-screw-2",
+     "home": true
+    }
+   ],
+   "camera": {
+    "eye": [
+     170,
+     390,
+     330
+    ],
+    "at": [
+     0,
+     108,
+     0
+    ]
+   },
+   "tools": [
+    "gbp",
+    "coin"
+   ],
+   "highlight": [
+    "gbplayer"
+   ],
+   "caution": "Unplug the console first. Do not overtighten the screws.",
+   "source": "https://csassets.nintendo.com/noaext/image/private/t_KA_PDF/gbplayer_trilingual",
+   "sourceName": "Nintendo's Game Boy Player booklet",
+   "adapter": "gbplayer"
+  },
+  {
+   "id": "card",
+   "title": "Put the microSD card in",
+   "text": "Format the card as FAT32 or exFAT on your computer and copy your games onto it. Turn the console the right way up and slide the card into the slot low on the left side, with the label facing up.",
+   "do": [
+    {
+     "root": {}
+    },
+    {
+     "part": "microsd",
+     "show": true,
+     "from": [
+      -45,
+      0,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     -270,
+     95,
+     190
+    ],
+    "at": [
+     -50,
+     22,
+     20
+    ]
+   },
+   "tools": [
+    "card"
+   ],
+   "highlight": [
+    "microsd"
+   ],
+   "source": "https://www.laserbear.net/products/gamecube-sd2sp2-v2-0-sd-card-adapter-for-serial-port-2",
+   "sourceName": "Laser Bear product page",
+   "adapter": "sd2sp2"
+  },
+  {
+   "id": "cable",
+   "title": "Plug in the network cable",
+   "text": "Run a network cable from your router or switch to the socket low on the right side. It clicks when it is in.",
+   "do": [
+    {
+     "root": {}
+    },
+    {
+     "part": "network-cable",
+     "show": true,
+     "from": [
+      60,
+      0,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     310,
+     120,
+     260
+    ],
+    "at": [
+     70,
+     20,
+     40
+    ]
+   },
+   "tools": [
+    "lan"
+   ],
+   "highlight": [
+    "network-cable"
+   ],
+   "source": "https://www.laserbear.net/products/gamecube-eth2sp1-ethernet-adapter-for-swiss-bba-alternative",
+   "sourceName": "Laser Bear product page",
+   "adapter": "eth2sp1"
+  },
+  {
+   "id": "game-pak",
+   "title": "Put a cartridge in the Game Boy Player",
+   "text": "Turn the console the right way up. Slide the cartridge into the front of the Game Boy Player with its label facing down. To take it out, slide the EJECT lever on the right side toward the front.",
+   "do": [
+    {
+     "root": {}
+    },
+    {
+     "part": "game-pak",
+     "show": true,
+     "from": [
+      0,
+      0,
+      70
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     170,
+     120,
+     400
+    ],
+    "at": [
+     0,
+     30,
+     40
+    ]
+   },
+   "tools": [
+    "pak"
+   ],
+   "highlight": [
+    "game-pak"
+   ],
+   "caution": "Turn the power off before you put a cartridge in or take one out.",
+   "source": "https://csassets.nintendo.com/noaext/image/private/t_KA_PDF/gbplayer_trilingual",
+   "sourceName": "Nintendo's Game Boy Player booklet",
+   "adapter": "gbplayer"
+  },
+  {
+   "id": "done",
+   "title": "Turn it on",
+   "text": "The console now starts straight into your program. The disc drive still works for real discs.",
+   "do": [
+    {
+     "root": {}
+    },
+    {
+     "part": "cover-serial-2",
+     "show": true,
+     "from": [
+      0,
+      -70,
+      0
+     ],
+     "without": "sd2sp2"
+    },
+    {
+     "light": 1
+    }
+   ],
+   "camera": {
+    "eye": [
+     230,
+     250,
+     430
+    ],
+    "at": [
+     0,
+     48,
+     0
+    ]
+   },
+   "tools": [],
+   "source": "https://github.com/makeo/PicoLoader/wiki/3.-Software-Installation"
+  },
+  {
+   "id": "set-sd2sp2",
+   "title": "Tell Swiss to use the card",
+   "text": "In Swiss, open the device list and pick SD Card - SD2SP2. Then open the settings. On the first page, set Configuration Device to SD Card - SD2SP2, so your settings are saved on the card. Choose Save & Exit.",
+   "do": [],
+   "camera": {
+    "eye": [
+     -230,
+     170,
+     360
+    ],
+    "at": [
+     0,
+     46,
+     0
+    ]
+   },
+   "tools": [],
+   "source": "https://github.com/emukidid/swiss-gc",
+   "sourceName": "Swiss project page",
+   "adapter": "sd2sp2",
+   "note": "The V2.0 board needs Swiss r1667 or later. If the card drops out or reads badly, lower SD/IDE-EXI Speed on the hardware page from 27 MHz."
+  },
+  {
+   "id": "set-eth2sp1",
+   "title": "Set up the network in Swiss",
+   "text": "Swiss finds the ETH2SP1 and starts it by itself. On the network page, leave IPv4 uses DHCP on, and your router gives the console an address. To play online or LAN games, turn on Emulate Broadband Adapter in the default game settings, or for just one game in its own settings.",
+   "do": [],
+   "camera": {
+    "eye": [
+     300,
+     170,
+     330
+    ],
+    "at": [
+     20,
+     44,
+     10
+    ]
+   },
+   "tools": [],
+   "source": "https://github.com/emukidid/swiss-gc",
+   "sourceName": "Swiss project page",
+   "adapter": "eth2sp1",
+   "caution": "If Swiss hangs as it starts with the cable in, unplug the cable, start Swiss, then plug it in again.",
+   "note": "You need Swiss 0.6r2018 or later. If the network works and then drops, set WIZnet W5500 Speed on the hardware page to 13.5 MHz and restart. This adapter cannot load games over FSP."
+  },
+  {
+   "id": "set-gbplayer",
+   "title": "Start the Game Boy Player",
+   "text": "The Game Boy Player needs a program to run. Use Nintendo's start-up disc in the drive, or put Game Boy Interface on the SD card and start it from Swiss.",
+   "do": [],
+   "camera": {
+    "eye": [
+     230,
+     170,
+     400
+    ],
+    "at": [
+     0,
+     46,
+     0
+    ]
+   },
+   "tools": [],
+   "highlight": [
+    "gbplayer"
+   ],
+   "source": "https://csassets.nintendo.com/noaext/image/private/t_KA_PDF/gbplayer_trilingual",
+   "sourceName": "Nintendo's Game Boy Player booklet",
+   "adapter": "gbplayer"
+  }
+ ]
+}

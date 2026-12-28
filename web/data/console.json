@@ -1,0 +1,159 @@
+{
+  "units": "mm",
+  "model": "DOL-001",
+  "axes": "x: right as you face the front. y: up, 0 is the table. z: toward you, the front is +z. The origin is under the middle of the case.",
+  "confidence": {
+    "documented": "a published figure or a design file",
+    "measured": "solved from photos: tools/measure fits a camera to each picture from known sizes, then reads positions off it. Good to about 1.5 mm",
+    "derived": "scaled from straight-down photos. Good to about 2 mm",
+    "guess": "judged by eye"
+  },
+  "body": {
+    "w": 150,
+    "d": 152,
+    "h": 110,
+    "seam": 26,
+    "bulge": 5,
+    "rear": 6,
+    "confidence": "measured",
+    "note": "Width and height are published. The published depth of 161 includes the front panel's bulge and the back panel, which stand out from the 152 mm body."
+  },
+  "board": {
+    "w": 119,
+    "d": 126,
+    "t": 1.6,
+    "y": 30,
+    "chamfer": 6.5,
+    "confidence": "derived",
+    "note": "A builder's measurement of 119 x 126 agrees with scaling from the 27 mm Gekko package. Thickness is a guess. Height measured from the rear sockets."
+  },
+  "posts": [[-63, 63], [63, 63], [63, -65], [-63, -65]],
+  "spindle": [0, 9.3],
+  "buttons": [
+    {
+      "id": "button-open",
+      "at": [58, 53],
+      "r": 8.2
+    },
+    {
+      "id": "button-reset",
+      "at": [-58, 53],
+      "r": 7.6
+    },
+    {
+      "id": "button-power",
+      "at": [-58.4, -41],
+      "r": 7.4
+    }
+  ],
+  "screws": {
+    "x": 65.2,
+    "right": [38.6, 16.3, -6, -28.3, -50.6],
+    "left": [40, -50],
+    "leftHidden": [18, -1.5, -20],
+    "back": [-13, 21, 50.5],
+    "backHidden": -46.5,
+    "backZ": -70.5,
+    "slot": [[-43.4, 58.6], [-13.7, 58.6], [13.7, 58.6], [43.4, 58.6]],
+    "confidence": "derived",
+    "note": "22.3 mm apart on the right side, because the holes in the printed PicoLoader mount are 44.6 mm apart and it skips one screw."
+  },
+  "slots": {
+    "x": [-28.5, 28.5],
+    "y": 39.75,
+    "w": 41,
+    "open": [36.8, 8.1],
+    "confidence": "measured",
+    "note": "Height and width averaged from two photos, each solved for its camera position. They agree within 0.5 mm in height and 1.2 mm in width."
+  },
+  "ports": {
+    "x": [-42.3, -14.1, 14.1, 42.3],
+    "y": 66,
+    "r": 8.6,
+    "confidence": "measured",
+    "note": "Height averaged from the same two photos, which agree within 1.5 mm."
+  },
+  "av": {
+    "digital": 5.2,
+    "analog": -30.2,
+    "confidence": "measured",
+    "note": "Read off a straight-on photo of the back. Digital is nearer the middle, analog is under the power inlet. An earlier version had these two the wrong way round."
+  },
+  "dc": {
+    "x": [-55, -41.2],
+    "y": [53.4, 63.9],
+    "pins": [-49.9, -45.6],
+    "confidence": "measured",
+    "note": "D-shaped, round side toward the middle of the console, two pins side by side."
+  },
+  "drivePort": {
+    "at": [36.6, 41.3],
+    "w": 27.5,
+    "confidence": "derived",
+    "note": "Width from the printed drive plug."
+  },
+  "covers": {"note": "Traced from a photo of the underside with the covers off, flattened with the four corner holes as fixed points (tools/measure/underside.sh). The clip tabs and side tongues follow photos of SD2SP2 installs and a render of a replacement cover set.", "confidence": "measured", "bays": {"serial": {"outline": [[-62, 15], [59, 15], [68, 24.5], [82, 24.5], [82, 52], [61.5, 52], [53, 60.5], [-55.5, 60.5], [-62, 53.5]]}, "hi-speed": {"outline": [[10, 4], [53, 4], [61, -3], [82, -3], [82, -21.5], [54.5, -21.5], [54.5, -68.5], [10, -68.5]], "recess": [46, -40, 20]}}, "scoops": [[2, 47.7, 21.3, 5], [2, 28, 21.3, 5], [-47.5, 17.2, 10.3, 4], [23.3, -41, 20.8, 9]], "groove": {"z": 25.5, "r": 10.5, "x": [-82, -61]}, "vents": [[-66, 50], [66, 5.5], [-66.3, -37.5]], "parts": {"cover-serial-1": {"label": "SERIAL PORT 1", "at": [20, 38], "outline": [[-30.6, 15.3], [58.9, 15.3], [67.8, 24.8], [74.6, 24.8], [74.6, 51.7], [61.3, 51.7], [52.9, 60.2], [-30.6, 60.2]], "tabs": [[2, 1], [2, -1]]}, "cover-serial-2": {"label": "SERIAL PORT 2", "at": [-46.5, 45], "outline": [[-74.6, 15.3], [-31.2, 15.3], [-31.2, 60.2], [-55.3, 60.2], [-61.7, 53.4], [-61.7, 35.7], [-74.6, 35.7]], "tabs": [[-47.5, -1]]}, "cover-hi-speed": {"label": "HI SPEED PORT", "at": [33, -20], "outline": [[10.3, 3.7], [52.9, 3.7], [60.9, -3.3], [74.6, -3.3], [74.6, -21.2], [54.2, -21.2], [54.2, -68.2], [10.3, -68.2]], "lobe": [23.3, -41, 17.8]}}},
+  "levels": {
+    "flange": 35.3,
+    "shieldTop": 56.6,
+    "slotTop": 44.3,
+    "chassis": [57.4, 69],
+    "tray": [70.2, 88],
+    "mountTop": 83,
+    "cover": 96,
+    "disc": 97.4,
+    "switches": 65.5,
+    "power": 66.2,
+    "confidence": "measured",
+    "note": "Heights above the table. Flange is the top face of the upper shield's edge. Cover is the dust cover under the disc."
+  },
+  "jewel": [0, -1.3, 39.2],
+  "grille": {
+    "y": [38.2, 6.72, 8],
+    "z": [-26.7, 6.72, 8],
+    "hole": 5.3,
+    "confidence": "measured"
+  },
+  "mounts": [[-37.3, 37.9], [39.8, 35.8], [39.6, -26], [-21.2, -53.7]],
+  "regulator": {
+    "x": [-54, -6],
+    "z": [-56, 2],
+    "confidence": "derived",
+    "note": "Scaled from iFixit teardown 1727, step 8."
+  },
+  "revisions": {
+    "DOL-001": {
+      "name": "DOL-001",
+      "boards": "DOL-CPU, -01, -10, -11, -20, some -30. PAL: DOL-CPU(P)-01, -10",
+      "board": "DOL-CPU-20",
+      "digital": true,
+      "serial2": true,
+      "regulator": true
+    },
+    "DOL-001-late": {
+      "name": "DOL-001, late (no Serial Port 2)",
+      "boards": "later DOL-CPU-30",
+      "board": "DOL-CPU-30",
+      "digital": true,
+      "serial2": false,
+      "regulator": true
+    },
+    "DOL-002": {
+      "name": "DOL-002 (Brazil)",
+      "boards": "DOL-CPU-11",
+      "board": "DOL-CPU-11",
+      "digital": true,
+      "serial2": true,
+      "regulator": true
+    },
+    "DOL-101": {
+      "name": "DOL-101",
+      "boards": "DOL-CPU-50, -60. PAL: DOL-CPU(P)-20",
+      "board": "DOL-CPU-50",
+      "digital": false,
+      "serial2": false,
+      "regulator": true
+    }
+  },
+  "revisionsNote": "From the GC-Forever wiki's GameCube_versions table, through ../knowledge. Only sockets, back panel, label and board marking differ here. No source was found for visible differences in the fan, drive, shields or chips. One weak source says the DOL-101 has its power regulator built into the board; no photo confirms it, so the separate board is still shown. A seller of replacement parts lists a Serial Port 2 cover with no printed text that fits both the DOL-001 and DOL-101, so consoles without the port are shown with a blank cover and a wall behind it. That is inferred, not confirmed by a photo. The Panasonic Q has a different case and drive and is not modelled."
+}
