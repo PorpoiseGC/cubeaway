@@ -1,6 +1,6 @@
 # The public site
 
-`https://gamecube.guide` is the viewer, built into plain files and served by Cloudflare. This folder holds the pages that exist only on the public site. The rest comes from `viewer/`, `src/` and `data/` when you build.
+This folder builds the viewer as a site of its own: plain files, served by Cloudflare. This folder holds the pages that exist only on the public site. The rest comes from `viewer/`, `src/` and `data/` when you build.
 
 ## Build and publish
 
@@ -32,3 +32,11 @@ To go back to the version before, run `npx wrangler@4.177.0 rollback`.
 - Stops if `viewer/index.html` no longer has the title, icon link, import map, scripts or credits link it looks for, if the built page has an error, or if a file contains a home folder path or an email address.
 
 `references/`, `tools/` and `node_modules/` are never copied, except `tools/import-picoloader.py`. It is published with the GPL-2.0 licence text because it is how the PicoLoader data file was made.
+
+## Inside another site
+
+```bash
+node tools/build-site.mjs --out ../../somewhere/explore --base /explore/ --frame frame.json
+```
+
+[gamecube.guide](https://github.com/PorpoiseGC/gamecube.guide) uses this to show Cubeaway at `/explore/`, under its own menu. The outer site makes the headers, sitemap and pictures. `frame.json` holds HTML for the page head (`head`), HTML to put before the viewer (`top`), and other addresses to keep for offline use (`keep`). The build leaves a `viewer.json` with the hash of the inline import map, which the outer site needs for its `Content-Security-Policy`, and leaves out Fathom.

@@ -1,5 +1,6 @@
-:root{color-scheme:light dark;--bg:#e6e8ec;--panel:#f7f8fa;--ink:#1b1d24;--dim:#5b6070;--line:#d3d7df;--accent:#4a43a0;--on:#fff;--warn:#fdf0d8;--warnline:#c98a1b}
-@media (prefers-color-scheme:dark){:root{--bg:#1c1e25;--panel:#14161b;--ink:#eceef3;--dim:#a2a8b8;--line:#2d313c;--accent:#a49cf5;--on:#14161b;--warn:#2f2614;--warnline:#d99a2b}}
+/* Follows the system, unless the page around it sets data-theme to light or dark. */
+:root{color-scheme:light dark;--bg:light-dark(#e6e8ec,#1c1e25);--panel:light-dark(#f7f8fa,#14161b);--ink:light-dark(#1b1d24,#eceef3);--dim:light-dark(#5b6070,#a2a8b8);--line:light-dark(#d3d7df,#2d313c);--accent:light-dark(#4a43a0,#a49cf5);--on:light-dark(#fff,#14161b);--warn:light-dark(#fdf0d8,#2f2614);--warnline:light-dark(#c98a1b,#d99a2b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{display:grid;grid-template-columns:minmax(0,1fr) 370px;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
 #view{position:relative;min-height:0;overflow:hidden;touch-action:none}#view canvas{display:block;position:absolute;inset:0;outline:0}#wait{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--dim);padding:24px;text-align:center}
