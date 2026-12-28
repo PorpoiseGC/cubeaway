@@ -26,7 +26,7 @@ typedef struct {
 	float eye[3]; V3 right, up, back;                                        /* the camera, worked out */
 	float in[PLUGS], live[PAD_CROSS + 6]; int pad[2][PAD_PARTS], plug[PLUGS], body[2], cable, door[2], triggers;   /* extras: what should be plugged in, in the bits of `config`. in: how far in each is. live: your own controller, which the ones in the picture copy; the last six are the control pad, stick and C-stick, x and y */
 	int lid_part, damper, jewel, open, power_part, reset, disc_part, spindle, fan;
-	float intro, ending, veil; uint32_t sounds; int notch;                    /* seconds into the intro and into its end; how much of it still covers the picture. sounds: one bit for each that begins in this frame */
+	float intro, ending, veil, squash; bool brief; uint32_t sounds; int notch;                    /* seconds into the intro and into its end; how much of it still covers the picture; how much the console gives as it claps shut. brief: a button was pressed, so the cube only fades. sounds: one bit for each that begins in this frame */
 	int order[MAX_PARTS], count;                                             /* the parts of this console in the order the D-pad visits them */
 } App;
 
@@ -36,8 +36,16 @@ void app_intro(App *a);                                                      /* 
 Levels app_levels(const App *a);                                             /* how loud everything is now */
 #define ROLL .3f                                                             /* seconds for the cube to roll over once, */
 #define ROLLS 8                                                              /* and how often it does, once around the square */
-#define REVEAL .56f                                                          /* from the chord until the picture starts to show */
+/* The end of the intro, in seconds from the chord: the sides of the big cube come away, the console inside opens and claps shut */
+#define REVEAL .58f                                                          /* the first moment that the console shows */
+#define AWAY .48f                                                            /* how long the sides take */
+#define OPENS .68f
+#define OPENED 1.15f
+#define SHUTS 1.38f
+#define CLAP 1.68f
+#define ENDS 1.98f
 #define VOLUMES 4                                                            /* steps in the menu above "Off" */
+bool app_shown(const App *a);                                                 /* is the console in the picture yet? */
 void app_step(App *a, const Input *in, float dt);
 void app_configure(App *a, int config);                                      /* which of the four consoles */
 void app_select(App *a, int part);

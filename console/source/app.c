@@ -232,13 +232,19 @@ void app_start(App *a, Model *m) {
 	memset(a, 0, sizeof *a); a->m = m; a->selected = a->last = -1; a->zoom = 1; a->rumble_on = a->turntable = 1; a->music = a->effects = 3; a->since = 27; app_configure(a, 0); put_back(a); model_pose(m, 0, 0);
 	a->cam = a->goal; a->cam.yaw -= .9f; a->cam.dist = 900; a->cam.at = v3(0, 52, 0); place_camera(a);          /* swings in from the side */
 }
-void app_intro(App *a) { a->mode = MODE_INTRO; a->intro = a->ending = 0; a->veil = 1; }
-/* A knock for every time the cube lands, then a chord while the big cube grows out of the square */
+void app_intro(App *a) { a->mode = MODE_INTRO; a->intro = a->ending = a->squash = 0; a->brief = 0; a->veil = 1; }
+bool app_shown(const App *a) { return a->mode != MODE_INTRO || (a->ending >= REVEAL && !a->brief); }
+/* A knock for every time the cube lands, then a chord while the big cube grows out of the square. Its sides come away and show the console, which opens for a moment and claps shut */
 static void intro(App *a, const Input *in, float dt) {
+	float t = a->ending; if (!a->brief) { a->apart = .3f * (t < SHUTS ? smooth(clampf((t - OPENS) / (OPENED - OPENS), 0, 1)) : 1 - powf(clampf((t - SHUTS) / (CLAP - SHUTS), 0, 1), 2.2f)); float u = clampf((t - CLAP) / (ENDS - CLAP), 0, 1); a->squash = sinf(u * 2 * PI) * (1 - u) * .06f; }
 	if (a->still) return;                                                    /* held for a picture */
 	int rolls = a->intro / ROLL; a->intro += dt; int now = a->intro / ROLL; bool skip = in->pressed;
-	if (a->ending == 0) { if (now > rolls && now <= ROLLS) PLAY(S_KNOCK1 + now - 1); if (skip || a->intro >= ROLLS * ROLL + .1f) { a->ending = 1e-6f; PLAY(S_CHORD); } }
-	else if ((a->ending += dt) >= REVEAL) a->mode = MODE_VIEW;
+	if (a->ending == 0) { if (now > rolls && now <= ROLLS) PLAY(S_KNOCK1 + now - 1); if (skip || a->intro >= ROLLS * ROLL + .1f) { a->ending = 1e-6f; a->brief = skip; PLAY(S_CHORD); } return; }
+	if (skip && t < REVEAL) a->brief = 1;
+	else if (skip && t < SHUTS) { a->ending = SHUTS + (CLAP - SHUTS) * powf(1 - a->apart / .3f, 1 / 2.2f); if (a->ending > CLAP) a->ending = CLAP; }   /* shuts from as far as it was open */
+	else if (skip && t >= CLAP) a->ending = ENDS;
+	a->ending += dt; if (!a->brief && t < CLAP && a->ending >= CLAP) { PLAY(S_END); a->buzz = 3; }
+	if (a->ending >= (a->brief ? REVEAL : ENDS)) { a->mode = MODE_VIEW; a->apart = a->squash = 0; a->notch = 0; }
 }
 Levels app_levels(const App *a) {
 	float m = a->music / (float)VOLUMES, e = a->effects / (float)VOLUMES, k = smooth(clampf(a->apart * 1.6f, 0, 1)) * PI / 2; m *= m * .62f; e *= e;   /* squared, because that is how steps in loudness sound even */
@@ -324,8 +330,9 @@ void app_step(App *a, const Input *in, float dt) {
 	if (beside) want.dist *= a->wide ? 1.15f : 1.42f;   /* the console has half the screen */
 	want.at = v3_add(want.at, a->pan); if (a->pointing && !(in->cx || in->cy)) want.at = a->cam.at;   /* the picture holds still under the pointer */
 	if (!looking) want.dist = outside(a, want.at, &a->goal, want.dist);
-	if (a->still && a->alone == looking) { a->cam = want; a->panel = a->selected >= 0 && free; a->side = beside; }
-	else if (a->mode != MODE_INTRO) { float k = 1 - expf(-9 * dt); a->cam.yaw += (want.yaw - a->cam.yaw) * k; a->cam.pitch += (want.pitch - a->cam.pitch) * k; a->cam.dist += (want.dist - a->cam.dist) * k; a->cam.at = v3_mix(a->cam.at, want.at, k); if (!looking && a->alone < .01f) a->cam.dist = outside(a, a->cam.at, &a->cam, a->cam.dist); }
+	if (a->mode == MODE_INTRO) a->cam = (Camera){PI / 4, 32 * RAD, 850, {0, 20, 0}};   /* seen from the corner like the cube, from so far that it stands where the cube stood and is as big */
+	else if (a->still && a->alone == looking) { a->cam = want; a->panel = a->selected >= 0 && free; a->side = beside; }
+	else { float k = 1 - expf(-9 * dt); a->cam.yaw += (want.yaw - a->cam.yaw) * k; a->cam.pitch += (want.pitch - a->cam.pitch) * k; a->cam.dist += (want.dist - a->cam.dist) * k; a->cam.at = v3_mix(a->cam.at, want.at, k); if (!looking && a->alone < .01f) a->cam.dist = outside(a, a->cam.at, &a->cam, a->cam.dist); }
 	place_camera(a);
 	if (a->pointing && a->aimed) { V3 o, d; app_ray(a, a->cx, a->cy, &o, &d); app_select(a, model_pick(m, o, d, a->xray, can_point, a, NULL)); }
 	if (a->selected != chosen && a->selected >= 0 && !(a->sounds & (1u << S_GROUP | 1u << S_DISCOUT))) PLAY(S_MOVE);

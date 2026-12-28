@@ -80,9 +80,12 @@ static uint32_t heard; static void go(float seconds, Input in) { for (int i = 0;
 static void hit(int b) { go(.02f, (Input){.held = b, .pressed = b}); }
 #define HEARD(s) (heard >> (s) & 1)
 static void test_intro(void) {
-	app_start(&a, &m); app_intro(&a); int next = S_KNOCK1, frames = 0; bool order = true; while (a.mode == MODE_INTRO && frames < 600) { app_step(&a, &(Input){0}, 1 / 60.0f); frames++; for (int s = 0; s < SOUNDS; s++) if (a.sounds >> s & 1) { order &= s == next; next++; } }
-	CHECK(order && next == S_CHORD + 1, "the knocks and the chord are out of order, stopped at %d", next); CHECK(frames > 170 && frames < 200, "the intro takes %d frames", frames); CHECK(a.selected == -1 && !a.lid_on, "the intro did something to the console"); CHECK(a.veil > .9f, "the picture shows too soon"); go(.5f, (Input){0}); CHECK(a.veil == 0, "the intro is still there");
+	app_start(&a, &m); app_intro(&a); int next = S_KNOCK1, frames = 0; int shut = 0; float widest = 0; bool order = true; while (a.mode == MODE_INTRO && frames < 600) { app_step(&a, &(Input){0}, 1 / 60.0f); frames++; for (int s = 0; s < SOUNDS; s++) if (a.sounds >> s & 1) { if (s == S_END) { shut++; continue; } order &= s == next; next++; } widest = fmaxf(widest, a.apart); }
+	CHECK(order && next == S_CHORD + 1 && shut == 1, "the knocks and the chord are out of order, stopped at %d", next); CHECK(frames > 260 && frames < 275, "the intro takes %d frames", frames); CHECK(widest > .29f && widest < .31f && a.apart == 0 && a.squash == 0, "the console opened by %f and ended at %f", widest, a.apart); CHECK(a.selected == -1 && !a.lid_on, "the intro did something to the console"); CHECK(a.veil > .9f, "the picture shows too soon"); go(.5f, (Input){0}); CHECK(a.veil == 0, "the intro is still there");
 	app_start(&a, &m); app_intro(&a); go(.4f, (Input){0}); heard = 0; hit(BTN_A); CHECK(HEARD(S_CHORD) && !a.lid_on, "a button does not skip the intro"); go(.7f, (Input){0}); CHECK(a.mode == MODE_VIEW && !HEARD(S_KNOCK3), "the intro goes on after skipping");
+	for (float at = 2.55f; at < 4.5f; at += .1f) { /* a button at any moment of the ending */
+		app_start(&a, &m); app_intro(&a); go(at, (Input){0}); float open = a.apart; hit(BTN_A); CHECK(fabsf(a.apart - open) < .06f || at > 4.1f, "skipping at %.2f makes the console jump from %f to %f", at, open, a.apart); go(.75f, (Input){0}); CHECK(a.mode == MODE_VIEW && a.apart == 0 && !a.lid_on, "skipping at %.2f leaves mode %d, apart %f", at, a.mode, a.apart);
+	}
 }
 static void test_triggers(void) {
 	app_start(&a, &m); heard = 0; hit(BTN_A); CHECK(HEARD(S_LIDOPEN), "lid open"); go(2, (Input){0}); CHECK(!HEARD(S_LIDSHUT), "the lid shut by itself"); hit(BTN_A); CHECK(!HEARD(S_LIDSHUT), "the thud comes before the lid is down"); go(1.5f, (Input){0}); CHECK(HEARD(S_LIDSHUT), "lid shut");

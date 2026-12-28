@@ -141,7 +141,9 @@ static void draw_body(int i, GXColor tint, u8 solid) { colours(tint, solid); dra
 #define NET_H 8
 static const GXColor GLOW[] = {{104, 124, 172, 255}, {92, 126, 158, 255}, {154, 164, 192, 255}, {214, 138, 84, 255}}, TILE[] = {{176, 168, 255, 255}, {140, 190, 230, 255}, {214, 222, 246, 255}, {255, 196, 140, 255}};      /* indigo, black, platinum, spice */
 static u8 blend(f32 a, f32 b, f32 k) { return a + (b - a) * k + .5f; }
+static void behind(const App *a);
 static void backdrop(const App *a) {
+	if (a->mode == MODE_INTRO) { behind(a); return; }
 	static const GXColor top = {78, 82, 108, 255}, bottom = {30, 31, 46, 255};
 	Mtx44 p; Mtx id; flat_state(); GX_SetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_CLEAR); GX_SetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE); guOrtho(p, 0, 480, 0, 640, 0, 1); GX_LoadProjectionMtx(p, GX_ORTHOGRAPHIC); guMtxIdentity(id); id[2][3] = -.99999f; GX_LoadPosMtxImm(id, GX_PNMTX0); GX_LoadTexObj(&font_tex, GX_TEXMAP0);
 	GXColor g = GLOW[a->colour & 3], net[NET_H + 1][NET_W + 1]; V3 c = m34_point(view, a->cam.at); f32 z = fmaxf(-c.z, 40), gx = 320 + clampf(lens[0][0] * c.x / z, -1, 1) * 320, gy = 240 - clampf(lens[1][1] * c.y / z - lens[1][2], -1, 1) * 240;
@@ -157,6 +159,10 @@ static void backdrop(const App *a) {
 	/* a soft shadow, gone once things are in the air */
 	if (dark > 0) { GXColor n = {8, 8, 14, 190 * dark}; GX_LoadTexObj(&soft_tex, GX_TEXMAP0); GX_Begin(GX_QUADS, GX_VTXFMT1, 4); corner(-150, 0, -160, n, 0, 0); corner(150, 0, -160, n, 1, 0); corner(150, 0, 160, n, 1, 1); corner(-150, 0, 160, n, 0, 1); GX_End();
 		for (int k = 0; k < 2; k++) if (a->body[k] >= 0) { f32 x = k ? 165 : -165, z = 215 + 190 * (1 - a->in[k]); n.a = 150 * dark * a->in[k]; GX_Begin(GX_QUADS, GX_VTXFMT1, 4); corner(x - 118, 0, z - 88, n, 0, 0); corner(x + 118, 0, z - 88, n, 1, 0); corner(x + 118, 0, z + 98, n, 1, 1); corner(x - 118, 0, z + 98, n, 0, 1); GX_End(); } }
+}
+/* The ground of the intro, as far away as the backdrop */
+static void behind(const App *a) {
+	Mtx44 p; Mtx id; flat_state(); GX_SetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE); guOrtho(p, 0, 480, 0, a->wide ? 640 * 4 / 3.0f : 640, 0, 1); GX_LoadProjectionMtx(p, GX_ORTHOGRAPHIC); guMtxIdentity(id); id[2][3] = -.99999f; GX_LoadPosMtxImm(id, GX_PNMTX0); GX_SetCurrentMtx(GX_PNMTX0); GX_LoadTexObj(&font_tex, GX_TEXMAP0); ui_ground(a);
 }
 /* ---- smooth edges. Every picture is moved by less than a pixel and mixed with the ones before it. The faster things move, the less of the past is kept, or they would leave a trail. Once everything is still, 16 pictures are averaged and the result is shown again without drawing the console ---- */
 #define ENOUGH 16
@@ -182,7 +188,8 @@ static f32 part_of(u32 i, int b) { f32 f = 1, r = 0; for (; i; i /= b) { f /= b;
 void draw_scene(App *a) {
 	bool rough = a->rough || !last;
 	drawn = corners = 0; disc = a->disc_part; fill_palette(a); if (model_bend(a->m, a->apart)) for (int i = 0; i < model->meshes; i++) { const Mesh *s = &model->mesh[i]; if (s->keys) { DCFlushRange(s->own_pos, s->points[0] * 6); DCFlushRange(s->own_nrm, s->normals * 6); } }
-	V3 r = a->right, u = a->up, b = a->back, e = v3(a->eye[0], a->eye[1], a->eye[2]); M34 v = {{r.x, r.y, r.z, -v3_dot(r, e)}, {u.x, u.y, u.z, -v3_dot(u, e)}, {b.x, b.y, b.z, -v3_dot(b, e)}}; memcpy(view, v, sizeof v);
+	V3 r = a->right, u = a->up, b = a->back, e = v3(a->eye[0], a->eye[1], a->eye[2]); M34 v = {{r.x, r.y, r.z, -v3_dot(r, e)}, {u.x, u.y, u.z, -v3_dot(u, e)}, {b.x, b.y, b.z, -v3_dot(b, e)}}; for (int k = 0; k < 3; k++) for (int i = 0; i < 3; i++) v[k][i] *= i == 1 ? 1 - a->squash : 1 + a->squash;
+	memcpy(view, v, sizeof v);
 	guPerspective(lens, VIEW_ANGLE, app_aspect(a), 4, 3000); lens[1][2] -= app_lift(a); lens[0][2] -= app_shift(a);
 	Look now = look_now(a); static bool any; f32 far = any ? moved(&now, &before, a->cam.at) : 1e9f; bool cut = !any || memcmp(now.n, before.n, sizeof now.n); any = !rough; int share = 0;
 	if (rough) still = 0;
@@ -196,7 +203,7 @@ void draw_scene(App *a) {
 	u8 rest = 255 * (1 - a->alone); bool fading = rest < 255, held = a->mode == MODE_LOOK; const bool *mine = seen.mine; const int *o = seen.order, n = seen.count;
 	GX_SetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_CLEAR);
 	for (int k = 0; k < n; k++) { int i = o[k]; if (!mine[i] && fading) continue; draw_body(i, mine[i] ? blue : none, 255); colours(mine[i] ? blue : none, 255); if (!a->xray || (mine[i] && held)) draw_part(i, CASE); }
-	backdrop(a);
+	backdrop(a); if (a->mode != MODE_INTRO && a->veil > 0) behind(a);
 	bool ghost = sel >= 0 && a->alone < 1; if (!fading && !a->xray && !ghost) goto done;
 	model_state(); GX_SetCurrentMtx(GX_PNMTX0); GX_SetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR); GX_SetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE); /* what you can see through goes last */
 	if (fading) for (int k = 0; k < n; k++) { int i = o[k]; if (mine[i]) continue; draw_body(i, none, rest); colours(none, rest); if (!a->xray) draw_part(i, CASE); }

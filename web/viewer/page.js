@@ -16,11 +16,31 @@
     scene.append(cube, big); if (calm) cube.style.transform = `translate3d(0,${-S / 2}px,0)`; else roll = cube.animate(frames, { duration: LOOP, iterations: Infinity });
     boot.append(scene, el('p', '', 'Building the console…')); document.body.append(boot); hold(true);
   }
+  /** The big cube grows with a chord, its sides fly off, and the real console is inside. That opens for a moment, claps shut and goes to its place on the page. If something is already open or chosen, the cube only fades away. A tap or a key skips the rest. */
+  const GROW = 420, AWAY = 580, OPEN = 680, SHUT = 1380, CLAP = 1680, SETTLE = 1820, END = 2520;
+  const part = (t, from, to) => Math.min(1, Math.max(0, (t - from) / (to - from))), soft = (u) => u * u * (3 - 2 * u), out = (u) => 1 - (1 - u) ** 3, into = (u) => u ** 2.2;
   function finish() {
-    if (!boot || ending) return; ending = true; const box = boot; hush();
-    hold(false); if (calm) { box.remove(); boot = null; return; }
-    box.querySelector('.big').animate([{ transform: `translateY(${-S * 0.15}px) scale3d(.1,.1,.1)` }, { transform: `translateY(${-S * 1.5}px) scale3d(1,1,1)` }], { duration: 420, easing: 'cubic-bezier(.2,1.3,.4,1)', fill: 'forwards' });
-    chord(); box.animate([{ opacity: 1 }, { opacity: 0 }], { delay: 560, duration: 450, easing: 'ease-in', fill: 'forwards' }).onfinish = () => { box.remove(); if (boot === box) boot = null; }; setTimeout(() => { box.style.pointerEvents = 'none'; }, 560);
+    if (!boot || ending) return; ending = true; const box = boot, big = box.querySelector('.big'), gone = () => { box.remove(); if (boot === box) boot = null; }; hush();
+    if (calm) { hold(false); gone(); return; }
+    big.animate([{ transform: `translateY(${-S * 0.15}px) scale3d(.1,.1,.1)` }, { transform: `translateY(${-S * 1.5}px) scale3d(1,1,1)` }], { duration: GROW, easing: 'cubic-bezier(.2,1.3,.4,1)', fill: 'forwards' }); chord();
+    for (const b of box.querySelectorAll('.tile')) for (const a of b.getAnimations()) a.pause(); if (roll.currentTime % LOOP > PATH.length * ROLL) roll.pause(); /* the tiles stay lit, and the next round does not begin */
+    if (!window.viewer?.untouched()) { hold(false); box.animate([{ opacity: 1 }, { opacity: 0 }], { delay: 560, duration: 450, easing: 'ease-in', fill: 'forwards' }).onfinish = gone; setTimeout(() => { box.style.pointerEvents = 'none'; }, 560); return; }
+    const spot = box.querySelector('.scene').getBoundingClientRect(), tiles = box.querySelectorAll('.tile'), faces = [...big.children], how = faces.map(f => f.style.transform), ground = el('div'), floor = el('div', 'scene'), body = gc.root, began = performance.now(); let view = null, clapped = false, skip = false;
+    const press = () => { skip = true; }; addEventListener('keydown', press); box.addEventListener('pointerdown', press);
+    const step = () => {
+      const t = skip ? END : performance.now() - began;
+      if (t >= AWAY && !view && !skip) { /* the cube hides the change: the tiles go behind the model, and the model behind the cube */
+        ground.id = 'ground'; floor.style.cssText = `position:absolute;margin:0;left:${spot.left}px;top:${spot.top}px`; for (const b of tiles) for (const a of b.getAnimations()) { a.commitStyles(); a.cancel(); } floor.append(...tiles); ground.append(floor); document.body.append(ground);
+        for (const o of box.querySelectorAll('.small,p')) o.style.visibility = 'hidden'; box.style.background = 'none'; view = stage.open([spot.left, spot.top], 0.94); }
+      if (view) {
+        const g = part(t, AWAY, AWAY + 480), k = 1 - into(g); faces.forEach((f, i) => { f.style.transform = `${how[i]} translateZ(${S * (i === 4 ? 2.6 : 2.4) * out(g)}px)`; f.style.opacity = i < 2 || i === 4 ? k : 0; });
+        gc.explode(0.3 * (t < SHUT ? soft(part(t, OPEN, OPEN + 470)) : 1 - into(part(t, SHUT, CLAP)))); floor.style.opacity = 1 - part(t, 1000, 1600);
+        const u = part(t, CLAP, CLAP + 300), b = Math.sin(u * Math.PI * 2) * (1 - u) * 0.06; body.scale.set(1 + b, 1 - b, 1 + b); if (t >= CLAP && !clapped && !skip) { clapped = true; clap(); }
+        const s = stage.ease(part(t, SETTLE, END)); view.settle(s, ...viewer.home); ground.style.opacity = 1 - s; }
+      if (t < END) { requestAnimationFrame(step); return; }
+      removeEventListener('keydown', press); if (view) { body.scale.set(1, 1, 1); gc.explode(0); view.end(); ground.remove(); } hold(false); gone();
+    };
+    requestAnimationFrame(step);
   }
 
   // ---- sound, made by the browser. Browsers only allow it after a tap ----
@@ -30,6 +50,9 @@
   function ticks() { if (!roll || !audio) return; bus = audio.createGain(); bus.connect(audio.destination); const now = audio.currentTime, t = roll.currentTime || 0, NOTES = [294, 392, 330, 440, 370, 494, 440, 587]; for (let k = Math.floor(t / LOOP), n = 0; n < 8; n++, k++) NOTES.forEach((hz, i) => { const at = (k * LOOP + (i + 1) * ROLL - t) / 1000; if (at > 0.02) { note(now + at, hz, 0.16, 0.16, bus, 'triangle'); note(now + at, 120, 0.07, 0.2, bus); } }); }
   function hush() { if (bus) { bus.gain.setTargetAtTime(0, audio.currentTime, 0.02); bus = null; } }
   function chord() { if (!audio || calm) return; const t = audio.currentTime + 0.05; [[0, 147, 0.2], [0.09, 440, 0.1], [0.18, 554, 0.1], [0.27, 659, 0.1], [0.36, 988, 0.12]].forEach(([d, hz, v]) => { note(t + d, hz, 1.6, v, audio.destination, 'triangle'); note(t + d, hz * 2, 0.7, v * 0.25, audio.destination); }); }
+
+  /** The knock when the console claps shut, lower than those of the cube */
+  function clap() { if (!audio) return; const t = audio.currentTime + 0.01; note(t, 196, 0.16, 0.16, audio.destination, 'triangle'); note(t, 120, 0.07, 0.2, audio.destination); }
 
   // ---- start. The plain address waits for the power button, because browsers allow sound only after a press. A link to a part or a guide step loads straight away, without sound ----
   const wait = $('wait'), text = wait.textContent; document.body.classList.add('booted');

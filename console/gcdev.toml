@@ -109,6 +109,24 @@ frame_ms_p99 = 16.7       # judged on a console only
 long_frames = 0
 sound_late = 0
 
+[budget.away]
+overdraw = 4.5         # the sides of the cube are see-through, and the dark ground is one more screenful
+vertices = 1200
+triangles = 36000
+corners = 85000
+frame_ms_p99 = 16.7       # judged on a console only
+long_frames = 0
+sound_late = 0
+
+[budget.opened]
+overdraw = 3.5
+vertices = 1200
+triangles = 36000
+corners = 85000
+frame_ms_p99 = 16.7       # judged on a console only
+long_frames = 0
+sound_late = 0
+
 [release]
 elf = "cubeaway.elf"
 flow = "release"         # played on the finished files

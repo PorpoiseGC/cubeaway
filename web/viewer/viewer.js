@@ -166,4 +166,4 @@ let touched = 0; for (const e of ['pointermove', 'pointerdown', 'wheel', 'keydow
 gc.onWhole = () => { accelerate(gc); stage.draw(); }; const soon = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 1500 }) : (fn) => setTimeout(fn, 40);
 const build = () => { if (busy || stage.tasks.size > (spinning ? 1 : 0) || performance.now() - touched < 400) return setTimeout(build, 150); if (gc.step()) soon(build); }; setTimeout(build, 600);
 createDisc(gc, stage);
-Object.assign(window, { gc, stage, snd, viewer: { go, pick, setMode, get proc() { return proc; } }, ready: true });
+Object.assign(window, { gc, stage, snd, viewer: { go, pick, setMode, home: HOME, /** Is the console whole and closed, with nothing chosen or plugged in? */ untouched: () => mode === 'explore' && !picked && !busy && !+$('explode').value && !tear.out.size && !tear.over && !lidOn && !fitted.length && !fronts.length, get proc() { return proc; } }, ready: true });

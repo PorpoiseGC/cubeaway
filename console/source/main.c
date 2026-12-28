@@ -41,6 +41,7 @@ static void set_scene(const char *s) {
 	if (!strcmp(s, "chosen")) { app_select(&app, model_find(&model, "front-board", app.config)); app.glow = 0; }
 	if (!strcmp(s, "roll")) { app_intro(&app); app.intro = 4.7f * ROLL; }
 	if (!strcmp(s, "reveal")) { app_intro(&app); app.intro = ROLLS * ROLL + .1f; app.ending = .5f; }
+	if (!strcmp(s, "away") || !strcmp(s, "opened")) { app_intro(&app); app.intro = ROLLS * ROLL + .1f; app.ending = *s == 'a' ? REVEAL + .2f : OPENED + .1f; }
 	if (!strcmp(s, "below")) { app_configure(&app, WITH_ADAPTERS | WITH_PICO); app.goal.pitch = -.7f; app.colour = 2; }
 	if (!strcmp(s, "tree")) { app_step(&app, &(Input){.held = BTN_DOWN, .pressed = BTN_DOWN}, 0); app.node = model_find(&model, "laser", 0); app_select(&app, app.node); app.unfolded[NODE_GROUP + 3] = app.unfolded[model_find(&model, "drive", 0)] = app.unfolded[model_find(&model, "drive-mechanism", 0)] = true; }
 	if (!strcmp(s, "treecase")) app_step(&app, &(Input){.held = BTN_DOWN, .pressed = BTN_DOWN}, 0);   /* a whole group lit up: the most the tree draws */
@@ -96,7 +97,7 @@ int main(void) {
 			sound_levels(app_levels(&app)); if (!music && app.mode != MODE_INTRO) { music = true; sound_music(); }
 			gc_count("sound_late", sound_late - late); late = sound_late;
 			int want = app.rumble_on && app.buzz > 0; if (want != rumbling) { rumbling = want; PAD_ControlMotor(0, want ? PAD_MOTOR_RUMBLE : PAD_MOTOR_STOP_HARD); } }
-		{ GC_ZONE("scene"); if (app.mode != MODE_INTRO) draw_scene(&app); gc_gpu("scene"); }
+		{ GC_ZONE("scene"); if (app_shown(&app)) draw_scene(&app); gc_gpu("scene"); }
 		{ GC_ZONE("words"); draw_ui(&app, &font, pad || app.still); gc_gpu("words"); }
 		{ GC_ZONE("copy"); GX_SetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE); GX_SetColorUpdate(GX_TRUE); GX_CopyDisp(frames[back], GX_TRUE); gc_gpu("copy"); }
 		{ GC_ZONE("wait for GPU"); GX_DrawDone(); }

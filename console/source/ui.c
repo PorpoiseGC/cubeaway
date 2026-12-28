@@ -30,7 +30,8 @@ static float button(float x, float y, const char *b, float k) {
 	}
 	float w = font_width(font, SMALL, b, -1) + 18; box(x, y + 1, w, 23, 11, fade((GXColor){168, 172, 184, 255}, k)); words(SMALL, x + 9, y + 1, b, -1, fade(INK, k)); return x + w + 7;   /* START */
 }
-static float hint(float x, float y, const char *b, const char *what, float k) { return words(SMALL, button(x, y, b, k), y + 1, what, -1, fade(WHITE, k)) + 20; }
+static float dim = 1;                                                        /* the hints come in as the intro goes */
+static float hint(float x, float y, const char *b, const char *what, float k) { k *= dim; return words(SMALL, button(x, y, b, k), y + 1, what, -1, fade(WHITE, k)) + 20; }
 
 static void panel(const App *a) { /* the chosen part: name, what it is, what is in the way */
 	float k = a->panel; int s = a->selected >= 0 ? a->selected : a->last; if (k < .02f || s < 0) return;
@@ -96,23 +97,30 @@ static void face(const V3 *c, float inset, GXColor edge, GXColor fill) { /* four
 	if ((s[1].x - s[0].x) * (s[2].y - s[0].y) - (s[1].y - s[0].y) * (s[2].x - s[0].x) <= 0) return;
 	draw_shape(&s[0].x, edge); V3 m = v3_mul(v3_add(c[0], c[2]), .5f); for (int i = 0; i < 4; i++) s[i] = spot(v3_mix(c[i], m, inset)); draw_shape(&s[0].x, fill);
 }
-static void cube(V3 mid, float size, V3 roll, float angle, float k) { /* roll: which way it tips over, angle: how far */
+static void cube(V3 mid, float size, V3 roll, float angle, float k, float away) { /* roll: which way it tips over, angle: how far. away: how far its sides have come off */
+	static const signed char OUT[6][3] = {{0, 1, 0}, {0, 0, 1}, {1, 0, 0}, {0, -1, 0}, {0, 0, -1}, {-1, 0, 0}};
 	static const signed char F[6][4][3] = {{{-1, 1, -1}, {1, 1, -1}, {1, 1, 1}, {-1, 1, 1}}, {{-1, 1, 1}, {1, 1, 1}, {1, -1, 1}, {-1, -1, 1}}, {{1, 1, 1}, {1, 1, -1}, {1, -1, -1}, {1, -1, 1}}, {{-1, -1, 1}, {1, -1, 1}, {1, -1, -1}, {-1, -1, -1}}, {{1, 1, -1}, {-1, 1, -1}, {-1, -1, -1}, {1, -1, -1}}, {{-1, 1, -1}, {-1, 1, 1}, {-1, -1, 1}, {-1, -1, -1}}};
 	float h = size / 2, s = sinf(angle), c = cosf(angle);
 	for (int f = 0; f < 6; f++) {
 		V3 p[4]; for (int i = 0; i < 4; i++) { V3 q = v3(F[f][i][0] * h, F[f][i][1] * h, F[f][i][2] * h); float u = v3_dot(q, roll) - h, y = q.y + h; V3 side = v3_sub(q, v3_add(v3_mul(roll, u + h), v3(0, q.y, 0))); /* it turns around the edge it stands on */
 			p[i] = v3_add(mid, v3_add(side, v3_add(v3_mul(roll, h + u * c + y * s), v3(0, y * c - u * s - h, 0)))); }
+		for (int i = 0; i < 4 && away > 0; i++) p[i] = v3_add(p[i], v3_mul(v3(OUT[f][0], OUT[f][1], OUT[f][2]), away * (f ? 1 : 1.08f)));
 		face(p, 3.2f / size, fade((GXColor){179, 171, 255, 255}, k), fade(f == 0 ? (GXColor){143, 134, 238, 255} : (GXColor){106, 95, 208, 255}, k));
 	}
 }
-static void intro(const App *a) {
-	static const signed char way[ROLLS][2] = {{1, 0}, {1, 0}, {0, 1}, {0, 1}, {-1, 0}, {-1, 0}, {0, -1}, {0, -1}};
-	float k = a->veil, t = a->intro / ROLL; int n = t; if (n > ROLLS) n = ROLLS; float u = n < ROLLS ? t - n : 0, x = -CUBE, z = -CUBE; draw_fade(0, 0, WIDTH, 480, fade((GXColor){15, 13, 28, 255}, k), fade((GXColor){15, 13, 28, 255}, k));
+static const signed char way[ROLLS][2] = {{1, 0}, {1, 0}, {0, 1}, {0, 1}, {-1, 0}, {-1, 0}, {0, -1}, {0, -1}};
+void ui_ground(const App *a) {
+	float k = a->veil, w = a->wide ? 640 * 4 / 3.0f : 640, t = a->intro / ROLL, x = -CUBE, z = -CUBE; WIDTH = w; draw_fade(0, 0, w, 480, fade((GXColor){15, 13, 28, 255}, k), fade((GXColor){15, 13, 28, 255}, k));
+	k *= a->brief ? 1 : fminf(fmaxf((1.6f - a->ending) / .6f, 0), 1); if (k <= 0) return;
 	for (int i = 0; i < ROLLS; i++) { float lit = i == 0 && t < .05f ? 0 : fminf(fmaxf((t - i) * 4, 0), 1), h = CUBE / 2 - 2; V3 c[4] = {{x - h, 0, z - h}, {x + h, 0, z - h}, {x + h, 0, z + h}, {x - h, 0, z + h}}; face(c, .06f, fade((GXColor){179, 171, 255, 255}, k * (.08f + .92f * lit)), fade((GXColor){106, 95, 208, 255}, k * (.08f + .92f * lit))); x += way[i][0] * CUBE; z += way[i][1] * CUBE; }
-	x = z = -CUBE; for (int i = 0; i < n; i++) { x += way[i][0] * CUBE; z += way[i][1] * CUBE; }
-	int w = n < ROLLS ? n : 0; cube(v3(x, CUBE / 2, z), CUBE, v3(way[w][0], 0, way[w][1]), ease(u, .5f, 0, .8f, .6f) * 1.570796f, k);
-	if (a->ending > 0) { float g = ease(a->ending / .42f, .2f, 1.3f, .4f, 1), size = CUBE * 3 * (.1f + .9f * g); cube(v3(0, CUBE * (.15f + 1.35f * g), 0), size, v3(1, 0, 0), 0, k); }
-	const char *s = "Cubeaway"; words(LARGE, MIDDLE - font_width(font, LARGE, s, -1) / 2, 396, s, -1, fade(WHITE, k * fminf(a->intro * 2, 1)));
+}
+/* What stands in front: the cubes and the name */
+static void intro(const App *a) {
+	float k = a->veil, t = a->intro / ROLL; int n = t; if (n > ROLLS) n = ROLLS; float u = n < ROLLS ? t - n : 0, x = -CUBE, z = -CUBE, off = a->brief ? 0 : fminf(fmaxf((a->ending - REVEAL) / AWAY, 0), 1), left = 1 - powf(off, 2.2f);
+	for (int i = 0; i < n; i++) { x += way[i][0] * CUBE; z += way[i][1] * CUBE; }
+	int w = n < ROLLS ? n : 0; if (off == 0) cube(v3(x, CUBE / 2, z), CUBE, v3(way[w][0], 0, way[w][1]), ease(u, .5f, 0, .8f, .6f) * 1.570796f, k, 0);
+	if (a->ending > 0 && left > 0) { float g = ease(a->ending / .42f, .2f, 1.3f, .4f, 1), size = CUBE * 3 * (.1f + .9f * g), o = 1 - off; cube(v3(0, CUBE * (.15f + 1.35f * g), 0), size, v3(1, 0, 0), 0, k * left, CUBE * 2.4f * (1 - o * o * o)); }
+	const char *s = "Cubeaway"; words(LARGE, MIDDLE - font_width(font, LARGE, s, -1) / 2, 396, s, -1, fade(WHITE, fmaxf(2 * k - 1, 0) * fminf(a->intro * 2, 1)));   /* gone before the hints come */
 }
 static void help(void) {
 	static const char *const row[][2] = {{"C", "Turn the console"}, {"stick", "Down: closer. Up: further away"}, {"R", "Pull it apart. Squeeze harder to go faster"}, {"L", "Put it back together"}, {"pad", "List of all parts. Right opens, left closes"}, {"Z", "Hold it: C slides the view, stick points"}, {"A", "Use the part: lid, power, disc, or pick it up"}, {"Y", "Pick a part up, or put it down"}, {"X", "See through the case"}, {"B", "Let go of the part, or reset the view"}};
@@ -121,11 +129,12 @@ static void help(void) {
 	hint(LEFT, 480 - 24 - 26, "B", "Back", 1);
 }
 void draw_ui(const App *a, const Font *f, bool pad) {
-	font = f; WIDTH = a->wide ? 640 * 4 / 3.0f : 640; LEFT = a->wide ? 48 : 36; draw_flat(WIDTH); if (a->mode == MODE_INTRO) { intro(a); return; }
+	font = f; WIDTH = a->wide ? 640 * 4 / 3.0f : 640; LEFT = a->wide ? 48 : 36; draw_flat(WIDTH); if (a->mode == MODE_INTRO) { if (!app_shown(a)) ui_ground(a); intro(a); return; }
+	dim = fmaxf(1 - 2 * a->veil, 0);
 	if (!pad) { const char *s = "Plug a controller into socket 1"; float w = font_width(font, SMALL, s, -1); box(MIDDLE - w / 2 - 18, 40, w + 36, 40, 14, PANEL); words(SMALL, MIDDLE - w / 2, 48, s, -1, WHITE); }
 	if (a->mode == MODE_MENU) { menu(a); return; }
 	if (a->mode == MODE_HELP) { help(); return; }
-	tree(a); panel(a); if (a->panel < .02f) draw_fade(0, 400, WIDTH, 80, CLEAR, fade(PANEL, .8f));
+	tree(a); panel(a); if (a->panel < .02f) draw_fade(0, 400, WIDTH, 80, CLEAR, fade(PANEL, .8f * dim));
 	if (pad) hints(a);
 	if (a->veil > 0) { intro(a); return; }
 	if (a->pointing) { Glyph g = font_pic(font, PIC_RING); float x = (a->cx + 1) * MIDDLE, y = (1 - a->cy) * 240; draw_image(x - 13, y - 13, 28, 28, g, (GXColor){0, 0, 0, 150}); draw_image(x - 14, y - 14, 28, 28, g, WHITE); draw_fade(x - 1, y - 1, 3, 3, WHITE, WHITE); }
