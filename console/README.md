@@ -1,6 +1,6 @@
-# GameCube Explorer
+# Cubeaway for the GameCube
 
-Look inside a GameCube, on a GameCube. The console on the screen can be turned, opened, seen through and pulled apart, part by part, each with its name and what it does. There are 133 parts, counting the PicoLoader, the adapters, a wired controller, a WaveBird and two memory cards. It is the console version of the `console-model` web viewer, made for a controller instead of a mouse.
+Look inside a GameCube, on a GameCube. The console on the screen can be turned, opened, seen through and pulled apart, part by part, each with its name and what it does. There are 133 parts, counting the PicoLoader, the adapters, a wired controller, a WaveBird and two memory cards. It is the console version of the browser viewer in `../web`, made for a controller instead of a mouse.
 
 **It has only run in Dolphin so far.** How fast it is on a real console, and how it looks on a TV, is not known yet: `gcdev hw checklist` leads through that.
 
@@ -24,7 +24,7 @@ It begins with a cube that rolls around a square, the same as the web version. A
 
 ## Working on it
 
-It is built with libogc2 and [gcdev](https://github.com/LukeTowers/gcdev).
+It is built with libogc2 and gcdev, a development tool of ours that is not public yet. `make` works without it.
 
 | | |
 |---|---|
@@ -34,8 +34,8 @@ It is built with libogc2 and [gcdev](https://github.com/LukeTowers/gcdev).
 | `make count` | what every view sends to the graphics chip, from all sides |
 | `node tools/disc.mjs` | make `data/disc.bin`, the picture on the disc, again from `art/disc.png`. Needs ffmpeg |
 | `make holes` | looks for gaps: compares 200 views, pixel by pixel, with the web model as it is. Run it after every bake |
-| `node tools/bake.mjs` | make `data/model.bin` again from `../console-model`. Takes about three minutes the first time, less when the shapes have not changed |
-| `node tools/bake.mjs ../console-model COMMIT` | the same from a newer commit, which `data/source.json` then remembers |
+| `node tools/bake.mjs` | make `data/model.bin` again from `../web`. Takes about three minutes the first time, less when the shapes have not changed |
+| `node tools/bake.mjs ../web HEAD` | the same from the current commit, which `data/source.json` then remembers. Use this form first: the commit remembered now is from before the two projects were joined, when the folders were different. The branch `newer-model` has a first try |
 | `node tools/sound.mjs` | make `data/sound.bin` again from `music/` and the effects described in the script. Needs ffmpeg |
 | `make listen` | write `build-unit/listen.wav`: a visit of a minute and a half, as it sounds on the console |
 | `swift tools/font.swift` | make `data/font.bin` again |
@@ -112,4 +112,4 @@ The install guide, the hardware versions, the Game Boy Player, taking parts out 
 
 ## Licence
 
-Not decided. The PicoLoader parts come from a GPL-2.0 project, so publishing this program, as source or as a DOL, means following those terms. The music was made with Suno, whose terms depend on the plan it was made with: check them before publishing. See `THIRD-PARTY.txt`. `gcdev release` refuses until `gcdev.toml` names a licence.
+GPL-2.0-only, because the PicoLoader shapes come from a GPL-2.0 project. See [`../LICENSE`](../LICENSE) and [`THIRD-PARTY.txt`](THIRD-PARTY.txt).

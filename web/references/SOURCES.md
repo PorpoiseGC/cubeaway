@@ -1,5 +1,7 @@
 # References
 
+Paths that start with `raw/` or `../../knowledge/` are private copies and are not in this repo.
+
 What the model was built from. `raw/` is git-ignored, because most of it is other people's photos with no stated licence. Keep those copies for private reference and don't publish them. `images.tsv` lists every wiki photo with its address, the page it is on and a checksum, so they can be fetched again.
 
 | What | Where from | Version | Local copy | Licence | Used for |

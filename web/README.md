@@ -83,4 +83,6 @@ Nintendo's start-up sound and menu music are copyrighted and this page is public
 
 ## Licences
 
+This folder is part of Cubeaway, under GPL-2.0-only. See [`../LICENSE`](../LICENSE).
+
 `data/picoloader-parts.json` comes from [PicoLoader](https://github.com/makeo/PicoLoader) by makeo, under GPL-2.0 (`assets/picoloader/LICENSE-PicoLoader.txt`). If you publish something that contains it, those terms apply. The Nintendo, GameCube, ATI, Game Boy, LTT and Laser Bear names belong to their owners.
