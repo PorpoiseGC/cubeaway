@@ -6,7 +6,7 @@
 /* global self, caches */
 const { version, files } = self.SITE, CACHE = `site-${version}`, SLOW = 4000, PAGES = { '/': '/', '/credits': '/credits' };
 
-async function store(cache, href) { const r = await fetch(href, { cache: href.includes('/lib/') || href.startsWith('/app-') ? 'default' : 'no-cache' }); if (!r.ok || r.redirected) throw new Error(`${href}: ${r.status}`); await cache.put(href, r.clone()); return r; }
+async function store(cache, href) { const r = await fetch(href, { cache: 'no-cache' }); if (!r.ok || r.redirected) throw new Error(`${href}: ${r.status}`); await cache.put(href, r.clone()); return r; }
 
 self.addEventListener('install', (e) => e.waitUntil((async () => { const cache = await caches.open(CACHE); await Promise.all(files.map(f => store(cache, f))); await self.skipWaiting(); })()));
 self.addEventListener('activate', (e) => e.waitUntil((async () => { for (const n of await caches.keys()) if (n.startsWith('site-') && n !== CACHE) await caches.delete(n); await self.clients.claim(); })()));

@@ -81,6 +81,7 @@ write('index.html', page);
 // Library folders carry their version in the name and ours a hash, so they can be kept forever. Everything else is checked with the server each visit, which costs little and means a new version shows up at once.
 // Cloudflare adds its Web Analytics script to the pages by itself. It reports back to this site's own address. Fathom is the only other outside script allowed.
 const hash = createHash('sha256').update(map).digest('base64');
+// Five minutes, not a year: these rules also cover "not found" answers, and while a new version spreads over Cloudflare a new file can be missing for a few seconds. A longer time would leave that visitor with a broken page. Repeat visits use the service worker's copy, so they stay fast.
 write('_headers', `/*
   Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-${hash}' https://static.cloudflareinsights.com https://cdn.usefathom.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.usefathom.com; connect-src 'self' https://cdn.usefathom.com; manifest-src 'self'; worker-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000
@@ -91,11 +92,11 @@ write('_headers', `/*
 
 /lib/*
   ! Cache-Control
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=300, must-revalidate
 
 /${app}/*
   ! Cache-Control
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=300, must-revalidate
 ${pictures ? ['share.jpg', 'favicon-96.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'].map(f => `\n/${f}\n  ! Cache-Control\n  Cache-Control: public, max-age=86400\n`).join('') : ''}`);
 
 // ---- installable app and search engines ----
