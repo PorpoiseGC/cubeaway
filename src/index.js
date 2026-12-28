@@ -40,7 +40,7 @@ export function createGameCube({ console: D, picoloader: P, parts: info, colour 
   const v = (x, y, z) => new THREE.Vector3(x, y, z);
   function updateRibbon() {
     root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert(), f = parts.get('front-panel'), b = parts.get('motherboard'), h = home.get('front-panel'), toRoot = (o, p, hp) => p.sub(hp).applyMatrix4(o.matrixWorld).applyMatrix4(inv), hb = home.get('motherboard');
-    const a = toRoot(b, v(-1, 32.8, 55.3), hb), a2 = toRoot(b, v(-1, 42, 55.3), hb), c = toRoot(f, v(-1, 47.6, 61.2), h), c2 = toRoot(f, v(-1, 41, 60.4), h), d = a.distanceTo(c), slack = Math.max(0, 46 - d) * 0.5; a2.sub(a).setLength(6 + slack * 0.35).add(a); c2.sub(c).setLength(6 + slack * 0.35).add(c);
+    const a = toRoot(b, v(-1, 32.8, 55.3), hb), a2 = toRoot(b, v(-1, 42, 55.3), hb), c = toRoot(f, v(-1, 53.1, 61.2), h), c2 = toRoot(f, v(-1, 46.5, 60.4), h), d = a.distanceTo(c), slack = Math.max(0, 46 - d) * 0.5; a2.sub(a).setLength(6 + slack * 0.35).add(a); c2.sub(c).setLength(6 + slack * 0.35).add(c);
     const q = new THREE.CubicBezierCurve3(a, a2, c2, c).getPoints(30).map(p => p.toArray()); rm.geometry.dispose(); rm.geometry = band(q, 13.4, 0.25); ends.geometry.dispose(); ends.geometry = band(q.slice(4, 27).map(p => [p[0] + 1.6, p[1], p[2]]), 1.2, 0.36); updateLead(); updateCord(); doors();
   }
   // the red and black lead from the power inlet bends to follow the fan assembly when that is moved aside

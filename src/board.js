@@ -1,5 +1,5 @@
 // The motherboard with its chips and connectors. Positions are scaled from photos of a DOL-001 board with the heatsink off; the smallest parts are scattered in the areas where the real ones sit.
-import { join, Part, box, span, cyl, lathe, tube, ext, cut, merge, at, rect, rounded, circle, text, lines, fill, random } from './kit.js';
+import { join, Part, box, span, cyl, lathe, tube, ext, cut, merge, at, rect, rounded, circle, text, lines, fill, random } from './kit.js'; import { slotShape } from './front.js';
 
 /** Small outline chip with gull-wing legs along its two long sides (or all four). */
 export function chip(part, mat, { x, z, y, w, d, h = 1.2, pins = 8, pitch = 1.27, sides = 'z', leg = 1.1, spin = 0, label = [], ink = 'chipInk', legW = 0.42, size = 1 }) {
@@ -95,12 +95,12 @@ export function buildBoard(D) {
 
   // ---- memory card slots. The back half of each metal cage stands on the board, the front half hangs over its edge ----
   D.slots.x.forEach((x, i) => {
-    const k = mb.child(new Part(i ? 'slot-b' : 'slot-a')), w = 19.2, yb = top + 0.05, yt = D.levels.slotTop, zc = Z + 0.25, lo = 26; let m = join(span(x - w, x + w, yb, yt, 50.6, 67, 0.3), span(x - w, x + w, lo, yt, zc, 67, 0.3));
+    const k = mb.child(new Part(i ? 'slot-b' : 'slot-a')), w = 19.2, yb = top + 0.05, yt = D.levels.slotTop, zc = Z + 0.25, lo = yb; let m = join(span(x - w, x + w, yb, yt, 50.6, 67, 0.3), span(x - w, x + w, lo, yt, zc, 67, 0.3));
     m = cut(m, join(span(x - w + 0.6, x + w - 0.6, yb + 0.6, yt - 0.6, 51.2, 70), span(x - w + 0.6, x + w - 0.6, lo + 0.6, yt - 0.6, zc + 0.6, 70)));
     m = cut(m, merge([...D.screws.slot.filter(s => Math.abs(s[0] - x) < w).map(s => at(cyl(1.15, 6, 'y', 18), [s[0], yt, s[1]])), ...[-6, 4].map(o => span(x + o * (i ? 1 : -1) - 2.5, x + o * (i ? 1 : -1) + 2.5, yt - 2, yt + 2, 52, 66))])); k.add('steel', m);
     for (const o of [-6, 4]) k.add('plastic', span(x + o * (i ? 1 : -1) - 2.4, x + o * (i ? 1 : -1) + 2.4, yt - 0.55, yt - 0.02, 52.1, 65.9)); // plastic showing through two slots in the metal
-    k.add('plastic', cut(span(x - 20.6, x + 20.6, 24.9, yt + 0.6, 67.05, 72.7, 0.4), span(x - 19, x + 19, D.slots.y - 4.6, D.slots.y + 4.75, 64, 80))); k.add('plastic', span(x - 20, x + 20, D.slots.y + 4.75, yt + 0.6, 72.6, 74.6, 0.2)); k.add('plastic', span(x - 18, x + 18, yb + 0.7, yb + 2, 55, 64.5)); for (let j = 0; j < 12; j++) k.add('gold', at(box(1.1, 0.2, 8), [x + (j - 5.5) * 2.6, yb + 2.1, 60.4]));
-    const door = k.child(new Part(i ? 'door-slot-b' : 'door-slot-a', [x, D.slots.y + 4, 75.6])); door.add('door', ext('z', rect(x - 18.8, x + 18.8, D.slots.y - 4.5, D.slots.y + 4.4, 1.8), 75.1, 76.9, { bevel: 0.25 })); door.add('door', at(cyl(0.6, 36.4, 'x', 16), [x, D.slots.y + 3.75, 75.9])); door.add('spring', at(tube(0.72, 0.6, 4, 'x', 16), [x + 6, D.slots.y + 3.75, 75.7]));
+    k.add('plastic', cut(span(x - 20.6, x + 20.6, 33, yt + 0.6, 67.05, 72.7, 0.4), span(x - 18.7, x + 18.7, D.slots.y - 4.2, D.slots.y + 4.15, 64, 80))); k.add('plastic', span(x - 20, x + 20, D.slots.y + 4.15, yt + 0.6, 72.6, 74.6, 0.2)); k.add('plastic', span(x - 17, x + 17, yb + 0.7, 39.1, 53.6, 63.8)); for (let j = 0; j < 12; j++) k.add('gold', at(box(1.1, 0.2, 8), [x + (j - 5.5) * 2.6, 39.2, 59.4]));
+    const door = k.child(new Part(i ? 'door-slot-b' : 'door-slot-a', [x, D.slots.y + 3.3, 76.3])); door.add('door', ext('z', slotShape(x, D.slots.y, 18.1, 3.8, 1.2), 75.7, 76.9, { bevel: 0.2 })); door.add('door', at(cyl(0.5, 35.4, 'x', 16), [x, D.slots.y + 3.3, 76.2])); door.add('spring', at(tube(0.58, 0.5, 4, 'x', 16), [x + 6, D.slots.y + 3.3, 76.2]));
   });
 
   // ---- sockets underneath ----

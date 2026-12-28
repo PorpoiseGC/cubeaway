@@ -60,16 +60,18 @@
   },
   "slots": {
     "x": [-28.5, 28.5],
-    "y": 32.2,
+    "y": 39.75,
     "w": 41,
-    "open": [37, 6],
-    "confidence": "measured"
+    "open": [36.8, 8.1],
+    "confidence": "measured",
+    "note": "Height and width averaged from two photos, each solved for its camera position. They agree within 0.5 mm in height and 1.2 mm in width."
   },
   "ports": {
     "x": [-42.3, -14.1, 14.1, 42.3],
-    "y": 57.3,
+    "y": 66,
     "r": 8.6,
-    "confidence": "measured"
+    "confidence": "measured",
+    "note": "Height averaged from the same two photos, which agree within 1.5 mm."
   },
   "av": {
     "digital": 5.4,
@@ -94,7 +96,7 @@
   "levels": {
     "flange": 35.3,
     "shieldTop": 56.6,
-    "slotTop": 38.7,
+    "slotTop": 44.3,
     "chassis": [57.4, 69],
     "tray": [70.2, 88],
     "mountTop": 83,
