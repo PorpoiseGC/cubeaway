@@ -1,0 +1,4 @@
+/* Added to the viewer by tools/build-site.mjs. */
+#credits{margin-top:auto;padding:14px 20px 18px;border-top:1px solid var(--line);color:var(--dim);font-size:13px}#credits a{color:var(--accent)}
+noscript{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);padding:24px;text-align:center}
+.page{display:block;height:auto;overflow:auto}.page main{max-width:68ch;margin:0 auto;padding:40px 20px 64px}.page h1{font-size:28px;line-height:1.2;margin:0 0 16px}.page h2{font-size:19px;margin:32px 0 8px}.page p{margin:0 0 12px}.page a{color:var(--accent);overflow-wrap:anywhere}

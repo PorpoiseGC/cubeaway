@@ -1,0 +1,30 @@
+# The public site
+
+`https://gamecube.guide` is the viewer, built into plain files and served by Cloudflare. This folder holds the pages and styles that exist only on the public site. The rest comes from `viewer/`, `src/` and `data/` when you build.
+
+## Build and publish
+
+```bash
+node tools/build-site.mjs
+```
+
+```bash
+npx wrangler@4.177.0 dev --port 8790
+```
+
+```bash
+npx wrangler@4.177.0 deploy
+```
+
+The first makes `dist/`. The second serves it at http://localhost:8790 the way Cloudflare will. The third publishes it, after a one-time `npx wrangler@4.177.0 login`. The build needs `npm install` and Chrome, which takes the share image and icons from the model. `--no-pictures` skips them.
+
+To go back to the version before, run `npx wrangler@4.177.0 rollback`.
+
+## What the build does
+
+- Follows the imports from `viewer/viewer.js` and copies only the files they reach, so new model files need no change here.
+- Copies the parts of Three.js and its helpers that are used, with their licences. The site loads nothing from other hosts, and its security header blocks anything that tries.
+- Adds the title, description, share image, icons, the unofficial notice and the credits page.
+- Stops if `viewer/index.html` no longer has the title, icon link, import map or `</aside>` it looks for, if the built page has an error, or if a file contains a home folder path or an email address.
+
+`references/`, `tools/` and `node_modules/` are never copied, except `tools/import-picoloader.py`. It is published with the GPL-2.0 licence text because it is how the PicoLoader data file was made.
