@@ -35,7 +35,7 @@ It is built with libogc2 and gcdev, a development tool of ours that is not publi
 | `node tools/disc.mjs` | make `data/disc.bin`, the picture on the disc, again from `art/disc.png`. Needs ffmpeg |
 | `make holes` | looks for gaps: compares 200 views, pixel by pixel, with the web model as it is. Run it after every bake |
 | `node tools/bake.mjs` | make `data/model.bin` again from `../web`. Takes about three minutes the first time, less when the shapes have not changed |
-| `node tools/bake.mjs ../web HEAD` | the same from the current commit, which `data/source.json` then remembers. Use this form first: the commit remembered now is from before the two projects were joined, when the folders were different. The branch `newer-model` has a first try |
+| `node tools/bake.mjs ../web HEAD` | the same from the current commit, which `data/source.json` then remembers. |
 | `node tools/sound.mjs` | make `data/sound.bin` again from `music/` and the effects described in the script. Needs ffmpeg |
 | `make listen` | write `build-unit/listen.wav`: a visit of a minute and a half, as it sounds on the console |
 | `swift tools/font.swift` | make `data/font.bin` again |
