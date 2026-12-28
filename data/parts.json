@@ -1,0 +1,1043 @@
+{
+ "groups": {
+  "case": "Case",
+  "screws": "Screws",
+  "front": "Front panel",
+  "drive": "Disc drive",
+  "cooling": "Cooling and power",
+  "shield": "Shields",
+  "board": "Motherboard",
+  "mod": "PicoLoader"
+ },
+ "parts": {
+  "shell-top": {
+   "name": "Top case",
+   "group": "case",
+   "text": "The large upper shell. It lifts off in one piece with the lid, buttons and handle once the four case screws are out.",
+   "explode": [
+    0,
+    175,
+    0
+   ]
+  },
+  "disc-lid": {
+   "name": "Disc lid",
+   "group": "case",
+   "text": "Hinged at the back. Keep it open when the top case goes back on, or it can break the lid switches.",
+   "explode": [
+    0,
+    45,
+    0
+   ]
+  },
+  "jewel": {
+   "name": "Lid badge",
+   "group": "case",
+   "text": "The round black badge on the lid.",
+   "explode": [
+    0,
+    22,
+    0
+   ]
+  },
+  "button-open": {
+   "name": "Open button",
+   "group": "case",
+   "text": "Releases the lid latch.",
+   "explode": [
+    0,
+    24,
+    0
+   ]
+  },
+  "button-reset": {
+   "name": "Reset button",
+   "group": "case",
+   "text": "Presses a small switch on the front board.",
+   "explode": [
+    0,
+    24,
+    0
+   ]
+  },
+  "button-power": {
+   "name": "Power button",
+   "group": "case",
+   "text": "Presses the spring-loaded switch on the power board.",
+   "explode": [
+    0,
+    24,
+    0
+   ]
+  },
+  "handle": {
+   "name": "Handle",
+   "group": "case",
+   "text": "Fixed to the back of the top case.",
+   "explode": [
+    0,
+    0,
+    -50
+   ]
+  },
+  "shell-base": {
+   "name": "Base",
+   "group": "case",
+   "text": "Holds everything. The four corner posts take the case screws.",
+   "explode": [
+    0,
+    -70,
+    0
+   ]
+  },
+  "cover-serial-1": {
+   "name": "Serial Port 1 cover",
+   "group": "case",
+   "text": "Hides the socket used by the broadband and modem adapters.",
+   "explode": [
+    0,
+    -100,
+    0
+   ]
+  },
+  "cover-serial-2": {
+   "name": "Serial Port 2 cover",
+   "group": "case",
+   "text": "Hides the socket that an SD2SP2 card reader fits. Missing on some later consoles.",
+   "explode": [
+    0,
+    -100,
+    0
+   ]
+  },
+  "cover-hi-speed": {
+   "name": "Hi Speed Port cover",
+   "group": "case",
+   "text": "Hides the socket used by the Game Boy Player.",
+   "explode": [
+    0,
+    -100,
+    0
+   ]
+  },
+  "rear-panel": {
+   "name": "Back panel",
+   "group": "case",
+   "text": "Black panel around the video sockets and the power inlet. It lifts out once the top case is off.",
+   "explode": [
+    0,
+    0,
+    -75
+   ]
+  },
+  "screw-case-1": {
+   "name": "Case screw 1 of 4",
+   "group": "screws",
+   "text": "Needs a 4.5 mm Gamebit driver. Some consoles have #2 Phillips screws here instead. Reached from underneath.",
+   "explode": [
+    0,
+    -135,
+    0
+   ],
+   "kind": "case"
+  },
+  "screw-case-2": {
+   "name": "Case screw 2 of 4",
+   "group": "screws",
+   "text": "Needs a 4.5 mm Gamebit driver. Some consoles have #2 Phillips screws here instead. Reached from underneath.",
+   "explode": [
+    0,
+    -135,
+    0
+   ],
+   "kind": "case"
+  },
+  "screw-case-3": {
+   "name": "Case screw 3 of 4",
+   "group": "screws",
+   "text": "Needs a 4.5 mm Gamebit driver. Some consoles have #2 Phillips screws here instead. Reached from underneath.",
+   "explode": [
+    0,
+    -135,
+    0
+   ],
+   "kind": "case"
+  },
+  "screw-case-4": {
+   "name": "Case screw 4 of 4",
+   "group": "screws",
+   "text": "Needs a 4.5 mm Gamebit driver. Some consoles have #2 Phillips screws here instead. Reached from underneath.",
+   "explode": [
+    0,
+    -135,
+    0
+   ],
+   "kind": "case"
+  },
+  "screw-drive-1": {
+   "name": "Drive screw 1 of 10",
+   "group": "screws",
+   "text": "#2 Phillips. Holds the disc drive and top shield to the base.",
+   "explode": [
+    0,
+    88,
+    0
+   ],
+   "kind": "drive"
+  },
+  "screw-drive-2": {
+   "name": "Drive screw 2 of 10",
+   "group": "screws",
+   "text": "#2 Phillips. Holds the disc drive and top shield to the base.",
+   "explode": [
+    0,
+    88,
+    0
+   ],
+   "kind": "drive"
+  },
+  "screw-drive-3": {
+   "name": "Drive screw 3 of 10",
+   "group": "screws",
+   "text": "#2 Phillips. Holds the disc drive and top shield to the base.",
+   "explode": [
+    0,
+    88,
+    0
+   ],
+   "kind": "drive"
+  },
+  "screw-drive-4": {
+   "name": "Drive screw 4 of 10",
+   "group": "screws",
+   "text": "#2 Phillips. Holds the disc drive and top shield to the base.",
+   "explode": [
+    0,
+    88,
+    0
+   ],
+   "kind": "drive"
+  },
+  "screw-drive-5": {
+   "name": "Drive screw 5 of 10",
+   "group": "screws",
+   "text": "#2 Phillips. Holds the disc drive and top shield to the base.",
+   "explode": [
+    0,
+    88,
+    0
+   ],
+   "kind": "drive"
+  },
+  "screw-drive-6": {
+   "name": "Drive screw 6 of 10",
+   "group": "screws",
+   "text": "#2 Phillips. Holds the disc drive and top shield to the base.",
+   "explode": [
+    -92,
+    44,
+    0
+   ],
+   "kind": "drive"
+  },
+  "screw-drive-7": {
+   "name": "Drive screw 7 of 10",
+   "group": "screws",
+   "text": "#2 Phillips. Holds the disc drive and top shield to the base.",
+   "explode": [
+    -92,
+    44,
+    0
+   ],
+   "kind": "drive"
+  },
+  "screw-drive-8": {
+   "name": "Drive screw 8 of 10",
+   "group": "screws",
+   "text": "#2 Phillips. Holds the disc drive and top shield to the base.",
+   "explode": [
+    0,
+    88,
+    0
+   ],
+   "kind": "drive"
+  },
+  "screw-drive-9": {
+   "name": "Drive screw 9 of 10",
+   "group": "screws",
+   "text": "#2 Phillips. Holds the disc drive and top shield to the base.",
+   "explode": [
+    0,
+    88,
+    0
+   ],
+   "kind": "drive"
+  },
+  "screw-drive-10": {
+   "name": "Drive screw 10 of 10",
+   "group": "screws",
+   "text": "#2 Phillips. Holds the disc drive and top shield to the base.",
+   "explode": [
+    0,
+    88,
+    0
+   ],
+   "kind": "drive"
+  },
+  "screw-hidden-1": {
+   "name": "Hidden drive screw 1 of 4",
+   "group": "screws",
+   "text": "#2 Phillips. Covered by the fan assembly.",
+   "explode": [
+    0,
+    88,
+    0
+   ],
+   "kind": "hidden"
+  },
+  "screw-hidden-2": {
+   "name": "Hidden drive screw 2 of 4",
+   "group": "screws",
+   "text": "#2 Phillips. Covered by the fan assembly.",
+   "explode": [
+    0,
+    88,
+    0
+   ],
+   "kind": "hidden"
+  },
+  "screw-hidden-3": {
+   "name": "Hidden drive screw 3 of 4",
+   "group": "screws",
+   "text": "#2 Phillips. Covered by the fan assembly.",
+   "explode": [
+    0,
+    88,
+    0
+   ],
+   "kind": "hidden"
+  },
+  "screw-hidden-4": {
+   "name": "Hidden drive screw 4 of 4",
+   "group": "screws",
+   "text": "#2 Phillips. Covered by the fan assembly.",
+   "explode": [
+    0,
+    88,
+    0
+   ],
+   "kind": "hidden"
+  },
+  "screw-slot-1": {
+   "name": "Ground strip screw 1 of 4",
+   "group": "screws",
+   "text": "#0 or #1 Phillips. Holds a ground strip on a memory card slot.",
+   "explode": [
+    0,
+    100,
+    0
+   ],
+   "kind": "slot"
+  },
+  "screw-slot-2": {
+   "name": "Ground strip screw 2 of 4",
+   "group": "screws",
+   "text": "#0 or #1 Phillips. Holds a ground strip on a memory card slot.",
+   "explode": [
+    0,
+    100,
+    0
+   ],
+   "kind": "slot"
+  },
+  "screw-slot-3": {
+   "name": "Ground strip screw 3 of 4",
+   "group": "screws",
+   "text": "#0 or #1 Phillips. Holds a ground strip on a memory card slot.",
+   "explode": [
+    0,
+    100,
+    0
+   ],
+   "kind": "slot"
+  },
+  "screw-slot-4": {
+   "name": "Ground strip screw 4 of 4",
+   "group": "screws",
+   "text": "#0 or #1 Phillips. Holds a ground strip on a memory card slot.",
+   "explode": [
+    0,
+    100,
+    0
+   ],
+   "kind": "slot"
+  },
+  "screw-heatsink-1": {
+   "name": "Heatsink screw 1 of 6",
+   "group": "screws",
+   "text": "Holds the heatsink against the chips. Leave these alone for a PicoLoader install.",
+   "explode": [
+    0,
+    34,
+    0
+   ],
+   "kind": "heatsink"
+  },
+  "screw-heatsink-2": {
+   "name": "Heatsink screw 2 of 6",
+   "group": "screws",
+   "text": "Holds the heatsink against the chips. Leave these alone for a PicoLoader install.",
+   "explode": [
+    0,
+    34,
+    0
+   ],
+   "kind": "heatsink"
+  },
+  "screw-heatsink-3": {
+   "name": "Heatsink screw 3 of 6",
+   "group": "screws",
+   "text": "Holds the heatsink against the chips. Leave these alone for a PicoLoader install.",
+   "explode": [
+    0,
+    34,
+    0
+   ],
+   "kind": "heatsink"
+  },
+  "screw-heatsink-4": {
+   "name": "Heatsink screw 4 of 6",
+   "group": "screws",
+   "text": "Holds the heatsink against the chips. Leave these alone for a PicoLoader install.",
+   "explode": [
+    0,
+    34,
+    0
+   ],
+   "kind": "heatsink"
+  },
+  "screw-heatsink-5": {
+   "name": "Heatsink screw 5 of 6",
+   "group": "screws",
+   "text": "Holds the heatsink against the chips. Leave these alone for a PicoLoader install.",
+   "explode": [
+    0,
+    34,
+    0
+   ],
+   "kind": "heatsink"
+  },
+  "screw-heatsink-6": {
+   "name": "Heatsink screw 6 of 6",
+   "group": "screws",
+   "text": "Holds the heatsink against the chips. Leave these alone for a PicoLoader install.",
+   "explode": [
+    0,
+    34,
+    0
+   ],
+   "kind": "heatsink"
+  },
+  "front-panel": {
+   "name": "Front panel",
+   "group": "front",
+   "text": "Four controller ports and two memory card openings. It unhooks from the front posts and stays attached by its ribbon.",
+   "explode": [
+    0,
+    8,
+    90
+   ]
+  },
+  "front-board": {
+   "name": "Controller board",
+   "group": "front",
+   "text": "Controller sockets, reset switch, power light and clock battery.",
+   "explode": [
+    0,
+    0,
+    -26
+   ]
+  },
+  "battery": {
+   "name": "Clock battery",
+   "group": "front",
+   "text": "CR2032. If you unplug the front ribbon, the clock resets.",
+   "explode": [
+    0,
+    0,
+    14
+   ]
+  },
+  "front-ribbon": {
+   "name": "Front ribbon cable",
+   "group": "front",
+   "text": "Joins the front board to the motherboard. It can stay plugged in for a PicoLoader install."
+  },
+  "disc": {
+   "name": "Game disc",
+   "group": "drive",
+   "text": "80 mm across.",
+   "explode": [
+    0,
+    150,
+    0
+   ]
+  },
+  "drive": {
+   "name": "Disc drive",
+   "group": "drive",
+   "text": "Lifts straight up together with the top shield. Its own plug pulls out of the motherboard as it rises.",
+   "explode": [
+    0,
+    88,
+    0
+   ]
+  },
+  "drive-mechanism": {
+   "name": "Disc mechanism",
+   "group": "drive",
+   "text": "Motor and laser under a dust cover.",
+   "explode": [
+    0,
+    22,
+    0
+   ]
+  },
+  "spindle": {
+   "name": "Spindle",
+   "group": "drive",
+   "text": "Three spring balls grip the disc.",
+   "explode": [
+    0,
+    14,
+    0
+   ]
+  },
+  "laser": {
+   "name": "Laser",
+   "group": "drive",
+   "text": "Slides along two rails to read the disc.",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  "drive-chassis": {
+   "name": "Drive chassis",
+   "group": "drive",
+   "text": "Metal tray under the drive.",
+   "explode": [
+    0,
+    -14,
+    0
+   ]
+  },
+  "drive-board": {
+   "name": "Drive circuit board",
+   "group": "drive",
+   "text": "Runs the drive. The plug underneath goes into socket P9.",
+   "explode": [
+    0,
+    -5,
+    0
+   ]
+  },
+  "lid-switches": {
+   "name": "Lid switches",
+   "group": "drive",
+   "text": "Two small levers that tell the console the lid is shut. Easy to break if the case is closed with the lid down.",
+   "explode": [
+    0,
+    14,
+    -14
+   ]
+  },
+  "fan-assembly": {
+   "name": "Fan and power assembly",
+   "group": "cooling",
+   "text": "Fan, air duct, power inlet and power switch in one piece. It tilts aside on its wires.",
+   "explode": [
+    -85,
+    40,
+    0
+   ]
+  },
+  "fan-rotor": {
+   "name": "Fan",
+   "group": "cooling",
+   "text": "Pulls air across the heatsink and out of the left side.",
+   "explode": [
+    -26,
+    0,
+    0
+   ]
+  },
+  "heatsink": {
+   "name": "Heatsink",
+   "group": "cooling",
+   "text": "One block of aluminium that touches the processor, graphics chip and memory.",
+   "explode": [
+    0,
+    28,
+    0
+   ]
+  },
+  "power-lead": {
+   "name": "Power lead",
+   "group": "cooling",
+   "text": "Red and black. Runs from the power inlet, over the fan and down its outside, to the power supply board under the motherboard."
+  },
+  "regulator": {
+   "name": "Power supply board",
+   "group": "cooling",
+   "text": "Turns the 12 V input into the voltages the motherboard needs. It sits under the motherboard, which plugs straight into it.",
+   "explode": [
+    0,
+    -26,
+    0
+   ]
+  },
+  "regulator-cage": {
+   "name": "Power supply cage",
+   "group": "cooling",
+   "text": "Punched metal box around the power supply board.",
+   "explode": [
+    0,
+    -36,
+    0
+   ]
+  },
+  "shield-base": {
+   "name": "Port bay plates",
+   "group": "shield",
+   "text": "Two plates and two grounding clips in the base, over the port bays.",
+   "explode": [
+    0,
+    -44,
+    0
+   ]
+  },
+  "shield-top": {
+   "name": "Top shield",
+   "group": "shield",
+   "text": "Folded metal box over the motherboard. The mod cable leaves through the gap at its front right corner. The edges are sharp.",
+   "explode": [
+    0,
+    58,
+    0
+   ]
+  },
+  "shield-bottom": {
+   "name": "Bottom shield",
+   "group": "shield",
+   "text": "Metal tray that carries the motherboard.",
+   "explode": [
+    0,
+    -32,
+    0
+   ]
+  },
+  "ground-strip-a": {
+   "name": "Ground strip, Slot A",
+   "group": "shield",
+   "text": "Springy strip that grounds the front panel.",
+   "explode": [
+    0,
+    80,
+    0
+   ]
+  },
+  "ground-strip-b": {
+   "name": "Ground strip, Slot B",
+   "group": "shield",
+   "text": "Springy strip that grounds the front panel.",
+   "explode": [
+    0,
+    80,
+    0
+   ]
+  },
+  "motherboard": {
+   "name": "Motherboard",
+   "group": "board",
+   "text": "About 119 by 126 mm. Chips on top, expansion sockets underneath.",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  "chip-gekko": {
+   "name": "Gekko processor",
+   "group": "board",
+   "text": "IBM PowerPC at 486 MHz.",
+   "explode": [
+    0,
+    9,
+    0
+   ]
+  },
+  "chip-flipper": {
+   "name": "Flipper graphics chip",
+   "group": "board",
+   "text": "Graphics, sound and most input and output. The large chip in the middle.",
+   "explode": [
+    0,
+    9,
+    0
+   ]
+  },
+  "chip-ram-1": {
+   "name": "Main memory 1",
+   "group": "board",
+   "text": "Half of the 24 MB of fast 1T-SRAM.",
+   "explode": [
+    0,
+    9,
+    0
+   ]
+  },
+  "chip-ram-2": {
+   "name": "Main memory 2",
+   "group": "board",
+   "text": "The other half of the 24 MB of fast 1T-SRAM.",
+   "explode": [
+    0,
+    9,
+    0
+   ]
+  },
+  "chip-aram": {
+   "name": "Audio memory",
+   "group": "board",
+   "text": "16 MB, mostly used for sound.",
+   "explode": [
+    0,
+    9,
+    0
+   ]
+  },
+  "chip-ipl": {
+   "name": "Boot and clock chip",
+   "group": "board",
+   "text": "Holds the start-up menu and the clock. PicoBoot solders to this chip; PicoLoader does not.",
+   "explode": [
+    0,
+    7,
+    0
+   ]
+  },
+  "port-drive": {
+   "name": "Disc drive socket (P9)",
+   "group": "board",
+   "text": "The PicoLoader cable is folded into this socket, and the drive plugs in on top of it.",
+   "explode": [
+    0,
+    9,
+    0
+   ]
+  },
+  "port-front-ribbon": {
+   "name": "Front ribbon socket (P3)",
+   "group": "board",
+   "text": "Takes the front board ribbon.",
+   "explode": [
+    0,
+    6,
+    0
+   ]
+  },
+  "port-av-digital": {
+   "name": "Digital video socket (P2)",
+   "group": "board",
+   "text": "For component cables and digital HDMI adapters.",
+   "explode": [
+    0,
+    5,
+    -12
+   ]
+  },
+  "port-av-analog": {
+   "name": "Analog video socket (P7)",
+   "group": "board",
+   "text": "The standard video cable.",
+   "explode": [
+    0,
+    5,
+    -12
+   ]
+  },
+  "slot-a": {
+   "name": "Memory card Slot A",
+   "group": "board",
+   "text": "An SD Gecko card reader fits here too.",
+   "explode": [
+    0,
+    5,
+    12
+   ]
+  },
+  "slot-b": {
+   "name": "Memory card Slot B",
+   "group": "board",
+   "text": "An SD Gecko card reader fits here too.",
+   "explode": [
+    0,
+    5,
+    12
+   ]
+  },
+  "door-slot-a": {
+   "name": "Slot A door",
+   "group": "board",
+   "text": "Sprung flap.",
+   "explode": [
+    0,
+    0,
+    7
+   ]
+  },
+  "door-slot-b": {
+   "name": "Slot B door",
+   "group": "board",
+   "text": "Sprung flap.",
+   "explode": [
+    0,
+    0,
+    7
+   ]
+  },
+  "port-serial-1": {
+   "name": "Serial Port 1 socket (P6)",
+   "group": "board",
+   "text": "For the broadband or modem adapter.",
+   "explode": [
+    0,
+    -8,
+    0
+   ]
+  },
+  "port-serial-2": {
+   "name": "Serial Port 2 socket (P8)",
+   "group": "board",
+   "text": "An SD2SP2 card reader plugs in here.",
+   "explode": [
+    0,
+    -8,
+    0
+   ]
+  },
+  "port-hi-speed": {
+   "name": "Hi Speed Port socket (P10)",
+   "group": "board",
+   "text": "For the Game Boy Player.",
+   "explode": [
+    0,
+    -8,
+    0
+   ]
+  },
+  "port-power": {
+   "name": "Power socket (P1)",
+   "group": "board",
+   "text": "Brings power in from the regulator side.",
+   "explode": [
+    0,
+    -8,
+    0
+   ]
+  },
+  "flex": {
+   "name": "Flex cable",
+   "group": "mod",
+   "text": "Sits between the motherboard and the drive so the Pico can listen and answer. Curve it, never crease it.",
+   "explode": [
+    0,
+    34,
+    0
+   ],
+   "mod": "solder"
+  },
+  "pico": {
+   "name": "Raspberry Pi Pico",
+   "group": "mod",
+   "text": "Pretends to be the disc drive at start-up, then hands back to the real one.",
+   "explode": [
+    78,
+    20,
+    0
+   ],
+   "mod": "solder"
+  },
+  "pico-solder": {
+   "name": "Solder joints",
+   "group": "mod",
+   "text": "One at each edge pad. The three pads at the bottom can be left.",
+   "explode": [
+    78,
+    20,
+    0
+   ],
+   "mod": "solder"
+  },
+  "mount": {
+   "name": "Printed mount",
+   "group": "mod",
+   "text": "Screws down with two of the drive screws.",
+   "explode": [
+    42,
+    6,
+    0
+   ],
+   "mod": "solder"
+  },
+  "diode": {
+   "name": "Schottky diode",
+   "group": "mod",
+   "text": "1N5819, on the back of the cable. The white stripe faces the USB socket.",
+   "explode": [
+    60,
+    13,
+    0
+   ],
+   "mod": "solder"
+  },
+  "screw-pico-1": {
+   "name": "Pico screw 1 of 2",
+   "group": "mod",
+   "text": "M2 x 5 mm self-tapping.",
+   "explode": [
+    100,
+    26,
+    0
+   ],
+   "mod": "solder",
+   "kind": "pico"
+  },
+  "screw-pico-2": {
+   "name": "Pico screw 2 of 2",
+   "group": "mod",
+   "text": "M2 x 5 mm self-tapping.",
+   "explode": [
+    100,
+    26,
+    0
+   ],
+   "mod": "solder",
+   "kind": "pico"
+  },
+  "flex-solderless": {
+   "name": "Solderless flex cable",
+   "group": "mod",
+   "text": "Clips into the module. Not interchangeable with the FlippyDrive cable.",
+   "explode": [
+    0,
+    34,
+    0
+   ],
+   "mod": "solderless"
+  },
+  "module": {
+   "name": "PicoLoader module",
+   "group": "mod",
+   "text": "Ready-made board, supplied with Swiss installed.",
+   "explode": [
+    78,
+    20,
+    0
+   ],
+   "mod": "solderless"
+  },
+  "mount-solderless": {
+   "name": "Printed mount",
+   "group": "mod",
+   "text": "Holds the module and screws down with two of the drive screws.",
+   "explode": [
+    42,
+    6,
+    0
+   ],
+   "mod": "solderless"
+  },
+  "spacer": {
+   "name": "Printed spacer",
+   "group": "mod",
+   "text": "Goes under the screw that holds the module.",
+   "explode": [
+    100,
+    26,
+    0
+   ],
+   "mod": "solderless"
+  },
+  "screw-module": {
+   "name": "Module screw",
+   "group": "mod",
+   "text": "One of the drive screws, reused.",
+   "explode": [
+    118,
+    32,
+    0
+   ],
+   "mod": "solderless"
+  },
+  "flex-laserbear": {
+   "name": "Plug-in flex cable",
+   "group": "mod",
+   "text": "Black cable that comes with the Laser Bear kit. Sold separately as a spare. It may not fit other PicoLoader boards.",
+   "explode": [
+    0,
+    34,
+    0
+   ],
+   "mod": "laserbear"
+  },
+  "board-laserbear": {
+   "name": "PicoLoaderLB board",
+   "group": "mod",
+   "text": "Ready-made board with a USB-C socket, supplied with Swiss installed.",
+   "explode": [
+    78,
+    20,
+    0
+   ],
+   "mod": "laserbear"
+  },
+  "mount-laserbear": {
+   "name": "Printed mount",
+   "group": "mod",
+   "text": "Arrives screwed to the board. Fixes to the console with two of the drive screws.",
+   "explode": [
+    42,
+    6,
+    0
+   ],
+   "mod": "laserbear"
+  },
+  "screw-laserbear": {
+   "name": "Board screw",
+   "group": "mod",
+   "text": "M2 x 6 mm. Already fitted.",
+   "explode": [
+    100,
+    26,
+    0
+   ],
+   "mod": "laserbear",
+   "kind": "pico"
+  },
+  "drive-plug": {
+   "name": "Drive plug",
+   "group": "mod",
+   "text": "Only for a console without its disc drive. It presses the cable into the socket.",
+   "mod": "tools"
+  },
+  "fold-key": {
+   "name": "Fold key",
+   "group": "mod",
+   "text": "Printed tool for folding the cable in the right three places.",
+   "mod": "tools"
+  }
+ }
+}

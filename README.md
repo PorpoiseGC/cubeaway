@@ -1,0 +1,70 @@
+# GameCube console model
+
+A 3D model of a Nintendo GameCube and its internals, in four hardware versions, built from code with Three.js. Every part and screw is its own named object, so other tools can move, hide, highlight or explain it. It also includes three versions of the PicoLoader mod and a step-by-step install guide that plays on the model.
+
+## Run it
+
+```bash
+npm install
+npm start
+```
+
+Then open http://localhost:8767/viewer/. **Explore** lets you use the console and take it apart by hand: click buttons, the lid, covers and screws to work them, and double-click bigger parts to lift them out onto the table. It knows what has to come off first. **Install guide** plays the install. Links work too: `#explore/heatsink`, `#guide/laserbear/11`.
+
+| Command | What it does |
+|---|---|
+| `npm run check` | Checks names, screw counts, sizes, fit inside the case, every console version, that every guide ends with a complete console, and that no part cuts through another, standing still or while a guide plays. Takes about a minute |
+| `node tools/overlaps.mjs laserbear DOL-101` | Lists parts that cut through each other |
+| `node tools/motion.mjs laserbear` | The same, while the guide plays |
+| `node tools/sight.mjs laserbear` | Checks that the camera can see every screw while it turns in the guide |
+| `node tools/teardown.mjs` | Takes every part off and puts it back, checking the order and the views |
+| `node tools/timing.mjs laserbear` | Lists the moves in each guide step and how long they take |
+| `node tools/steps.mjs laserbear folder` | Takes a picture of every guide step |
+| `npm run export -- file.glb laserbear black` | Writes a GLB for Blender or a game engine, in metres, with part names |
+| `node tools/shots.mjs script.json folder` | Takes pictures of the model (needs Chrome and the server running) |
+| `npm run import:picoloader -- <PicoLoader clone>` | Rebuilds the cable, board and mount data from the PicoLoader design files |
+
+## Use it in another tool
+
+```js
+import { createGameCube, createProcedure } from 'gamecube-console-model';
+const gc = createGameCube({ console, picoloader, parts, colour: 'indigo', mod: 'laserbear' }); // the first three are the JSON files in data/
+scene.add(gc.root);
+gc.explode(0.5); gc.lid(1); gc.colour('spice'); gc.highlight(['port-drive']); gc.ghost(['heatsink']);
+gc.revise('DOL-101');                    // DOL-001, DOL-001-late, DOL-002 or DOL-101
+gc.place('drive', { move: [0, 80, 0] }); // mm and degrees from where it belongs
+gc.flex({ fold: 1, route: 0, out: 1 });  // the board follows the end of its cable
+const guide = createProcedure(gc, install, 'laserbear');
+guide.camera(5, 0.4);                    // { eye, at }: follows each screw as it turns
+guide.show(5, 0.4);                      // step 5, 40% done. Play it over guide.seconds[5] seconds
+```
+
+`createTeardown(gc)` takes parts off one at a time: `plan(id)` lists what has to happen first, and `move(id)` returns one movement to play. `clearView(gc, id)` finds a camera position with a clear view of a part.
+
+Units are millimetres. As you face the front, x is right, y is up from the table and z is toward you. The origin is under the middle of the case. The model has no textures and does not touch the page, so it also runs in Node.
+
+## Where things are
+
+| Path | Contents |
+|---|---|
+| `data/console.json` | Console measurements, each with how sure we are of it |
+| `data/parts.json` | Name, description and take-apart direction of every part. Made by `tools/make-parts.mjs` |
+| `data/install.json` | The install guide. Made by `tools/make-guide.py` |
+| `data/picoloader-parts.json` | Exact cable, board and mount shapes from the PicoLoader design files |
+| `src/` | The model: `shell`, `front`, `board`, `shields`, `drive`, `power`, `picoloader`, `laserbear`, `flex` (the bending cables), `procedure` (plays the guide), `teardown` (takes it apart by hand), `view` (finds clear camera views), `kit` (shape helpers), `index` (puts it together) |
+| `viewer/` | The web page |
+| `references/SOURCES.md` | Every source, with links and dates. Local copies are in `references/raw/`, which git ignores because most are not ours to share |
+
+## How accurate it is
+
+- **Exact:** the two open-source PicoLoader cables, the open-source module and the printed mounts. They come straight from the design files.
+- **Published:** case size (150 x 161 x 110 mm) and chip and connector names.
+- **Measured from photos:** nearly everything else, and all of the Laser Bear kit. Heights and the back panel were solved by fitting a camera to teardown photos (`tools/measure/`). Expect errors of about 1 to 2 mm. Small hidden shapes, such as ribs under the board, are estimates.
+- **Simplified:** small components and copper tracks on the motherboard are there for looks and do not match the real circuit.
+- **Hardware versions** differ in sockets, back panel, label and board marking only. It is not confirmed whether the DOL-101 has its power regulator on the main board so the model shows the separate regulator in every version. Consoles without Serial Port 2 get a blank cover, which is inferred from a parts listing. The Panasonic Q is not modelled.
+
+Use calipers on a real console before you design anything that has to fit.
+
+## Licences
+
+`data/picoloader-parts.json` comes from [PicoLoader](https://github.com/makeo/PicoLoader) by makeo, under GPL-2.0 (`assets/picoloader/LICENSE-PicoLoader.txt`). If you publish something that contains it, those terms apply. The Nintendo, GameCube, ATI and Laser Bear names belong to their owners.

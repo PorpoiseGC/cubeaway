@@ -1,0 +1,5 @@
+// Checks that the camera can see every screw while it turns: node tools/sight.mjs <version>
+import { readFileSync } from 'node:fs'; import * as THREE from 'three'; import { createGameCube, createProcedure, accelerate, sight } from '../src/index.js';
+const read = (f) => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url))), v = process.argv[2] || 'laserbear', gc = createGameCube({ console: read('console'), picoloader: read('picoloader-parts'), parts: read('parts') }), p = createProcedure(gc, read('install'), v); accelerate(gc); let n = 0, bad = 0;
+for (let i = 1; i <= p.count; i++) for (const c of p.clips[i].filter(c => c.screw)) { n++; const t = (c.at + c.sec * (c.appear ? 0.97 : 0.03)) / p.seconds[i], cam = p.camera(i, t); p.show(i, t); const a = c.appear ? c.path : [...c.path].reverse(), way = new THREE.Vector3(...a[0].move.map((q, k) => q - a.at(-1).move[k])).normalize().applyQuaternion(gc.root.quaternion), s = sight(gc, c.id, cam.eye, way); if (s < 0.8) { bad++; console.log(`${p.steps[i - 1].id} ${c.id}: ${Math.round(s * 100)}% of the head in sight`); } }
+console.log(`${bad} of ${n} screws hidden in ${v}`);

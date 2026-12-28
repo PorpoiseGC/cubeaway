@@ -1,0 +1,89 @@
+// The whole console as one Three.js group. Every part is a named group you can move, hide or highlight. See README.md.
+import * as THREE from 'three';
+import { materials, setCase, CASES } from './materials.js';
+import { buildShell } from './shell.js';
+import { buildBoard } from './board.js';
+import { buildShields, buildHeatsink } from './shields.js';
+import { buildFan, buildRegulator, powerLead } from './power.js';
+import { buildDrive, buildDisc } from './drive.js';
+import { buildFront } from './front.js';
+import { buildPicoLoader } from './picoloader.js';
+import { band, wire } from './kit.js';
+export { CASES };
+export { createProcedure } from './procedure.js';
+export { createTeardown } from './teardown.js'; export { clearView, sight, blend, accelerate } from './view.js';
+/** From drive screw 2's hole to the storage hole on the side of the soldered mount. */
+export const STORED = [-2.7, 10.3, -24.8];
+
+/**
+ * createGameCube({ console, picoloader, parts, colour, mod })
+ *   console, picoloader, parts: the contents of data/console.json, data/picoloader-parts.json and data/parts.json. picoloader is optional.
+ *   revision: 'DOL-001', 'DOL-001-late', 'DOL-101' or 'DOL-002'.
+ *   colour: 'indigo', 'black', 'platinum' or 'spice'.   mod: 'none', 'laserbear', 'solder' or 'solderless'.
+ */
+export function createGameCube({ console: D, picoloader: P, parts: info, colour = 'indigo', mod = 'none', revision = 'DOL-001' }) {
+  const M = materials(colour), root = new THREE.Group(); root.name = 'gamecube'; const parts = new Map(), home = new Map();
+  const built = { ...buildShell(D), ...buildShields(D), ...buildHeatsink(D), ...buildBoard(D), ...buildFan(D), ...buildRegulator(D), ...buildDrive(D), ...buildDisc(D), ...buildFront(D) };
+  for (const p of Object.values(built)) root.add(p.build(M));
+  const m = P && buildPicoLoader(D, P, M); if (m) { for (const p of Object.values(m.parts)) root.add(p.build(M)); for (const f of Object.values(m.flexes)) root.add(f); }
+  // the ribbon to the front board follows the front panel wherever it goes
+  const ribbon = new THREE.Group(), rm = new THREE.Mesh(new THREE.BufferGeometry(), M.ribbon), ends = new THREE.Mesh(new THREE.BufferGeometry(), M.blueInk); ribbon.name = 'front-ribbon'; ribbon.userData.part = 'front-ribbon'; rm.name = 'front-ribbon:ribbon'; ends.name = 'front-ribbon:blueInk'; rm.castShadow = rm.receiveShadow = true; ribbon.add(rm, ends); root.add(ribbon);
+  root.traverse(o => { if (o.userData.part && !parts.has(o.userData.part)) { parts.set(o.userData.part, o); home.set(o.userData.part, o.position.clone()); } });
+
+  const v = (x, y, z) => new THREE.Vector3(x, y, z);
+  function updateRibbon() {
+    root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert(), f = parts.get('front-panel'), b = parts.get('motherboard'), h = home.get('front-panel'), toRoot = (o, p, hp) => p.sub(hp).applyMatrix4(o.matrixWorld).applyMatrix4(inv), hb = home.get('motherboard');
+    const a = toRoot(b, v(-1, 32.8, 55.3), hb), a2 = toRoot(b, v(-1, 42, 55.3), hb), c = toRoot(f, v(-1, 47.6, 61.2), h), c2 = toRoot(f, v(-1, 41, 60.4), h), d = a.distanceTo(c), slack = Math.max(0, 46 - d) * 0.5; a2.sub(a).setLength(6 + slack * 0.35).add(a); c2.sub(c).setLength(6 + slack * 0.35).add(c);
+    const q = new THREE.CubicBezierCurve3(a, a2, c2, c).getPoints(30).map(p => p.toArray()); rm.geometry.dispose(); rm.geometry = band(q, 13.4, 0.25); ends.geometry.dispose(); ends.geometry = band(q.slice(4, 27).map(p => [p[0] + 1.6, p[1], p[2]]), 1.2, 0.36); updateLead();
+  }
+  // the red and black lead from the power inlet bends to follow the fan assembly when that is moved aside
+  const lead = new THREE.Group(), reds = [M.wireRed, M.wireBlack].map(m => { const o = new THREE.Mesh(new THREE.BufferGeometry(), m); o.name = `power-lead:${m.name}`; o.castShadow = o.receiveShadow = true; lead.add(o); return o; }); lead.name = lead.userData.part = 'power-lead'; root.add(lead); parts.set('power-lead', lead); home.set('power-lead', v(0, 0, 0)); let leadKey = '';
+  function updateLead() {
+    const o = parts.get('fan-assembly'), hf = home.get('fan-assembly'), key = [...o.position.toArray(), ...o.quaternion.toArray()].map(n => n.toFixed(3)).join(); if (key === leadKey) return; leadKey = key; const m = new THREE.Matrix4().compose(o.position, o.quaternion, v(1, 1, 1)), moved = o.position.distanceTo(hf) > 0.01 || Math.abs(o.quaternion.w) < 0.99999, path = powerLead(D), N = path.length;
+    const pts = path.map((p, i) => { const r = v(...p); if (!moved || i > 5) return r; return r.sub(hf).applyMatrix4(m); }), use = moved ? [...pts.slice(0, 2), ...pts.slice(6)] : pts, side = (s) => use.map((p, i) => { const k = moved ? i / (use.length - 1) * (N - 1) : i, a = k < 5 ? [1, 0, 0] : [0, 0, 1]; return [p.x + a[0] * s, p.y, p.z + a[2] * s]; });
+    reds.forEach((o, i) => { o.geometry.dispose(); o.geometry = wire(side(i ? 1 : -1 + 0.2), 0.7, 110); });
+  }
+
+  // Things that only some versions of the console have. Taken out of the scene, not hidden, so nothing else can switch them back on.
+  const some = []; root.traverse(o => { if (o.userData.rev) some.push([o, o.parent, (r) => o.userData.rev.includes(r)]); }); for (const [id, k] of [['port-av-digital', 'digital'], ['port-serial-2', 'serial2']]) some.push([parts.get(id), parts.get(id).parent, (r) => D.revisions[r][k]]);
+
+  const has = (id) => { const o = parts.get(id); if (!o) throw new Error(`No part called "${id}"`); return o; };
+  // Parts that sit on the free end of a flex cable. They swing with it when the cable is routed.
+  const RIDERS = { solder: ['flex', ['pico', 'pico-solder', 'mount', 'diode', 'screw-pico-1', 'screw-pico-2']], solderless: ['flex-solderless', ['module', 'mount-solderless', 'spacer', 'screw-module']], laserbear: ['flex-laserbear', ['board-laserbear', 'mount-laserbear', 'screw-laserbear']] }, rides = new Map(), offsets = new Map(), UP = v(0, 1, 0);
+  if (m) for (const [f, ids] of Object.values(RIDERS)) for (const id of ids) rides.set(id, m.flexes[f]);
+  const seat = (id) => { const o = parts.get(id), h = home.get(id), { move, turn } = offsets.get(id) || { move: [0, 0, 0], turn: [0, 0, 0] }, f = rides.get(id); o.rotation.set(...turn.map(THREE.MathUtils.degToRad)); o.position.set(h.x + move[0], h.y + move[1], h.z + move[2]);
+    if (f) { const a = f.userData.tip(1), b = f.userData.tip(), q = new THREE.Quaternion().setFromAxisAngle(UP, b[2] - a[2]); o.position.sub(v(a[0], 0, a[1])).applyQuaternion(q).add(v(b[0], 0, b[1])).add(f.position); o.quaternion.premultiply(q); } };
+  const tinted = new Map(), faded = new Map(), GHOST = new THREE.MeshStandardMaterial({ color: '#8a90a4', roughness: 0.9, transparent: true, opacity: 0.045, depthWrite: false });
+  const api = {
+    root, parts, materials: M, data: D, info: info?.parts || {}, flexes: m?.flexes || {}, mod,
+    /** Move a part away from where it belongs, in mm and degrees. place(id) puts it back. */
+    place(id, { move = [0, 0, 0], turn = [0, 0, 0] } = {}) { has(id); offsets.set(id, { move, turn }); seat(id); return parts.get(id); },
+    /** Shape of the fitted flex cable. fold: 0 flat to 1 folded for the socket. route: 0 straight out to 1 around the corner. The Pico or module moves with it. */
+    flex(pose) { for (const f of Object.values(api.flexes)) f.userData.pose(pose); for (const id of rides.keys()) seat(id); },
+    show(id, on = true) { has(id).visible = on; },
+    home: (id) => home.get(id).clone(),
+    /** Lid angle, 0 closed to 1 open. */
+    lid(t) { has('disc-lid').rotation.x = -t * 78 * Math.PI / 180; },
+    /** Take everything apart along the directions in parts.json. t is 0 to 1. */
+    explode(t) { api.fit(api.mod); for (const [id, o] of parts) { const e = info?.parts?.[id]?.explode; if (e) { api.place(id, { move: e.map(q => q * t) }); } } updateRibbon(); },
+    reset() { for (const id of parts.keys()) api.place(id); api.lid(0); api.flex({ fold: 1, route: 1 }); api.fit(api.mod); updateRibbon(); },
+    colour(name) { setCase(M, name); },
+    light(on) { M.led.emissiveIntensity = on ? 2.4 : 0; M.lamp.emissiveIntensity = on ? 1.1 : 0; }, picoLight(on) { M.ledGreen.emissiveIntensity = on ? 2.6 : 0; },
+    /** Which version of the mod is fitted. */
+    fit(kind) { api.mod = kind; for (const id of parts.keys()) { const k = info?.parts?.[id]?.mod; if (k) has(id).visible = k === kind; }
+      // the mount spans drive screws 1 and 3 and takes the place of 2, which is stored in the mount, holds the module, or is left over
+      const on = kind !== 'none', up = on ? 2 : 0; for (const n of [1, 3]) api.place(`screw-drive-${n}`, { move: [0, up, 0] }); has('screw-drive-2').visible = !on || kind === 'solder'; api.place('screw-drive-2', kind === 'solder' ? { move: STORED, turn: [0, 0, -90] } : {}); },
+    updateRibbon,
+    /** Switch to another version of the console. Names are in data/console.json under revisions. */
+    revise(name) { if (!D.revisions[name]) throw new Error(`No revision called "${name}"`); api.revision = name; for (const [o, home, on] of some) { if (on(name)) home.add(o); else o.removeFromParent(); } },
+    /** Is this part in the current version of the console? */
+    exists: (id) => { let o = has(id); while (o && o !== root) o = o.parent; return !!o; },
+    /** Fade everything except these parts, so you can see something buried. Pass nothing to clear. */
+    ghost(ids) { for (const [mesh, mat] of faded) { mesh.material = mat; mesh.castShadow = !mat.userData.flat; } faded.clear(); if (!ids?.length) return; const keep = new Set(); for (const id of ids) has(id).traverse(o => keep.add(o)); root.traverse(o => { if (o.isMesh && !keep.has(o)) { faded.set(o, o.material); o.material = GHOST; o.castShadow = false; } }); },
+    /** Tint parts so they stand out. Pass nothing to clear. */
+    highlight(ids = [], colour = '#2f8cff', strength = 0.55) { for (const [mesh, mat] of tinted) { mesh.material.dispose(); mesh.material = mat; } tinted.clear(); const all = new Set(ids.flatMap(k => k.endsWith('*') ? [...parts.keys()].filter(i => i.startsWith(k.slice(0, -1))) : [k])); for (const id of all) has(id).traverse(o => { if (o.isMesh && !tinted.has(o)) { const c = o.material.clone(); c.emissive.set(colour); c.emissiveIntensity = strength; tinted.set(o, o.material); o.material = c; } }); },
+    /** See through the case. */
+    xray(on) { for (const k of ['shell', 'shellInner', 'front', 'button', 'button2', 'rearPlastic', 'door', 'handle', 'jewel']) { const q = M[k]; q.transparent = on; q.opacity = on ? 0.16 : 1; q.depthWrite = !on; q.needsUpdate = true; } },
+  };
+  api.revise(revision); api.fit(mod); updateRibbon(); return api;
+}
