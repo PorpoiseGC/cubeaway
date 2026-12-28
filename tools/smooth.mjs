@@ -1,7 +1,7 @@
 // Is the flex cable smooth while it bends? Plays the fold, the step out and the swing round at 60 pictures a second and measures, for each point of the film: how suddenly its speed changes from one picture to the next, and how long a picture takes to work out. node tools/smooth.mjs [solder|solderless|laserbear]
 import { readFileSync } from 'node:fs'; import { createGameCube } from '../src/index.js';
 const read = (f) => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url))), only = process.argv[2], LIMIT = 0.35; let bad = 0;
-const gc = createGameCube({ console: read('console'), picoloader: read('picoloader-parts'), parts: read('parts') }), ease = (t) => t * t * t * (t * (6 * t - 15) + 10), names = { solder: 'flex', solderless: 'flex-solderless', laserbear: 'flex-laserbear' };
+const gc = createGameCube({ front: false, console: read('console'), picoloader: read('picoloader-parts'), parts: read('parts') }), ease = (t) => t * t * t * (t * (6 * t - 15) + 10), names = { solder: 'flex', solderless: 'flex-solderless', laserbear: 'flex-laserbear' };
 for (const [version, id] of Object.entries(names)) { if (only && only !== version) continue; const f = gc.flexes[id], P = f.children[0].geometry.attributes.position;
   for (const [what, sec, at] of [['fold', 2.6, (k) => ({ fold: k, route: 0, out: 0 })], ['out', 1, (k) => ({ fold: 1, route: 0, out: k })], ['route', 3, (k) => ({ fold: 1, route: k, out: 1 })]]) {
     let a, b, worst = 0, when = 0, where = 0, spent = 0, slow = 0; const frames = Math.round(sec * 60);

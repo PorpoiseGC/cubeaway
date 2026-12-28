@@ -8,7 +8,8 @@
   "shield": "Shields",
   "board": "Motherboard",
   "mod": "PicoLoader",
-  "adapters": "Adapters"
+  "adapters": "Adapters",
+  "front-plugs": "Controllers and memory cards"
  },
  "parts": {
   "shell-top": {
@@ -1330,6 +1331,481 @@
    "group": "adapters",
    "text": "Printed tool for folding the cable in the right three places.",
    "mod": "tools"
+  },
+  "controller": {
+   "name": "Controller",
+   "group": "front-plugs",
+   "text": "DOL-003, the wired controller that came with the console. About 140 by 100 mm. This is its front half, which holds the buttons.",
+   "explode": [
+    0,
+    60,
+    40
+   ]
+  },
+  "controller-plug": {
+   "name": "Controller plug",
+   "group": "front-plugs",
+   "text": "Plugs into controller port 1. The flat side of the metal goes up.",
+   "explode": [
+    0,
+    0,
+    26
+   ]
+  },
+  "controller-cable": {
+   "name": "Controller cable",
+   "group": "front-plugs",
+   "text": "About 2 m on the real thing. Shortened here."
+  },
+  "screw-controller-1": {
+   "name": "Controller screw 1 of 6",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. Reached from the back of the controller.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "controller"
+  },
+  "screw-controller-2": {
+   "name": "Controller screw 2 of 6",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. Reached from the back of the controller.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "controller"
+  },
+  "screw-controller-3": {
+   "name": "Controller screw 3 of 6",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. Reached from the back of the controller.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "controller"
+  },
+  "screw-controller-4": {
+   "name": "Controller screw 4 of 6",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. Reached from the back of the controller.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "controller"
+  },
+  "screw-controller-5": {
+   "name": "Controller screw 5 of 6",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. This one is down a deep hole at the end of a grip.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "controller"
+  },
+  "screw-controller-6": {
+   "name": "Controller screw 6 of 6",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. This one is down a deep hole at the end of a grip.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "controller"
+  },
+  "controller-back": {
+   "name": "Controller back",
+   "group": "front-plugs",
+   "text": "Comes off once six screws are out. The triggers stay in it.",
+   "explode": [
+    0,
+    -40,
+    0
+   ]
+  },
+  "controller-guard-l": {
+   "name": "L trigger guard",
+   "group": "front-plugs",
+   "text": "Holds the trigger in. Two small Phillips screws hold it to the back.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "screw-guard-1": {
+   "name": "Trigger guard screw 1 of 4",
+   "group": "front-plugs",
+   "text": "Phillips. Holds the L trigger guard.",
+   "explode": [
+    0,
+    26,
+    0
+   ],
+   "kind": "guard"
+  },
+  "screw-guard-2": {
+   "name": "Trigger guard screw 2 of 4",
+   "group": "front-plugs",
+   "text": "Phillips. Holds the L trigger guard.",
+   "explode": [
+    0,
+    26,
+    0
+   ],
+   "kind": "guard"
+  },
+  "controller-guard-r": {
+   "name": "R trigger guard",
+   "group": "front-plugs",
+   "text": "Holds the trigger in. Two small Phillips screws hold it to the back.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "screw-guard-3": {
+   "name": "Trigger guard screw 3 of 4",
+   "group": "front-plugs",
+   "text": "Phillips. Holds the R trigger guard.",
+   "explode": [
+    0,
+    26,
+    0
+   ],
+   "kind": "guard"
+  },
+  "screw-guard-4": {
+   "name": "Trigger guard screw 4 of 4",
+   "group": "front-plugs",
+   "text": "Phillips. Holds the R trigger guard.",
+   "explode": [
+    0,
+    26,
+    0
+   ],
+   "kind": "guard"
+  },
+  "controller-trigger-l": {
+   "name": "L trigger",
+   "group": "front-plugs",
+   "text": "Measures how far you press it, then clicks at the end.",
+   "explode": [
+    0,
+    12,
+    -14
+   ]
+  },
+  "controller-trigger-r": {
+   "name": "R trigger",
+   "group": "front-plugs",
+   "text": "Measures how far you press it, then clicks at the end.",
+   "explode": [
+    0,
+    12,
+    -14
+   ]
+  },
+  "controller-board": {
+   "name": "Controller board",
+   "group": "front-plugs",
+   "text": "Reads the buttons, sticks and triggers and sends them down the cable. The black frame on its back carries the trigger sensors. The C stick sits on a small board of its own.",
+   "explode": [
+    0,
+    -14,
+    0
+   ]
+  },
+  "controller-motor": {
+   "name": "Rumble motor",
+   "group": "front-plugs",
+   "text": "Spins a weight that is heavier on one side. It lies on its side in a rubber sleeve and its two wires are soldered to the board.",
+   "explode": [
+    0,
+    -14,
+    0
+   ]
+  },
+  "controller-pads": {
+   "name": "Button pads",
+   "group": "front-plugs",
+   "text": "Soft pads with a dot of carbon under each button. Pressing one joins two contacts on the board.",
+   "explode": [
+    0,
+    -7,
+    0
+   ]
+  },
+  "controller-a": {
+   "name": "A button",
+   "group": "front-plugs",
+   "text": "The large green button.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "controller-b": {
+   "name": "B button",
+   "group": "front-plugs",
+   "text": "The small red button.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "controller-x": {
+   "name": "X button",
+   "group": "front-plugs",
+   "text": "Curves around A.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "controller-y": {
+   "name": "Y button",
+   "group": "front-plugs",
+   "text": "Curves around A.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "controller-start": {
+   "name": "Start button",
+   "group": "front-plugs",
+   "text": "Also pauses the game.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "controller-dpad": {
+   "name": "Control pad",
+   "group": "front-plugs",
+   "text": "Four directions in one piece.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "controller-z": {
+   "name": "Z button",
+   "group": "front-plugs",
+   "text": "The blue bar above R. The controller has only one.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "controller-stick": {
+   "name": "Control stick",
+   "group": "front-plugs",
+   "text": "The cap pulls off the stick on the board. The eight-sided hole helps you push it straight.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "controller-c-stick": {
+   "name": "C stick",
+   "group": "front-plugs",
+   "text": "Often used to move the camera.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "wavebird": {
+   "name": "WaveBird",
+   "group": "front-plugs",
+   "text": "DOL-004, the wireless controller from 2002. It talks to its receiver by radio, runs on two AA batteries and does not rumble. The outside only: it does not come apart here.",
+   "explode": [
+    0,
+    60,
+    40
+   ]
+  },
+  "wavebird-receiver": {
+   "name": "WaveBird receiver",
+   "group": "front-plugs",
+   "text": "DOL-005. Plugs into a controller port. This one is in port 2.",
+   "explode": [
+    0,
+    0,
+    40
+   ]
+  },
+  "wavebird-channel": {
+   "name": "Channel dial",
+   "group": "front-plugs",
+   "text": "Sixteen channels. The dial on the controller has to match.",
+   "explode": [
+    0,
+    0,
+    10
+   ]
+  },
+  "wavebird-switch": {
+   "name": "WaveBird power switch",
+   "group": "front-plugs",
+   "text": "Slides up for on.",
+   "explode": [
+    0,
+    10,
+    0
+   ]
+  },
+  "wavebird-a": {
+   "name": "WaveBird A button",
+   "group": "front-plugs",
+   "text": "The large green button.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "wavebird-b": {
+   "name": "WaveBird B button",
+   "group": "front-plugs",
+   "text": "The small red button.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "wavebird-x": {
+   "name": "WaveBird X button",
+   "group": "front-plugs",
+   "text": "Curves around A.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "wavebird-y": {
+   "name": "WaveBird Y button",
+   "group": "front-plugs",
+   "text": "Curves around A.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "wavebird-start": {
+   "name": "WaveBird start button",
+   "group": "front-plugs",
+   "text": "Also pauses the game.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "wavebird-dpad": {
+   "name": "WaveBird control pad",
+   "group": "front-plugs",
+   "text": "Four directions in one piece.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "wavebird-z": {
+   "name": "WaveBird Z button",
+   "group": "front-plugs",
+   "text": "The blue bar above R. The controller has only one.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "wavebird-stick": {
+   "name": "WaveBird control stick",
+   "group": "front-plugs",
+   "text": "The eight-sided hole helps you push it straight.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "wavebird-c-stick": {
+   "name": "WaveBird C stick",
+   "group": "front-plugs",
+   "text": "Often used to move the camera.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "wavebird-trigger-l": {
+   "name": "WaveBird L trigger",
+   "group": "front-plugs",
+   "text": "Measures how far you press it, then clicks at the end.",
+   "explode": [
+    0,
+    8,
+    -14
+   ]
+  },
+  "wavebird-trigger-r": {
+   "name": "WaveBird R trigger",
+   "group": "front-plugs",
+   "text": "Measures how far you press it, then clicks at the end.",
+   "explode": [
+    0,
+    8,
+    -14
+   ]
+  },
+  "memory-card-a": {
+   "name": "Memory card in Slot A",
+   "group": "front-plugs",
+   "text": "Holds game saves. Nintendo made three sizes: 59 blocks in grey (DOL-008), 251 in black (DOL-014) and 1019 in white (DOL-020).",
+   "explode": [
+    0,
+    0,
+    44
+   ]
+  },
+  "memory-card-b": {
+   "name": "Memory card in Slot B",
+   "group": "front-plugs",
+   "text": "Holds game saves. Nintendo made three sizes: 59 blocks in grey (DOL-008), 251 in black (DOL-014) and 1019 in white (DOL-020).",
+   "explode": [
+    0,
+    0,
+    44
+   ]
   }
  }
 }

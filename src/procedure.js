@@ -11,7 +11,7 @@ const LOW_EXIT = [34, 14, 0], EXIT = { 'screw-drive-7': [-11, 6, 0] };
 export function createProcedure(gc, guide, version, adapters = Object.keys(ADAPTERS)) {
   adapters = adapters.filter(id => gc.exists(id)); const wanted = (s) => (!s.adapter || adapters.includes(s.adapter)) && !adapters.includes(s.without), steps = guide.steps.filter(s => (!s.version || [].concat(s.version).includes(version)) && wanted(s)), ids = [...gc.parts.keys()], match = (k) => k === '*' ? ids : k.includes('*') ? ids.filter(i => i.startsWith(k.slice(0, -1))) : (gc.parts.has(k) ? [k] : (() => { throw new Error(`No part called "${k}"`); })()), expand = (list) => (Array.isArray(list) ? list : [list]).flatMap(match);
   // everything starts as a complete, unmodified console with the mod parts out of sight
-  gc.reset(); gc.fit('none'); gc.adapt([]); const start = { parts: {}, root: { move: zero, turn: zero }, lid: 0, flex: { fold: 0, route: 0, out: 0 }, light: 0, pico: 0, bend: 0 };
+  gc.reset(); gc.fit('none'); gc.adapt([]); gc.attach([]); const start = { parts: {}, root: { move: zero, turn: zero }, lid: 0, flex: { fold: 0, route: 0, out: 0 }, light: 0, pico: 0, bend: 0 };
   for (const id of ids) start.parts[id] = { move: zero, turn: zero, show: gc.parts.get(id).visible && id !== 'disc' };
   // screws that come out of the console wait in the tray, each kind in its own compartment. A kit's extra screw that does the job of a drive screw comes from that one's place
   const tray = createTray(gc), STANDS = { 'screw-module': 'screw-drive-2' }, bed = (id) => STANDS[id] || id, sorted = (id) => tray.holds(bed(id)) && start.parts[bed(id)].show;

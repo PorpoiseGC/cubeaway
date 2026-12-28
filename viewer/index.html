@@ -15,10 +15,11 @@
     <label class="slide">Take apart<input id="explode" type="range" min="0" max="1" step="0.005" value="0"></label>
     <div class="row"><label><input type="checkbox" id="lid"> Lid open</label><label><input type="checkbox" id="xray"> See through case</label><label><input type="checkbox" id="disc"> Game disc</label><label><input type="checkbox" id="power"> Power on</label></div>
     <div class="row two"><label class="field">Colour<select id="colour"></select></label><label class="field">PicoLoader<select id="mod"><option value="none">Not fitted</option><option value="laserbear">Laser Bear kit</option><option value="solder">Soldered Pico</option><option value="solderless">Open module</option></select></label></div>
-    <fieldset><legend>Adapters underneath</legend><div class="row"><label><input type="checkbox" id="sd2sp2"> SD2SP2 ACE</label><label><input type="checkbox" id="eth2sp1"> ETH2SP1</label><label><input type="checkbox" id="gbplayer"> Game Boy Player</label></div><div id="kits"></div></fieldset>
+    <fieldset><legend>Adapters underneath</legend><div class="row"><label><input type="checkbox" id="sd2sp2"> SD2SP2 ACE</label><label><input type="checkbox" id="eth2sp1"> ETH2SP1</label><label><input type="checkbox" id="gbplayer"> Game Boy Player</label></div><div id="kits" class="kits"></div></fieldset>
+    <fieldset><legend>Plugged in at the front</legend><div class="row"><label><input type="checkbox" id="controller"> Controller</label><label><input type="checkbox" id="wavebird"> WaveBird</label><label><input type="checkbox" id="memory-card-a"> Card in Slot A</label><label><input type="checkbox" id="memory-card-b"> Card in Slot B</label></div><div id="kits-front" class="kits"></div></fieldset>
     <button id="mine">Show a Platinum with all three mods</button>
     <label class="field">Console version<select id="revision"></select></label><p id="boards" class="src"></p>
-    <p class="hint">Click buttons, the lid, covers, adapters and screws to work them. Double-click a bigger part to take it out, and click it on the table to put it back.</p>
+    <p class="hint">Click buttons, the lid, covers, adapters, controller buttons and screws to work them. Double-click a bigger part to take it out, and click it on the table to put it back.</p>
     <div id="info" aria-live="polite"></div>
     <label class="field">Find a part<input type="search" id="find" placeholder="heatsink, screw, slot" autocomplete="off"></label>
     <div id="list"></div>
@@ -30,6 +31,8 @@
     <div class="nav"><button id="prev">Back</button><button id="replay">Replay</button><button id="next" class="main">Next</button></div>
     <ol id="steps"></ol>
   </section>
+  <details id="sound"><summary>Sound</summary><div><div class="row"><label><input type="checkbox" id="effects"> Sound effects</label><label><input type="checkbox" id="music"> Music</label></div><label class="slide">Volume<input id="volume" type="range" min="0" max="1" step="0.01"></label>
+    <details><summary>Use your own recordings</summary><p class="hint">These sounds were made for this page. If you have recordings from your own GameCube, choose them here. They stay in this browser and are not uploaded.</p><div id="own"></div></details></div></details>
 </aside>
 <script type="module" src="viewer.js"></script>
 </body>

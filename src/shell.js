@@ -5,7 +5,7 @@ import { Part, box, span, cyl, lathe, tube, ball, ext, cut, join, common, merge,
 /** A Phillips or gamebit screw whose head sits at the origin and whose thread points down. */
 export function screwGeometry({ head = 3, headHeight = 1.7, thread = 1.5, length = 8, kind = 'phillips' }) {
   const dome = lathe([[0, 0], [head, 0], [head, headHeight * 0.45], [head * 0.72, headHeight * 0.9], [0, headHeight]], 'y', 24);
-  const drive = kind === 'gamebit' ? tube(head * 0.72, head * 0.38, 2, 'y', 20) : merge([box(head * 1.15, 1.6, head * 0.26), box(head * 0.26, 1.6, head * 1.15)]);
+  const drive = kind === 'triwing' ? merge([0, 1, 2].map(i => at(box(head * 0.6, 1.6, head * 0.24), [Math.cos(i * 2.0944) * head * 0.36, 0, -Math.sin(i * 2.0944) * head * 0.36], [0, i * 2.0944, 0]))) : kind === 'gamebit' ? tube(head * 0.72, head * 0.38, 2, 'y', 20) : merge([box(head * 1.15, 1.6, head * 0.26), box(head * 0.26, 1.6, head * 1.15)]);
   const h = kind === 'phillips' ? cut(dome, at(box(head * 1.15, 1.6, head * 0.26), [0, headHeight + 0.1, 0]), at(box(head * 0.26, 1.6, head * 1.15), [0, headHeight + 0.1, 0])) : cut(lathe([[0, 0], [head, 0], [head, headHeight], [0, headHeight]], 'y', 24), at(drive, [0, headHeight, 0]));
   const turns = []; for (let y = -0.5; y > -length + 0.8; y -= 0.75) turns.push(at(lathe([[thread * 0.78, -0.3], [thread, 0], [thread * 0.78, 0.3]], 'y', 14), [0, y, 0]));
   return merge([h, at(cyl(thread * 0.8, length, 'y', 14), [0, -length / 2, 0]), at(cyl(thread * 0.3, 0.8, 'y', 14, thread * 0.8), [0, -length - 0.4, 0]), ...turns]);

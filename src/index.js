@@ -3,16 +3,19 @@ import * as THREE from 'three';
 import { materials, setCase, setKit, CASES, KITS } from './materials.js';
 import { buildShell } from './shell.js';
 import { buildBoard } from './board.js';
-import { buildShields, buildHeatsink, buildPliers, bendTab } from './shields.js'; import { buildTray } from './tray.js'; export { TRAY } from './tray.js';
+import { buildShields, buildHeatsink, buildPliers, bendTab } from './shields.js'; import { buildTray, putWorld } from './tray.js'; export { TRAY } from './tray.js';
 import { buildFan, buildRegulator, powerLead } from './power.js';
 import { buildDrive, buildDisc } from './drive.js';
 import { buildFront } from './front.js';
 import { buildPicoLoader } from './picoloader.js';
 import { buildAdapters, ADAPTERS } from './adapters.js'; export { ADAPTERS };
+import { buildControllers, cordPath, PADS } from './controller.js'; import { buildCards, CARDS } from './memcard.js'; export { CARDS };
 import { band, wire } from './kit.js'; import { LID } from './lid.js'; export { LID, swing, pressed } from './lid.js';
 export { CASES, KITS };
 export { createProcedure, PACE } from './procedure.js';
 export { createTeardown } from './teardown.js'; export { clearView, sight, blend, accelerate } from './view.js';
+/** What plugs in at the front: every part of each, starting with the one that goes into the console. */
+export const EXTRAS = { controller: ['controller-plug', 'controller', 'controller-cable'], wavebird: ['wavebird-receiver', 'wavebird'], 'memory-card-a': ['memory-card-a'], 'memory-card-b': ['memory-card-b'] };
 /** From drive screw 2's hole to the storage hole on the side of the soldered mount. */
 export const STORED = [-0.6, 10.3, -24.8];
 
@@ -21,11 +24,12 @@ export const STORED = [-0.6, 10.3, -24.8];
  *   console, picoloader, parts: the contents of data/console.json, data/picoloader-parts.json and data/parts.json. picoloader is optional.
  *   revision: 'DOL-001', 'DOL-001-late', 'DOL-101' or 'DOL-002'.
  *   colour: 'indigo', 'black', 'platinum' or 'spice'.   mod: 'none', 'laserbear', 'solder' or 'solderless'.
+ *   extras: any of 'controller', 'wavebird', 'memory-card-a' and 'memory-card-b'. front: false leaves these out of the model for good, which builds much faster.
  *   adapters: any of 'sd2sp2', 'eth2sp1' and 'gbplayer'. With the last one the console stands higher: see lift.
  */
-export function createGameCube({ console: D, picoloader: P, parts: info, colour = 'indigo', mod = 'none', adapters = [], revision = 'DOL-001' }) {
+export function createGameCube({ console: D, picoloader: P, parts: info, colour = 'indigo', mod = 'none', adapters = [], extras = [], front = true, revision = 'DOL-001' }) {
   const M = materials(colour), root = new THREE.Group(); root.name = 'gamecube'; const parts = new Map(), home = new Map();
-  const built = { ...buildShell(D), ...buildShields(D), ...buildHeatsink(D), ...buildBoard(D), ...buildFan(D), ...buildRegulator(D), ...buildDrive(D), ...buildDisc(D), ...buildFront(D), ...buildAdapters(D), ...buildTray(), ...buildPliers() };
+  const built = { ...buildShell(D), ...buildShields(D), ...buildHeatsink(D), ...buildBoard(D), ...buildFan(D), ...buildRegulator(D), ...buildDrive(D), ...buildDisc(D), ...buildFront(D), ...buildAdapters(D), ...(front ? { ...buildControllers(D), ...buildCards(D) } : {}), ...buildTray(), ...buildPliers() };
   for (const p of Object.values(built)) root.add(p.build(M));
   const m = P && buildPicoLoader(D, P, M); if (m) { for (const p of Object.values(m.parts)) root.add(p.build(M)); for (const f of Object.values(m.flexes)) root.add(f); }
   // the ribbon to the front board follows the front panel wherever it goes
@@ -37,7 +41,7 @@ export function createGameCube({ console: D, picoloader: P, parts: info, colour 
   function updateRibbon() {
     root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert(), f = parts.get('front-panel'), b = parts.get('motherboard'), h = home.get('front-panel'), toRoot = (o, p, hp) => p.sub(hp).applyMatrix4(o.matrixWorld).applyMatrix4(inv), hb = home.get('motherboard');
     const a = toRoot(b, v(-1, 32.8, 55.3), hb), a2 = toRoot(b, v(-1, 42, 55.3), hb), c = toRoot(f, v(-1, 47.6, 61.2), h), c2 = toRoot(f, v(-1, 41, 60.4), h), d = a.distanceTo(c), slack = Math.max(0, 46 - d) * 0.5; a2.sub(a).setLength(6 + slack * 0.35).add(a); c2.sub(c).setLength(6 + slack * 0.35).add(c);
-    const q = new THREE.CubicBezierCurve3(a, a2, c2, c).getPoints(30).map(p => p.toArray()); rm.geometry.dispose(); rm.geometry = band(q, 13.4, 0.25); ends.geometry.dispose(); ends.geometry = band(q.slice(4, 27).map(p => [p[0] + 1.6, p[1], p[2]]), 1.2, 0.36); updateLead();
+    const q = new THREE.CubicBezierCurve3(a, a2, c2, c).getPoints(30).map(p => p.toArray()); rm.geometry.dispose(); rm.geometry = band(q, 13.4, 0.25); ends.geometry.dispose(); ends.geometry = band(q.slice(4, 27).map(p => [p[0] + 1.6, p[1], p[2]]), 1.2, 0.36); updateLead(); updateCord(); doors();
   }
   // the red and black lead from the power inlet bends to follow the fan assembly when that is moved aside
   const lead = new THREE.Group(), reds = [M.wireRed, M.wireBlack].map(m => { const o = new THREE.Mesh(new THREE.BufferGeometry(), m); o.name = `power-lead:${m.name}`; o.castShadow = o.receiveShadow = true; lead.add(o); return o; }); lead.name = lead.userData.part = 'power-lead'; root.add(lead); parts.set('power-lead', lead); home.set('power-lead', v(0, 0, 0)); let leadKey = '';
@@ -46,6 +50,17 @@ export function createGameCube({ console: D, picoloader: P, parts: info, colour 
     const pts = path.map((p, i) => { const r = v(...p); if (!moved || i > 5) return r; return r.sub(hf).applyMatrix4(m); }), use = moved ? [...pts.slice(0, 2), ...pts.slice(6)] : pts, side = (s) => use.map((p, i) => { const k = moved ? i / (use.length - 1) * (N - 1) : i, a = k < 5 ? [1, 0, 0] : [0, 0, 1]; return [p.x + a[0] * s, p.y, p.z + a[2] * s]; });
     reds.forEach((o, i) => { o.geometry.dispose(); o.geometry = wire(side(i ? 1 : -1 + 0.2), 0.7, 110); });
   }
+
+  // the controller's cable runs from its plug to its board, wherever they are. Controllers lie on the table, so they stay where they are when the console is raised or turned over
+  const cord = new THREE.Mesh(new THREE.BufferGeometry(), M.rubber), cable = new THREE.Group(), free = new Set(['controller', 'wavebird']); cord.name = 'controller-cable:rubber'; cord.castShadow = cord.receiveShadow = true; cable.name = cable.userData.part = 'controller-cable'; cable.add(cord); root.add(cable); parts.set('controller-cable', cable); home.set('controller-cable', v(0, 0, 0)); root.updateMatrixWorld(true);
+  const plugEnd = v(0, 0, 25.6), padEnd = front && parts.get('controller-board').worldToLocal(v(PADS.controller[0], 42.6, PADS.controller[1] - 40)); let cordKey = '';
+  function updateCord() { if (!front) return;
+    if (!cable.visible) return; const ends = ['controller-plug', 'controller-board'].map(id => parts.get(id)); ends.forEach(o => o.updateWorldMatrix(true, false)); root.updateWorldMatrix(true, false); const key = [...ends, root].map(o => o.matrixWorld.elements.map(n => n.toFixed(2)).join()).join(); if (key === cordKey) return; cordKey = key;
+    const [p, b] = ends, way = (o, d) => v(...d).transformDirection(o.matrixWorld), path = cordPath(plugEnd.clone().applyMatrix4(p.matrixWorld), way(p, [0, 0, 1]), padEnd.clone().applyMatrix4(b.matrixWorld), way(b, [0, 0, -1])), inv = root.matrixWorld.clone().invert(); cord.geometry.dispose(); cord.geometry = wire(path.map(q => v(...q).applyMatrix4(inv).toArray()), 1.9, 150);
+  }
+  const pin = () => { for (const id of front ? free : []) { const o = parts.get(id), { move, turn } = offsets.get(id) || { move: [0, 0, 0], turn: [0, 0, 0] }; putWorld(o, home.get(id).clone().add(v(...move)), new THREE.Quaternion().setFromEuler(new THREE.Euler(...turn.map(THREE.MathUtils.degToRad)))); } };
+  /** A card holds its door open, all the way until it is nearly out. */
+  const doors = () => { if (front) for (const [id, door] of Object.entries(CARDS)) { const o = parts.get(id), d = parts.get(door), far = o.position.distanceTo(home.get(id)); if (!o.visible) { if (d.userData.card) d.rotation.x = 0; d.userData.card = false; continue; } const k = Math.max(0, Math.min(1, (26 - far) / 9)); if (k > 0 || d.userData.card) d.rotation.x = Math.PI / 2 * k; d.userData.card = k > 0; } };
 
   // Things that only some versions of the console have. Taken out of the scene, not hidden, so nothing else can switch them back on.
   const some = []; root.traverse(o => { if (o.userData.rev) some.push([o, o.parent, (r) => o.userData.rev.includes(r)]); }); for (const [id, k] of [['port-av-digital', 'digital'], ['port-serial-2', 'serial2'], ['sd2sp2', 'serial2'], ['microsd', 'serial2']]) some.push([parts.get(id), parts.get(id).parent, (r) => D.revisions[r][k]]);
@@ -72,18 +87,24 @@ export function createGameCube({ console: D, picoloader: P, parts: info, colour 
     /** How far open the lid is, 0 to 1. The damper wheel turns with it. For natural movement, feed it swing() from src/lid.js. */
     lid(t) { const a = -t * LID.angle * Math.PI / 180; has('disc-lid').rotation.x = a; has('lid-damper').rotation.x = -a * (LID.arc + 1) / LID.wheel; },
     /** Take everything apart along the directions in parts.json. t is 0 to 1. */
-    explode(t) { api.fit(api.mod); for (const [id, o] of parts) { const e = info?.parts?.[id]?.explode; if (e) { api.place(id, { move: e.map(q => q * t) }); } } updateRibbon(); },
-    reset() { for (const id of parts.keys()) api.place(id); api.lid(0); api.flex({ fold: 1, route: 1 }); api.fit(api.mod); updateRibbon(); },
-    colour(name) { setCase(M, name); shade = name; for (const k in KITS) if (!kitShade[k]) setKit(M, k, name); },
-    /** The colour of the Game Boy Player or an adapter (a key of KITS): a name from its colours, or 'match' to follow the console, which is how each starts. */
-    kitColour(kit, name) { kitShade[kit] = name === 'match' ? null : name; setKit(M, kit, kitShade[kit] || shade); },
+    explode(t) { api.fit(api.mod); for (const [id, o] of parts) { const e = info?.parts?.[id]?.explode; if (e) { api.place(id, { move: e.map(q => q * t) }); } } pin(); updateRibbon(); },
+    reset() { for (const id of parts.keys()) api.place(id); api.lid(0); api.flex({ fold: 1, route: 1 }); api.fit(api.mod); pin(); updateRibbon(); },
+    colour(name) { setCase(M, name); shade = name; for (const k in KITS) if (!kitShade[k] && !KITS[k].own) setKit(M, k, name); },
+    /** The colour of anything that plugs in (a key of KITS): a name from its colours, or 'match' to follow the console, which is how each starts. Memory cards start grey. */
+    kitColour(kit, name) { kitShade[kit] = name === 'match' ? null : name; setKit(M, kit, kitShade[kit] || (KITS[kit].own ? '' : shade)); },
+    /** What is plugged in at the front: attach(['controller', 'memory-card-a']). Names are the keys of EXTRAS. */
+    attach(list = []) { api.extras = [...list]; for (const [id, ids] of Object.entries(EXTRAS)) for (const k of front ? ids : []) has(k).visible = list.includes(id); pin(); updateRibbon(); },
+    /** Controllers that lie in their usual place on the table. Taking one off this list lets it be moved. */
+    free, pin,
     /** How much higher the console stands because of what is under it, in mm. */
     get lift() { return Object.entries(ADAPTERS).reduce((n, [id, a]) => n + (a.lift && has(id).visible && api.exists(id) ? a.lift : 0), 0); },
+    /** The orange lights on the WaveBird and its receiver. */
+    waveLight(on) { M.padLight.emissiveIntensity = on ? 2.4 : 0; },
     light(on) { M.led.emissiveIntensity = on ? 2.4 : 0; M.lamp.emissiveIntensity = on ? 1.1 : 0; M.ledLink.emissiveIntensity = M.ledData.emissiveIntensity = on && has('network-cable').visible ? 2 : 0; }, picoLight(on) { M.ledGreen.emissiveIntensity = on ? 2.6 : 0; },
     /** Which adapters are plugged in underneath, in place of their covers: adapt(['sd2sp2', 'eth2sp1']). bare: without the card and the network cable. */
     adapt(list = [], { bare = false } = {}) { api.adapters = [...list]; for (const [id, a] of Object.entries(ADAPTERS)) { const on = list.includes(id) && api.exists(id); has(id).visible = on; has(a.extra).visible = on && !bare; has(a.cover).visible = !on; } api.stand(); },
     /** Stand the console on the table at the right height. */
-    stand(y = api.lift) { root.position.y = y; const low = y > 0; root.getObjectByName('lead').visible = !low; root.getObjectByName('lead-low').visible = low; },
+    stand(y = api.lift) { root.position.y = y; pin(); updateCord(); const low = y > 0; root.getObjectByName('lead').visible = !low; root.getObjectByName('lead-low').visible = low; },
     /** Which version of the mod is fitted. */
     fit(kind) { api.mod = kind; api.bend(kind === 'none' ? 0 : 1); for (const id of parts.keys()) { const k = info?.parts?.[id]?.mod; if (k) has(id).visible = k === kind; }
       // the mount spans drive screws 1 and 3 and takes the place of 2, which is stored in the mount, holds the module, or is left over
@@ -100,5 +121,5 @@ export function createGameCube({ console: D, picoloader: P, parts: info, colour 
     /** See through the case. */
     xray(on) { for (const k of ['shell', 'shellInner', 'front', 'button', 'button2', 'rearPlastic', 'door', 'handle', 'jewel']) { const q = M[k]; q.transparent = on; q.opacity = on ? 0.16 : 1; q.depthWrite = !on; q.needsUpdate = true; } },
   };
-  api.revise(revision); api.fit(mod); api.adapt(adapters); updateRibbon(); return api;
+  api.revise(revision); api.fit(mod); api.attach(extras); api.adapt(adapters); updateRibbon(); return api;
 }

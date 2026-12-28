@@ -9,7 +9,7 @@ npm install
 npm start
 ```
 
-Then open http://localhost:8767/viewer/. **Explore** lets you use the console and take it apart by hand: click buttons, the lid, covers and screws to work them, and double-click bigger parts to lift them out onto the table. It knows what has to come off first. Screws are sorted by kind into the lid of an LTT precision bit case, which works as a parts tray. Tick an adapter to swap it in for its port cover, or click **Show a Platinum with all three mods**. **Install guide** plays the install. Links work too: `#explore/heatsink`, `#guide/laserbear/11`.
+Then open http://localhost:8767/viewer/. **Explore** lets you use the console and take it apart by hand: click buttons, the lid, covers and screws to work them, and double-click bigger parts to lift them out onto the table. It knows what has to come off first. Screws are sorted by kind into the lid of an LTT precision bit case, which works as a parts tray. Plug a controller, a WaveBird or memory cards in at the front, press their buttons, and take the wired controller apart too. Tick an adapter to swap it in for its port cover, or click **Show a Platinum with all three mods**. **Install guide** plays the install. Links work too: `#explore/heatsink`, `#guide/laserbear/11`.
 
 | Command | What it does |
 |---|---|
@@ -37,6 +37,7 @@ gc.explode(0.5); gc.lid(1); gc.colour('spice'); gc.highlight(['port-drive']); gc
 gc.revise('DOL-101');                    // DOL-001, DOL-001-late, DOL-002 or DOL-101
 gc.place('drive', { move: [0, 80, 0] }); // mm and degrees from where it belongs
 gc.adapt(['sd2sp2', 'eth2sp1']);         // plugged in underneath, in place of their covers. 'gbplayer' as well
+gc.attach(['controller', 'memory-card-a']); // at the front. 'wavebird' and 'memory-card-b' as well
 gc.kitColour('gbplayer', 'black');       // 'sd2sp2', 'eth2sp1' and 'gbplayer' follow the console's colour until you set one. 'match' goes back
 gc.bend(1);                              // the flap in the top shield, bent to let the mod cable out
 gc.flex({ fold: 1, route: 0, out: 1 });  // the board follows the end of its cable
@@ -57,8 +58,8 @@ Units are millimetres. As you face the front, x is right, y is up from the table
 | `data/parts.json` | Name, description and take-apart direction of every part. Made by `tools/make-parts.mjs` |
 | `data/install.json` | The install guide. Made by `tools/make-guide.py` |
 | `data/picoloader-parts.json` | Exact cable, board and mount shapes from the PicoLoader design files |
-| `src/` | The model: `shell`, `front`, `board`, `shields`, `drive`, `power`, `picoloader`, `laserbear`, `adapters` (SD2SP2 and ETH2SP1), `gbplayer` (Game Boy Player and cartridge), `tray` (the screw tray and where each screw lies in it), `lid` (how the disc lid moves), `flex` (the bending cables), `procedure` (plays the guide), `teardown` (takes it apart by hand), `view` (finds clear camera views), `kit` (shape helpers), `index` (puts it together) |
-| `viewer/` | The web page |
+| `src/` | The model: `shell`, `front`, `board`, `shields`, `drive`, `power`, `picoloader`, `laserbear`, `adapters` (SD2SP2 and ETH2SP1), `gbplayer` (Game Boy Player and cartridge), `controller` (the wired controller, WaveBird and receiver), `padbody` (the shape of their case), `padinside` (what is inside the wired one), `memcard` (memory cards), `solid` (turns a shape given by a formula into triangles), `tray` (the screw tray and where each screw lies in it), `lid` (how the disc lid moves), `flex` (the bending cables), `procedure` (plays the guide), `teardown` (takes it apart by hand), `view` (finds clear camera views), `kit` (shape helpers), `index` (puts it together) |
+| `viewer/` | The web page. `sound.js` makes every sound and the music in the browser |
 | `references/SOURCES.md` | Every source, with links and dates. Local copies are in `references/raw/`, which git ignores because most are not ours to share |
 
 ## How accurate it is
@@ -66,10 +67,15 @@ Units are millimetres. As you face the front, x is right, y is up from the table
 - **Exact:** the two open-source PicoLoader cables, the open-source module and the printed mounts. They come straight from the design files.
 - **Published:** case size (150 x 161 x 110 mm) and chip and connector names.
 - **Measured from photos:** nearly everything else, and all of the Laser Bear kit and adapters. The adapters follow the outline of the covers they replace, and the rest of them is judged by eye from product photos. The lid's angle (50 degrees), depth and toothed arc come from a photo of an open console. Where the damper wheel sits, and the shape of the latch, are estimates. The Game Boy Player's outside is good to about 1.5 mm and its circuit board follows flat scans, but its inner shields and eject bar are judged by eye. The screw tray's outside size is published, and its compartments are scaled from shop photos. Heights and the back panel were solved by fitting a camera to teardown photos (`tools/measure/`). Expect errors of about 1 to 2 mm. Small hidden shapes, such as ribs under the board, are estimates.
+- **Controllers and memory cards:** measured from photos. The case, buttons and sticks are good to about 1 to 2 mm. The inside of the wired controller follows the photos in one teardown, so its parts are the right ones in the right places, but their sizes are judged by eye. The WaveBird is not modelled inside. How far the metal end of the plug goes in is an estimate.
 - **Simplified:** small components and copper tracks on the motherboard are there for looks and do not match the real circuit.
 - **Hardware versions** differ in sockets, back panel, label and board marking only. It is not confirmed whether the DOL-101 has its power regulator on the main board so the model shows the separate regulator in every version. Consoles without Serial Port 2 get a blank cover, which is inferred from a parts listing. The Panasonic Q is not modelled.
 
 Use calipers on a real console before you design anything that has to fit.
+
+## Sound
+
+Nintendo's start-up sound and menu music are copyrighted and this page is public, so none of them are used. Every sound and the music are original and made by the browser as they play. Anyone who has recordings from their own console can choose them under **Sound**. The files stay in that browser and are never uploaded.
 
 ## Licences
 

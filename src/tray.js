@@ -5,7 +5,7 @@ const V = (...a) => new THREE.Vector3(...a), DEG = Math.PI / 180, FLOOR = 2, X =
 /** Where the dividers are: across, then along. The wide compartment in the middle has none along it. */
 const ACROSS = [-47.7, -17.2, 15.6, 45.4], ALONG = [-15.6, 14.6];
 /** Which screws go where: the compartment as [x0, x1, z0, z1], columns, rows, and how far each one is turned from straight. */
-const HOLDS = { player: [ACROSS[0], ACROSS[1], ALONG[1], 44, 4, 2, 2], case: [ACROSS[1], ACROSS[2], -44, 44, 2, 2, 7], drive: [ACROSS[0], ACROSS[1], ...ALONG, 5, 2, 1], hidden: [-75, ACROSS[0], ...ALONG, 2, 2, 16], slot: [ACROSS[2], ACROSS[3], ...ALONG, 2, 2, 24], heatsink: [ACROSS[3], 75, ...ALONG, 6, 1, 0.8] };
+const HOLDS = { guard: [ACROSS[2], ACROSS[3], -44, ALONG[0], 2, 2, 8], controller: [ACROSS[2], ACROSS[3], ALONG[1], 44, 3, 2, 5], player: [ACROSS[0], ACROSS[1], ALONG[1], 44, 4, 2, 2], case: [ACROSS[1], ACROSS[2], -44, 44, 2, 2, 7], drive: [ACROSS[0], ACROSS[1], ...ALONG, 5, 2, 1], hidden: [-75, ACROSS[0], ...ALONG, 2, 2, 16], slot: [ACROSS[2], ACROSS[3], ...ALONG, 2, 2, 24], heatsink: [ACROSS[3], 75, ...ALONG, 6, 1, 0.8] };
 /** Where the tray stands on the table, in front of the console and clear of the front panel, and a good place to look at it from. */
 export const TRAY = { at: [0, 0, 210], view: { eye: [70, 215, 440], at: [0, 6, 196] } };
 
