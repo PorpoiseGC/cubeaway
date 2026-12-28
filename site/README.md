@@ -16,7 +16,7 @@ npx wrangler@4.177.0 dev --port 8790
 npx wrangler@4.177.0 deploy
 ```
 
-The first makes `dist/`. The second serves it at http://localhost:8790 the way Cloudflare will. The third publishes it, after a one-time `npx wrangler@4.177.0 login`. The build needs `npm install` and Chrome, which takes the share image and icons from the model. `--no-pictures` skips them.
+The first makes `dist/`. The second serves it at http://localhost:8790 the way Cloudflare will. The third publishes it, after a one-time `npx wrangler@4.177.0 login`. The build needs `npm install` and Chrome, which takes the share image and icons from the model. The icons leave out the lettering on the case. `--no-pictures` skips them.
 
 To go back to the version before, run `npx wrangler@4.177.0 rollback`.
 
