@@ -52,7 +52,7 @@ let page = lift(read(join(ROOT, 'viewer/index.html')));
 const swap = (what, pattern, text) => { const n = [...page.matchAll(new RegExp(pattern, 'g'))].length; if (n !== 1) fail(`expected one ${what} in viewer/index.html, found ${n}`); page = page.replace(pattern, () => text); };
 const map = JSON.stringify({ imports: Object.fromEntries(Object.entries(IMPORTS).map(([k, v]) => { const p = PACKAGES.find(p => v.startsWith(`${p}/`)); return [k, `./${libs[p]}${v.slice(p.length)}`]; })) });
 const esc = (s) => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
-const PERSON = { '@type': 'Person', name: 'Luke Towers', url: 'https://luketowers.ca', sameAs: ['https://www.linkedin.com/in/luketowers', 'https://github.com/LukeTowers'] };
+const PERSON = { '@type': 'Person', name: 'Luke Towers', url: 'https://luketowers.ca', sameAs: ['https://github.com/LukeTowers'] };
 const LD = { '@context': 'https://schema.org', '@type': 'WebApplication', name: NAME, url: `${SITE}/`, description: ABOUT, applicationCategory: 'EducationalApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript and WebGL', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'CAD' }, inLanguage: 'en', image: `${SITE}/share.jpg`, author: PERSON, creator: PERSON };
 const meta = (o) => Object.entries(o).map(([k, v]) => `<meta ${k.startsWith('og:') ? 'property' : 'name'}="${k}" content="${esc(String(v))}">`).join('\n'), CARD = `${SITE}/share.jpg?v=${app.slice(4)}`;
 swap('title', /<title>[^<]*<\/title>/, `<title>${TITLE}</title>\n<link rel="canonical" href="${SITE}/">\n${meta({ description: ABOUT, author: 'Luke Towers', 'application-name': NAME, robots: 'index, follow, max-image-preview:large', 'mobile-web-app-capable': 'yes', 'apple-mobile-web-app-capable': 'yes', 'apple-mobile-web-app-title': SHORT, 'apple-mobile-web-app-status-bar-style': 'default', 'og:type': 'website', 'og:site_name': NAME, 'og:locale': 'en_CA', 'og:url': `${SITE}/`, 'og:title': TITLE, 'og:description': ABOUT, ...(pictures ? { 'og:image': CARD, 'og:image:type': 'image/jpeg', 'og:image:width': 1200, 'og:image:height': 630, 'og:image:alt': 'A 3D model of an indigo GameCube, partly taken apart', 'twitter:card': 'summary_large_image', 'twitter:image': CARD } : {}), 'twitter:title': TITLE, 'twitter:description': ABOUT })}\n<script type="application/ld+json">${JSON.stringify(LD).replaceAll('<', '\\u003c')}</script>`);
@@ -65,7 +65,7 @@ swap('viewer script', /<script type="module" src="viewer\.js"><\/script>/, ''); 
 swap('</aside>', /<\/aside>/, `  <footer id="about">
     <h1>${NAME}</h1>
     <p>Take a GameCube apart in your browser, then follow a PicoLoader install step by step.</p>
-    <p>Made by <a href="https://luketowers.ca">Luke Towers</a>. <a href="https://www.linkedin.com/in/luketowers">Connect on LinkedIn</a></p>
+    <p>Made by <a href="https://luketowers.ca">Luke Towers</a></p>
     <div class="links"><button type="button" id="install" hidden>Install the app</button><button type="button" id="intro">Replay the intro</button></div>
     <p id="how" hidden>Tap the Share button in Safari, then Add to Home Screen. It works offline after that.</p>
     <p class="small">Unofficial fan project. Not made, approved or supported by Nintendo or Laser Bear. <a href="./credits">Credits, licences and privacy</a></p>
