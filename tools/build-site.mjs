@@ -54,9 +54,10 @@ write('index.html', page);
 
 // ---- headers ----
 // Library folders carry their version in the name, so they can be kept forever. Everything else is checked with the server each visit, which costs little and means a new version shows up at once.
+// Cloudflare adds its Web Analytics script to the pages by itself. It is the only outside script allowed, and it reports back to this site's own address.
 const hash = createHash('sha256').update(map).digest('base64');
 write('_headers', `/*
-  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-${hash}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-${hash}' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
