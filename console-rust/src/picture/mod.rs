@@ -16,7 +16,12 @@ use words::*;
 pub fn draw(explorer: &Explorer) {
     wide_screen(explorer.settings.wide);
     if explorer.mode == Mode::Intro {
-        return intro::draw(explorer);
+        if explorer.shows_console() {
+            console::draw(explorer);
+        } else {
+            intro::ground(explorer);
+        }
+        return intro::front(explorer);
     }
     console::draw(explorer);
     let has_controller = connected() || explorer.still;
@@ -34,7 +39,7 @@ pub fn draw(explorer: &Explorer) {
         panel::hints(explorer);
     }
     if explorer.intro.veil > 0.0 {
-        intro::draw(explorer);
+        intro::front(explorer);
     } else if explorer.pointing {
         pointer(explorer.pointer_on_page());
     }

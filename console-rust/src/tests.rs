@@ -40,14 +40,20 @@ fn squeeze(left: f32, right: f32, updates: u32) {
     pull_triggers(0, 0);
 }
 
-it!("begins with eight knocks and a chord", {
+it!("begins with eight knocks, a chord, and a console that opens and claps shut", {
     start(Explorer::default());
-    let mut heard = Vec::new();
+    let clap = Effect::End as usize;
+    let (mut heard, mut widest, mut updates) = (Vec::new(), 0.0f32, 0);
     while explorer().mode == Mode::Intro {
         wait(1);
-        heard.extend((0..9).filter(|effect| explorer().signals.effects >> effect & 1 == 1));
+        updates += 1;
+        widest = widest.max(explorer().machine.apart);
+        heard.extend((0..32).filter(|effect| explorer().signals.effects >> effect & 1 == 1));
     }
-    expect(heard).to_be(vec![0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(heard).to_be(vec![0, 1, 2, 3, 4, 5, 6, 7, 8, clap]);
+    expect(updates > 260 && updates < 275).to_be(true);
+    expect(widest > 0.29 && widest < 0.31).to_be(true);
+    expect((explorer().machine.apart, explorer().intro.squash)).to_be((0.0, 0.0));
     expect(explorer().intro.veil).to_be_above(0.9);
     wait(30);
     expect(explorer().intro.veil).to_be(0.0);
@@ -60,6 +66,23 @@ it!("skips the intro with any button, which does nothing else", {
     wait(42);
     expect(explorer().mode).to_be(Mode::View);
     expect(explorer().machine.lid.open).to_be(false);
+});
+
+it!("skips the end of the intro at any moment, and nothing jumps", {
+    for after in (153..270).step_by(6) {
+        start(Explorer::default());
+        wait(after);
+        hold(A);
+        for _ in 0..47 {
+            let open = explorer().machine.apart;
+            wait(1);
+            expect((explorer().machine.apart - open).abs()).to_be_below(0.04);
+        }
+        release(A);
+        expect(explorer().mode).to_be(Mode::View);
+        expect(explorer().machine.apart).to_be(0.0);
+        expect(explorer().machine.lid.open).to_be(false);
+    }
 });
 
 it!("opens and shuts the lid", {

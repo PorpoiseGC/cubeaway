@@ -1,4 +1,5 @@
 //! The background: a glow in the colour of the case, and a floor of tiles like those of the intro. It is drawn after the console, so what is covered costs nothing.
+use super::intro::ground;
 use crate::explorer::*;
 use porpoise::prelude::*;
 
@@ -14,8 +15,13 @@ const TILES: [Colour; 4] = [rgb(176, 168, 255), rgb(140, 190, 230), rgb(214, 222
 const SHADOW: Colour = rgb(8, 8, 14);
 
 pub fn draw_backdrop(explorer: &Explorer) {
-    behind(|| glow(explorer));
-    floor(explorer);
+    if explorer.mode != Mode::Intro {
+        behind(|| glow(explorer));
+        floor(explorer);
+    }
+    if explorer.intro.veil > 0.0 {
+        behind(|| ground(explorer));
+    }
 }
 
 /// Only the corners of a net are worked out, so it costs no more than a plain picture.

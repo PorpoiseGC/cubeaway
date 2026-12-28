@@ -169,16 +169,15 @@ impl Machine {
         if self.power && self.blink == 0.0 { scheme.lit } else { scheme.dark }
     }
 
-    pub fn body(&self, part: usize, detail: usize) -> Option<Model> {
-        if PARTS[part].shape.bends.is_none() {
-            return PARTS[part].shape.body[detail].copied();
-        }
-        let (_, [near, far]) = self.bends.iter().find(|(number, _)| *number == part)?;
-        Some(if matches!(detail, NEAR | CLOSE) { near.model() } else { far.model() })
+    pub fn body(&self, part: usize, detail: usize) -> impl Iterator<Item = Model> {
+        let cable = self.bends.iter().find(|(number, _)| *number == part);
+        let bent =
+            cable.map(|(_, [near, far])| if matches!(detail, NEAR | CLOSE) { near.model() } else { far.model() });
+        bent.into_iter().chain(PARTS[part].shape.body.models(detail)) // a cable has only the first, and all others only the second
     }
 
-    pub fn case(&self, part: usize, detail: usize) -> Option<Model> {
-        PARTS[part].shape.case[detail].copied()
+    pub fn case(&self, part: usize, detail: usize) -> impl Iterator<Item = Model> {
+        PARTS[part].shape.case.models(detail)
     }
 
     /// The ball around a part and everything on it.

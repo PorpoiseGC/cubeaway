@@ -87,11 +87,11 @@ pub fn button(x: f32, y: f32, name: &str, solid: f32) -> f32 {
 }
 
 /// A button and what it does.
-pub fn hint(x: f32, y: f32, name: &str, what: &str) -> f32 {
-    small(button(x, y, name, 1.0), y + 1.0, LIGHT, what) + 20.0
+pub fn hint(x: f32, y: f32, name: &str, what: &str, solid: f32) -> f32 {
+    small(button(x, y, name, solid), y + 1.0, LIGHT.fade(solid), what) + 20.0
 }
 
 /// A whole row of them, at the bottom.
-pub fn hint_row(hints: &[(&str, &str)]) {
-    hints.iter().fold(margin(), |x, (name, what)| hint(x, HINTS, name, what));
+pub fn hint_row(hints: &[(&str, &str)], solid: f32) {
+    hints.iter().fold(margin(), |x, (name, what)| hint(x, HINTS, name, what, solid));
 }

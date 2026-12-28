@@ -1,5 +1,5 @@
 //! The console, part by part, each with just enough detail.
-use super::backdrop::draw_backdrop;
+use super::{backdrop::draw_backdrop, intro::tiles};
 use crate::{
     PARTS, STUDIO,
     behaviour::tree::Node,
@@ -28,11 +28,11 @@ pub fn draw(explorer: &Explorer) {
 }
 
 /// What moves by itself, in about as many pixels.
-fn movements(explorer: &Explorer) -> [f32; 25] {
+fn movements(explorer: &Explorer) -> [f32; 28] {
     let machine = &explorer.machine;
     let has_controllers = machine.known.controllers != [None; 2];
-    let mut all = [0.0; 25];
-    all[..7].copy_from_slice(&[
+    let mut all = [0.0; 28];
+    all[..10].copy_from_slice(&[
         machine.apart * 500.0,
         machine.lid.at * 160.0,
         explorer.alone * 200.0,
@@ -40,10 +40,13 @@ fn movements(explorer: &Explorer) -> [f32; 25] {
         machine.pushed[0] * 6.0,
         machine.pushed[1] * 6.0,
         machine.disc_in * 120.0,
+        explorer.intro.squash * 100.0,
+        explorer.intro.veil * 6.0,
+        tiles(&explorer.intro) * 6.0,
     ]);
     let plugs = machine.plugged.iter().map(|plugged| plugged * 250.0);
     let hands = machine.hands.iter().map(|hand| if has_controllers { hand * 5.0 } else { 0.0 });
-    all[7..].iter_mut().zip(plugs.chain(hands)).for_each(|(slot, moved)| *slot = moved);
+    all[10..].iter_mut().zip(plugs.chain(hands)).for_each(|(slot, moved)| *slot = moved);
     all
 }
 
@@ -223,9 +226,11 @@ impl Painter<'_> {
         self.paint(seen, self.explorer.machine.case(seen.part, seen.case), &look);
     }
 
-    fn paint(&self, seen: &Seen, model: Option<Model>, look: &impl Fn(Model) -> Model) {
-        if let Some(model) = model {
-            look(model.colours(self.colours).room(&STUDIO).glossy()).draw_on(self.explorer.machine.place(seen.part));
+    fn paint(&self, seen: &Seen, models: impl Iterator<Item = Model>, look: &impl Fn(Model) -> Model) {
+        let (place, squash) = (self.explorer.machine.place(seen.part), self.explorer.intro.squash);
+        let squashed = Matrix::STILL.stretched(porpoise::prelude::place(1.0 + squash, 1.0 - squash, 1.0 + squash));
+        for model in models {
+            look(model.colours(self.colours).room(&STUDIO).glossy()).draw_on(&squashed.after(place));
         }
     }
 }

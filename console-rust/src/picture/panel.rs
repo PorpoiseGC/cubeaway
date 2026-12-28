@@ -6,7 +6,7 @@ use porpoise::prelude::*;
 pub fn draw(explorer: &Explorer) {
     let up = explorer.panel;
     if up < 0.02 {
-        return gradient(0, 400, page_width(), 80, CLEAR, PANEL.fade(0.8));
+        return gradient(0, 400, page_width(), 80, CLEAR, PANEL.fade(0.8 * explorer.intro.words()));
     }
     let Some(part) = explorer.chosen.or(explorer.last).map(|part| &PARTS[part]) else { return };
     let (left, room, line) = (margin(), page_width() - 2.0 * margin(), LINE + 1.0);
@@ -44,7 +44,7 @@ pub fn hints(explorer: &Explorer) {
         let opens = if line.is_open { "Close" } else { "Open" };
         hints.push(("A", if matches!(line.node, Node::Part(_)) { "Go to it" } else { opens }));
         hints.extend([("pad", "Move and open"), ("B", "Back")]);
-        return hint_row(&hints);
+        return hint_row(&hints, explorer.intro.words());
     }
     let a = action.map(|action| ("A", action));
     if explorer.mode == Mode::InHand {
@@ -65,5 +65,5 @@ pub fn hints(explorer: &Explorer) {
         hints.push(if explorer.machine.apart < 1.0 { ("R", "Pull apart") } else { ("L", "Put together") });
         hints.extend([("pad", "Parts"), ("START", "Menu")]);
     }
-    hint_row(&hints);
+    hint_row(&hints, explorer.intro.words());
 }

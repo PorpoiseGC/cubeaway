@@ -19,7 +19,7 @@ pub fn draw(explorer: &Explorer) {
         draw_row(explorer, *row, x, TOP + 46.0 + i as f32 * 35.0);
     }
     let what = if explorer.value(explorer.row).is_some() { "Change" } else { "Choose" };
-    hint_row(&[("A", what), ("B", "Back")]);
+    hint_row(&[("A", what), ("B", "Back")], 1.0);
 }
 
 /// The names of the pages, with the triggers that turn to them at the ends.

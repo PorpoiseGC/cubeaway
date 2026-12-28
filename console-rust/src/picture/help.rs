@@ -25,5 +25,5 @@ pub fn draw() {
         button(left + 14.0, y - 1.0, name, 1.0);
         small(left + 64.0, y, LIGHT, what);
     }
-    hint_row(&[("B", "Back")]);
+    hint_row(&[("B", "Back")], 1.0);
 }

@@ -39,7 +39,7 @@ porpoise dev
 
 ## How it works
 
-This is the largest sample, and on the screen it still has its first name, GameCube Explorer. The same console can also be explored [in your browser](https://gamecube.guide/explore/).
+This is the largest sample. The same console can also be explored [in your browser](https://gamecube.guide/explore/).
 
 **Every part knows two places.** One is where it belongs, and the other is where it goes when the console is apart. `apart` runs from 0 to 1, and the part is somewhere between the two. A part can be fixed to another one, and then it moves with it.
 
@@ -61,7 +61,7 @@ let apart = (before + force * STEP * 0.75).clamp(0.0, 1.0);
 seen.sort_by(|a, b| a.distance.total_cmp(&b.distance));
 ```
 
-**Far away, a part has a simpler shape.** Each comes in up to five versions. The program takes the simplest one whose mistakes are smaller than about half a dot on the screen. While the console is whole, it uses shapes that have only the outside.
+**Far away, a part has a simpler shape.** Each comes in up to five versions. The program takes the simplest one whose mistakes are smaller than about half a dot on the screen. While the console is whole, it leaves out the triangles inside that nobody can see. Every triangle is stored once, so the program stays small enough to start from an SD card.
 
 **The controller on the table copies yours.** Plug one in from the menu, and its buttons, sticks and triggers move with your own.
 
@@ -69,7 +69,7 @@ seen.sort_by(|a, b| a.distance.total_cmp(&b.distance));
 
 ## How it is tested
 
-The [first version](../console) of this program was written in C, and its pictures are the ones this version must match: 15 views and 4 screens. Tests go through every part, and check that the camera never ends up inside the console. Nine views have a limit for how much the chip may have to draw.
+The [first version](../console) of this program was written in C, and its pictures are the ones this version must match: 17 views and 4 screens. Tests go through every part, and check that the camera never ends up inside the console. Eleven views have a limit for how much the chip may have to draw. One of them, with everything plugged in, is over its limit by 4 to 7 % since the shapes got more detail.
 
 ## Try this
 
@@ -83,4 +83,4 @@ Like all of Cubeaway, it is under the [GPL, version 2](../LICENSE) only, because
 
 ## What is not checked
 
-It has not run on a real GameCube, so its speed there is not known. The program is too large for a memory card and needs an SD card.
+It has not run on a real GameCube, so its speed there is not known. The program is too large for a memory card and needs an SD card. [Swiss](https://github.com/emukidid/swiss-gc) can start a program of about 16.7 MB at most, and this one is 15.6 MB.

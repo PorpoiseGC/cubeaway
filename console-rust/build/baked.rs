@@ -1,5 +1,6 @@
 //! Reads the baked file. Everything in it is big-endian, and offsets count from its start. The first explorer describes it in `source/model.h`.
 use porpoise_build::Triangle;
+use std::collections::HashMap;
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
@@ -10,7 +11,7 @@ const MESH_BYTES: usize = (12 + DETAILS * (2 + BATCHES * 5)) * 4;
 const PART_BYTES: usize = 19 * 4;
 const PIECE_BYTES: usize = 52;
 
-/// How much detail. `Outside` and `Close` are what can be seen of `Far` and `Near` while the console is whole.
+/// How much detail. `Outside` and `Close` are what can be seen of `Far` and `Near` while the console is whole. The file has those triangles twice, and the program only once: see `Baked::rest`.
 #[derive(Clone, Copy, Debug)]
 pub enum Detail {
     Near = 0,
@@ -21,6 +22,15 @@ pub enum Detail {
 }
 
 impl Detail {
+    /// The part of it that can be seen while the console is whole.
+    fn outside(self) -> Option<Detail> {
+        match self {
+            Detail::Near => Some(Detail::Close),
+            Detail::Far => Some(Detail::Outside),
+            _ => None,
+        }
+    }
+
     pub const ALL: [Detail; 5] = [Detail::Near, Detail::Far, Detail::Outside, Detail::Coarse, Detail::Close];
 }
 
@@ -163,6 +173,27 @@ impl Baked {
         Ok(out)
     }
 
+    /// What `Near` has and `Close` has not, or the same for `Far` and `Outside`. Together they are the whole shape.
+    pub fn rest(&self, mesh: &Mesh, detail: Detail, batch: Batch) -> Result<Vec<Triangle>> {
+        let mut rest = self.triangles(mesh, detail, batch, 0)?;
+        let Some(outside) = detail.outside() else { return Ok(rest) };
+        let mut known: HashMap<_, usize> = HashMap::new();
+        for triangle in self.triangles(mesh, outside, batch, 0)? {
+            *known.entry(bits(&triangle)).or_default() += 1;
+        }
+        rest.retain(|triangle| match known.get_mut(&bits(triangle)) {
+            Some(left) if *left > 0 => {
+                *left -= 1;
+                false
+            }
+            _ => true,
+        });
+        if known.values().any(|left| *left > 0) {
+            return Err("something can be seen from outside that the whole shape does not have".into());
+        }
+        Ok(rest)
+    }
+
     /// Strips and single triangles, as the graphics chip reads them.
     fn commands(
         &self, mut at: usize, end: usize, mesh: &Mesh, tables: (usize, usize), out: &mut Vec<Triangle>,
@@ -218,6 +249,18 @@ impl Baked {
     fn words(&self, at: usize) -> String {
         self.file[at..].iter().take_while(|byte| **byte != 0).map(|byte| *byte as char).collect()
     }
+}
+
+/// The same number for the same triangle, whichever corner it starts with.
+fn bits(triangle: &Triangle) -> ([[u32; 6]; 3], u8) {
+    let corner = |i: usize| {
+        let ([x, y, z], [a, b, c]) = (triangle.places[i], triangle.normals[i]);
+        [x, y, z, a, b, c].map(f32::to_bits)
+    };
+    let mut corners = [corner(0), corner(1), corner(2)];
+    let first = (0..3).min_by_key(|i| corners[*i]).expect("it has three");
+    corners.rotate_left(first);
+    (corners, triangle.colour)
 }
 
 #[derive(Clone, Copy)]

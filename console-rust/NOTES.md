@@ -6,13 +6,15 @@ Turn a GameCube, open its lid, see through its case and take it apart. The first
 
 - **Pictures.** The 15 views and the 4 screens of the first explorer are the approved pictures here. 15 of those 19 passed gcdev's comparison without a change. Four (`open`, `plugged`, `reveal`, `xray`) differed in 0.07 to 0.24 % of the dots, all at edges, and were approved again after a look side by side. The cause is rounding: Porpoise keeps places in other steps than the first explorer did.
 - **The newer model.** On 2026-12-28 the shapes in `../console/data` were made again from the newest model. 16 pictures here were renewed after a look at each. They differ from the C version's approved ones in at most 0.24 % of the dots.
+- **The intro.** It has the C version's name and its newer end: the sides of the cube come away, and the console inside opens and claps shut. The four views of it (`roll`, `reveal`, `away`, `opened`) differ from the C version's in at most 235 dots, all at edges.
 - **Sound.** Porpoise's mixer gave the same 5.8 million samples as the first explorer's, one for one, with the music, all 28 effects and a change of volume. The fan was silent in that comparison, because it starts one block of sound later here.
 - **Behaviour.** The tests in `src/tests.rs` ask for what the first explorer's tests asked for.
-- **Cost.** `gcdev.toml` has the first explorer's own budgets for nine views, and all nine pass in Dolphin.
+- **Cost.** `gcdev.toml` has the first explorer's own budgets for eleven views. Ten pass in Dolphin. `plugged` is over since the newer model: 43,715 triangles of 42,000, and 104,865 corners of 98,000.
 
 ## Different
 
-- The intro is still the first one. The C version has a newer one, in which the cube comes away and shows the console.
+- Each triangle is stored once. The C version keeps the shapes for the outside beside the full ones. Here the outside is one list and the rest another, and the full shape is both. That saves 2.4 MB, so the release is 15,617,216 bytes and Swiss has room for it, which ends at about 16,744,000.
+- The console shuts, and the sides of the cube fade, with a square and not with a power of 2.2, because Porpoise has no powers.
 - An effect that begins while all voices are busy is left out. The first explorer cut off the oldest one.
 - There is no message for a damaged model, because the model is part of the program.
 

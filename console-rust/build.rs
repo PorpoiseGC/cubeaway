@@ -7,7 +7,7 @@ mod pictures;
 mod sounds;
 
 use baked::{Baked, Batch, Detail, Mesh};
-use porpoise_build::{Assets, Geometry};
+use porpoise_build::{Assets, Geometry, Triangle};
 use std::{fmt::Write, fs, path::Path};
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
@@ -65,23 +65,30 @@ fn write_console(baked: &Baked, assets: &mut Assets) -> Result<()> {
     Ok(())
 }
 
+/// A triangle that is only a point, so nobody sees it. With it, all models of a mesh round their corners the same way, and no gap opens where two of them meet.
+fn size_of(mesh: &Mesh) -> Triangle {
+    let corner = std::array::from_fn(|i| mesh.middle[i].abs() + mesh.half[i]);
+    Triangle { places: [corner; 3], normals: [[0.0; 3]; 3], uvs: [[0.0; 2]; 3], colour: 0 }
+}
+
 /// Writes the models of one mesh, and returns the code that names them.
 fn write_mesh(baked: &Baked, assets: &mut Assets, number: usize, mesh: &Mesh) -> Result<String> {
     let shape = |triangles| Geometry { triangles, colours: baked.colours[0].clone() };
     let mut code = String::from("crate::parts::Shape { ");
     for (field, batch) in [("body", Batch::Body), ("case", Batch::Case)] {
-        write!(code, "{field}: [")?;
+        write!(code, "{field}: crate::parts::Details([")?;
         for detail in Detail::ALL {
             let name = format!("MESH_{number}_{detail:?}_{batch:?}").to_uppercase();
-            let triangles = baked.triangles(mesh, detail, batch, 0)?;
-            if triangles.is_empty() || mesh.bends {
+            let mut triangles = if mesh.bends { vec![] } else { baked.rest(mesh, detail, batch)? };
+            if triangles.is_empty() {
                 code.push_str("None, ");
             } else {
+                triangles.push(size_of(mesh));
                 assets.model(&name, shape(triangles))?;
                 write!(code, "Some(&{name}), ")?;
             }
         }
-        code.push_str("], ");
+        code.push_str("]), ");
     }
     if mesh.bends {
         code.push_str("bends: Some([");

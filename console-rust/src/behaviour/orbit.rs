@@ -15,6 +15,8 @@ pub struct Orbit {
 }
 
 impl Orbit {
+    /// The intro sees the console from the corner, like the cube, and from so far that it stands where the cube stood and is as big.
+    const INTRO: Orbit = Orbit { yaw: 45.0, pitch: 32.0, distance: 850.0, at: Place { x: 0.0, y: 20.0, z: 0.0 } };
     pub const START: Orbit = Orbit { yaw: 28.648, pitch: 29.794, distance: 0.0, at: Place { x: 0.0, y: 0.0, z: 0.0 } };
 
     /// From what it looks at to the eye.
@@ -100,11 +102,13 @@ impl Explorer {
         if !looking {
             goal.keep_outside(&self.machine);
         }
-        if self.still && self.alone == looking as u8 as f32 {
+        if self.mode == Mode::Intro {
+            self.eye = Orbit::INTRO;
+        } else if self.still && self.alone == looking as u8 as f32 {
             self.eye = goal;
             self.panel = (self.chosen.is_some() && self.is_free()) as u8 as f32;
             self.side = (self.mode_below() == Mode::Tree) as u8 as f32;
-        } else if self.mode != Mode::Intro {
+        } else {
             self.eye.follow(&goal);
             if !looking && self.alone < 0.01 {
                 self.eye.keep_outside(&self.machine);

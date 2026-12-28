@@ -26,8 +26,8 @@ pub struct Part {
 
 /// The models of a part, for each amount of detail. The case is apart from the rest, so that one can see through it.
 pub struct Shape {
-    pub body: [Option<&'static Model>; 5],
-    pub case: [Option<&'static Model>; 5],
+    pub body: Details,
+    pub case: Details,
     /// Cables change shape. These have much and little detail.
     pub bends: Option<[&'static Poses; 2]>,
     pub middle: [f32; 3],
@@ -35,7 +35,22 @@ pub struct Shape {
     pub half: [f32; 3],
 }
 
-/// The places in the lists of `Shape`. `OUTSIDE` and `CLOSE` are what can be seen of `FAR` and `NEAR` while the console is whole.
+/// `NEAR` and `FAR` have only what `CLOSE` and `OUTSIDE` do not: every triangle is in the program once.
+pub struct Details(pub [Option<&'static Model>; 5]);
+
+impl Details {
+    /// All models that make up this much detail. What can be seen from outside comes first, because it hides the rest.
+    pub fn models(&self, detail: usize) -> impl Iterator<Item = Model> {
+        let outside = match detail {
+            NEAR => self.0[CLOSE],
+            FAR => self.0[OUTSIDE],
+            _ => None,
+        };
+        outside.into_iter().chain(self.0[detail]).copied()
+    }
+}
+
+/// The places in the lists of `Details`. `OUTSIDE` and `CLOSE` are what can be seen of `FAR` and `NEAR` while the console is whole.
 pub const NEAR: usize = 0;
 pub const FAR: usize = 1;
 pub const OUTSIDE: usize = 2;

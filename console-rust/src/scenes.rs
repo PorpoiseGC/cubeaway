@@ -1,7 +1,7 @@
 //! Still pictures that must be the same every time: goes straight to a view, with nothing moving by itself. A script asks for one by name.
 use crate::{
     behaviour::{
-        intro::{ROLL, ROLLS},
+        intro::{OPENED, REVEAL, ROLL, ROLLS},
         tree::Node,
     },
     explorer::*,
@@ -34,10 +34,14 @@ pub fn set(explorer: &mut Explorer, name: &str) {
             e.start_intro();
             e.intro.time = 4.7 * ROLL;
         }
-        "reveal" => {
+        "reveal" | "away" | "opened" => {
             e.start_intro();
             e.intro.time = ROLLS as f32 * ROLL + 0.1;
-            e.intro.ending = 0.5;
+            e.intro.ending = match name {
+                "reveal" => 0.5,
+                "away" => REVEAL + 0.2,
+                _ => OPENED + 0.1,
+            };
         }
         "below" => {
             e.machine.configure(ADAPTERS | PICOLOADER);

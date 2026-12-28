@@ -68,3 +68,17 @@ vertices = 1200
 triangles = 32000
 corners = 70000
 sound_late = 0
+
+[budget.away]
+overdraw = 4.5
+vertices = 1200
+triangles = 36000
+corners = 85000
+sound_late = 0
+
+[budget.opened]
+overdraw = 3.5
+vertices = 1200
+triangles = 36000
+corners = 85000
+sound_late = 0

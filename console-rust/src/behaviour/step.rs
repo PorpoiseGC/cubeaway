@@ -206,7 +206,7 @@ impl Explorer {
                 break;
             }
             let case = self.machine.case(part, COARSE).filter(|_| !self.see_through);
-            for model in self.machine.body(part, COARSE).into_iter().chain(case) {
+            for model in self.machine.body(part, COARSE).chain(case) {
                 if let Some(distance) = model.hit_on(self.machine.place(part), ray).filter(|far| *far < nearest) {
                     (nearest, found) = (distance, Some(part));
                 }
