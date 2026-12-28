@@ -25,7 +25,8 @@ art.name = 'disc:art'; art.position.y = 1.24; art.receiveShadow = true; art.user
 // ---- the motor. As on the console, it runs with the power on and the lid shut, and stops when the lid opens ----
 const TOP = 14; let speed = 0, running = false, open = 0;
 const wanted = () => !calm && !$('explore').hidden && $('power').checked && $('disc').checked && open < 0.02 ? TOP : 0;
-function wake() { if (running || !wanted()) return; running = true; stage.tasks.add((dt) => { const to = wanted(); speed = to > speed ? Math.min(to, speed + dt * 9) : Math.max(to, speed - dt * 7); art.rotation.y -= speed * dt; if (!speed && !to) return running = false; }); }
+// It keeps its own time and stays out of stage.tasks, because the viewer waits for those to finish before it builds the controllers and cards.
+function wake() { if (running || !wanted()) return; running = true; let last = performance.now(); requestAnimationFrame(function turn(now) { const dt = Math.min(0.05, Math.max(0, now - last) / 1000), to = wanted(); last = now; speed = to > speed ? Math.min(to, speed + dt * 9) : Math.max(to, speed - dt * 7); art.rotation.y -= speed * dt; stage.draw(); if (speed || to) requestAnimationFrame(turn); else running = false; }); }
 
 // ---- the lid. Its pieces get materials of their own, so it can turn clear while the case stays solid ----
 const M = gc.materials, lid = gc.parts.get('disc-lid'), CLEAR = { shell: 0.13, jewel: 0.1, label: 0.2, ink: 0.09, inkGrey: 0.09, emboss: 0.15 }, own = {}, pieces = [];
