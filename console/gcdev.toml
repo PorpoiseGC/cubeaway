@@ -136,3 +136,5 @@ description = "Turn, open and pull apart a GameCube, part by part."
 category = "utilities"      # games, emulators, utilities, demos or media
 license = "GPL-2.0-only"
 repository = "PorpoiseGC/cubeaway"
+banner = "art/cubeaway-banner.png"
+icon = "art/cubeaway-icon.png"

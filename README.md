@@ -1,8 +1,15 @@
-# Cubeaway
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/lockup-dark.svg">
+  <img src="docs/lockup-light.svg" height="72" alt="Cubeaway">
+</picture>
 
-Take a GameCube apart without a screwdriver. Cubeaway is a 3D GameCube you can turn, open and pull apart, piece by piece. It runs in a browser, and on a GameCube.
+# Take a GameCube apart without a screwdriver
+
+Cubeaway is a 3D GameCube you can turn, open and pull apart, piece by piece. It runs in a browser, and on a GameCube.
 
 **[Take it apart at gamecube.guide](https://gamecube.guide/explore/)**
+
+<a href="https://gamecube.guide/explore/"><img src="docs/apart.webp" width="420" alt="A purple GameCube coming apart: the lid with the disc, the case, the drive, the motherboard and the front panel, one above the other"></a>
 
 | Folder | Contents |
 |---|---|

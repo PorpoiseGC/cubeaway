@@ -82,7 +82,7 @@ About 307,000 of the pixels in the last column are one more full screen, for smo
 
 The background is a soft glow in the colour of the case, which costs no more than a plain one, and a floor of tiles. The floor adds about 200,000 pixels to the normal view.
 
-Swiss can start a program of about 16.7 MB at most, and needs it in main memory in one piece first. This one is 16.0 MB, so new shapes must make room for themselves. What can be seen from outside shares its table of points with the fuller version, which saves about half a megabyte.
+Swiss can start a program of about 16.7 MB at most, and needs it in main memory in one piece first. This one is 15.1 MB, so new shapes must make room for themselves. What can be seen from outside is stored only once: the fuller version begins with it and goes on with what is hidden, which saves about 2 MB.
 
 ## If it cannot start
 
