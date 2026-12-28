@@ -54,7 +54,12 @@ export function ext(plane, pts, a, b, { holes = [], bevel = 0, crease = 32 } = {
   sh.holes = holes.map(h => new THREE.Path(h.map(p => new THREE.Vector2(...f(p)))));
   const g = new THREE.ExtrudeGeometry(sh, { depth: b - a - 2 * bevel, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 2, curveSegments: 1 });
   g.translate(0, 0, a + bevel); if (plane === 'y') g.rotateX(-PI / 2); else if (plane === 'x') g.rotateY(PI / 2);
-  return toCreasedNormals(clean(g), crease * DEG);
+  const o = toCreasedNormals(clean(g), crease * DEG); if (bevel > 0) square(o, 'xyz'.indexOf(plane), a, b, bevel); return o;
+}
+/** Smoothing across a rounded edge also tilts the light on the flat faces beside it, which shows as streaks. This turns the normals there straight again: along axis c on the two ends, and across it on the sides. */
+function square(g, c, a, b, bevel) {
+  const p = g.attributes.position.array, n = g.attributes.normal.array, e = 1e-4; for (let i = 0; i < p.length; i += 3) { const z = p[i + c], end = z > b - e ? 1 : z < a + e ? -1 : 0, m = [n[i], n[i + 1], n[i + 2]];
+    if (end) { if (m[c] * end > 0.5) for (let k = 0; k < 3; k++) n[i + k] = k === c ? end : 0; } else if (Math.abs(z - a - bevel) < e || Math.abs(z - b + bevel) < e) { if (Math.abs(m[c]) > 0.6) continue; m[c] = 0; const l = hypot(...m); for (let k = 0; k < 3; k++) n[i + k] = m[k] / l; } }
 }
 
 // ---- cutting ----
@@ -93,7 +98,9 @@ export function strokes(str, size = 2, { weight = 0.13, align = 'center', valign
     [...row].forEach((ch, i) => { for (const s of (GLYPH[ch] || '').split(' ')) { const p = s.match(/\d[\dab]/g); if (p) for (let j = 0; j < p.length - 1; j++) { const q = (c) => [x0 + i * adv + (+c[0] + slant * down(c[1])) * k, y0 + down(c[1]) * k]; segs.push([...q(p[j]), ...q(p[j + 1]), weight * size]); } } }); });
   return segs;
 }
-export const text = (str, size, o) => { const s = strokes(str, size, o); return lines(s.length ? s : [[0, 0, 0, 0, 0]]); };
+export const text = (str, size, o) => { const s = strokes(str, size, o), g = lines(s.length ? s.map(([a, b, c, d, w]) => { const l = hypot(c - a, d - b), k = l ? w / 2 / l : 0; return [a + (c - a) * k, b + (d - b) * k, c - (c - a) * k, d - (d - b) * k, w]; }) : [[0, 0, 0, 0, 0]]), P = [];
+  for (const [a, b, c, d, w] of s) { const t = Math.atan2(d - b, c - a); for (const [x, y, from] of [[c, d, t - PI / 2], [a, b, t + PI / 2]]) for (let i = 0; i < 4; i++) { const u = from + PI * i / 4, v = u + PI / 4, h = w / 2; P.push(x, y, 0, x + cos(u) * h, y + sin(u) * h, 0, x + cos(v) * h, y + sin(v) * h, 0); } } // a round end on every stroke
+  if (!P.length) return g; const r = new THREE.BufferGeometry(); r.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); r.setAttribute('normal', new THREE.Float32BufferAttribute(P.map((_, i) => i % 3 === 2 ? 1 : 0), 3)); return merge([g, r]); };
 /** Moulded letters that stand up from the surface by `high`. width: how wide the whole line is, which squeezes or stretches it. */
 export function raised(str, size, width, high = 0.4, weight = 0.2) {
   const s = strokes(str, size, { weight }), x0 = min(...s.map(q => min(q[0], q[2]))), x1 = max(...s.map(q => max(q[0], q[2]))), k = (width - weight * size) / (x1 - x0), m = (x0 + x1) / 2;

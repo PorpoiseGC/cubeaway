@@ -10,6 +10,6 @@ export function buildCards(D) {
     let s = ext('y', pts, y0, y1, { bevel: 0.45 }); s = cut(s, span(x - W - 1, x + W + 1, y0 - 2, y1 - 3, z0 - 3, 64.6), ext('y', rect(x - W + 2.1, x + W - 2.1, z0 + 4.8, 85.6, 1.6), y1 - 0.35, y1 + 2)); k.add(m, s);
     // the underside is stepped at the inner end, where the contacts rest on the ones in the slot
     for (let j = 0; j < 12; j++) k.add('gold', at(box(1.5, 0.05, 8), [x + (j - 5.5) * 2.6, y1 - 3.02, 59.4]));
-    k.print('emboss', fill([[x - 1.1, 0], [x + 1.1, 0], [x, 1.9]].map(([a, b]) => [a - x, b])), [x, y1 + 0.03, 57], 'up'); k.print('embossDark', text('NINTENDO', 1.7, { gap: 0.75, weight: 0.17 }), [x, y1 + 0.03, 87.9], 'up').print('embossDark', text('GAMECUBE', 2.4, { gap: 0.24, weight: 0.27 }), [x, y1 + 0.03, 91.2], 'up');
+    k.print(`${m}Ink`, fill([[x - 1.1, 0], [x + 1.1, 0], [x, 1.9]].map(([a, b]) => [a - x, b])), [x, y1 + 0.03, 57], 'up'); k.print(`${m}Ink`, text('NINTENDO', 1.7, { gap: 0.75, weight: 0.17 }), [x, y1 + 0.03, 87.9], 'up').print(`${m}Ink`, text('GAMECUBE', 2.4, { gap: 0.24, weight: 0.27 }), [x, y1 + 0.03, 91.2], 'up');
   }); return out;
 }

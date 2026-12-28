@@ -1640,21 +1640,339 @@
   "wavebird": {
    "name": "WaveBird",
    "group": "front-plugs",
-   "text": "DOL-004, the wireless controller from 2002. It talks to its receiver by radio, runs on two AA batteries and does not rumble. The outside only: it does not come apart here.",
+   "text": "DOL-004, the wireless controller from 2002. It talks to its receiver by radio, runs on two AA batteries and does not rumble. This is its front half, which holds the buttons.",
    "explode": [
     0,
     60,
     40
    ]
   },
+  "wavebird-door": {
+   "name": "Battery door",
+   "group": "front-plugs",
+   "text": "Press the catch at the top and it swings out. It has to come off before the controller opens.",
+   "explode": [
+    0,
+    -30,
+    0
+   ]
+  },
+  "wavebird-cell-1": {
+   "name": "AA battery 1 of 2",
+   "group": "front-plugs",
+   "text": "Its raised end points to the top. The two lie opposite ways.",
+   "explode": [
+    0,
+    -24,
+    0
+   ]
+  },
+  "wavebird-cell-2": {
+   "name": "AA battery 2 of 2",
+   "group": "front-plugs",
+   "text": "Its raised end points to the bottom. The two lie opposite ways.",
+   "explode": [
+    0,
+    -24,
+    0
+   ]
+  },
+  "screw-wavebird-1": {
+   "name": "WaveBird screw 1 of 8",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. Reached from the back of the controller.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "wavebird"
+  },
+  "screw-wavebird-2": {
+   "name": "WaveBird screw 2 of 8",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. Reached from the back of the controller.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "wavebird"
+  },
+  "screw-wavebird-3": {
+   "name": "WaveBird screw 3 of 8",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. Reached from the back of the controller.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "wavebird"
+  },
+  "screw-wavebird-4": {
+   "name": "WaveBird screw 4 of 8",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. Reached from the back of the controller.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "wavebird"
+  },
+  "screw-wavebird-5": {
+   "name": "WaveBird screw 5 of 8",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. Reached from the back of the controller.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "wavebird"
+  },
+  "screw-wavebird-6": {
+   "name": "WaveBird screw 6 of 8",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. Reached from the back of the controller.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "wavebird"
+  },
+  "screw-wavebird-7": {
+   "name": "WaveBird screw 7 of 8",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. Reached from the back of the controller.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "wavebird"
+  },
+  "screw-wavebird-8": {
+   "name": "WaveBird screw 8 of 8",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. Reached from the back of the controller.",
+   "explode": [
+    0,
+    -52,
+    0
+   ],
+   "kind": "wavebird"
+  },
+  "wavebird-back": {
+   "name": "WaveBird back",
+   "group": "front-plugs",
+   "text": "Comes off once the batteries and eight screws are out. The triggers stay in it. Its middle is a bay for the batteries.",
+   "explode": [
+    0,
+    -40,
+    0
+   ]
+  },
+  "wavebird-guard-l": {
+   "name": "WaveBird L trigger guard",
+   "group": "front-plugs",
+   "text": "Holds the trigger in. Two small Phillips screws hold it to the back.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "screw-waveguard-1": {
+   "name": "WaveBird trigger guard screw 1 of 4",
+   "group": "front-plugs",
+   "text": "Phillips. Holds the L trigger guard.",
+   "explode": [
+    0,
+    26,
+    0
+   ],
+   "kind": "waveguard"
+  },
+  "screw-waveguard-2": {
+   "name": "WaveBird trigger guard screw 2 of 4",
+   "group": "front-plugs",
+   "text": "Phillips. Holds the L trigger guard.",
+   "explode": [
+    0,
+    26,
+    0
+   ],
+   "kind": "waveguard"
+  },
+  "wavebird-guard-r": {
+   "name": "WaveBird R trigger guard",
+   "group": "front-plugs",
+   "text": "Holds the trigger in. Two small Phillips screws hold it to the back.",
+   "explode": [
+    0,
+    16,
+    0
+   ]
+  },
+  "screw-waveguard-3": {
+   "name": "WaveBird trigger guard screw 3 of 4",
+   "group": "front-plugs",
+   "text": "Phillips. Holds the R trigger guard.",
+   "explode": [
+    0,
+    26,
+    0
+   ],
+   "kind": "waveguard"
+  },
+  "screw-waveguard-4": {
+   "name": "WaveBird trigger guard screw 4 of 4",
+   "group": "front-plugs",
+   "text": "Phillips. Holds the R trigger guard.",
+   "explode": [
+    0,
+    26,
+    0
+   ],
+   "kind": "waveguard"
+  },
+  "wavebird-board": {
+   "name": "WaveBird board",
+   "group": "front-plugs",
+   "text": "One large board with the radio aerial standing at the top. The black frame on its back carries the battery contacts and the trigger sensors. The C stick sits on a small board of its own.",
+   "explode": [
+    0,
+    -14,
+    0
+   ]
+  },
+  "wavebird-wheel": {
+   "name": "Controller channel wheel",
+   "group": "front-plugs",
+   "text": "Sixteen channels. It pulls off the switch on the back of the board. Set it to the same number as the receiver.",
+   "explode": [
+    0,
+    -10,
+    0
+   ]
+  },
+  "wavebird-pads": {
+   "name": "WaveBird button pads",
+   "group": "front-plugs",
+   "text": "Soft pads with a dot of carbon under each button. Pressing one joins two contacts on the board.",
+   "explode": [
+    0,
+    -7,
+    0
+   ]
+  },
   "wavebird-receiver": {
    "name": "WaveBird receiver",
    "group": "front-plugs",
-   "text": "DOL-005. Plugs into a controller port. This one is in port 2. The RECEIVE light shows when it hears the controller.",
+   "text": "DOL-005. Plugs into a controller port. This one is in port 2. The RECEIVE light shows when it hears the controller. This is its front, which the channel wheel turns in.",
    "explode": [
     0,
     0,
     40
+   ]
+  },
+  "screw-receiver-1": {
+   "name": "Receiver screw 1 of 2",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. On the back of the receiver, at the bottom.",
+   "explode": [
+    0,
+    0,
+    -40
+   ],
+   "kind": "receiver"
+  },
+  "screw-receiver-2": {
+   "name": "Receiver screw 2 of 2",
+   "group": "front-plugs",
+   "text": "Needs a three-pointed (tri-wing) driver. On the back of the receiver, at the bottom.",
+   "explode": [
+    0,
+    0,
+    -40
+   ],
+   "kind": "receiver"
+  },
+  "wavebird-receiver-back": {
+   "name": "Receiver back",
+   "group": "front-plugs",
+   "text": "Black, and shaped to follow the front of the console. Comes off once two screws are out. It carries the plug.",
+   "explode": [
+    0,
+    0,
+    -26
+   ]
+  },
+  "screw-plughold-1": {
+   "name": "Receiver plug screw 1 of 4",
+   "group": "front-plugs",
+   "text": "Phillips. Holds the plug to the inside of the back.",
+   "explode": [
+    0,
+    0,
+    20
+   ],
+   "kind": "plughold"
+  },
+  "screw-plughold-2": {
+   "name": "Receiver plug screw 2 of 4",
+   "group": "front-plugs",
+   "text": "Phillips. Holds the plug to the inside of the back.",
+   "explode": [
+    0,
+    0,
+    20
+   ],
+   "kind": "plughold"
+  },
+  "screw-plughold-3": {
+   "name": "Receiver plug screw 3 of 4",
+   "group": "front-plugs",
+   "text": "Phillips. Holds the plug to the inside of the back.",
+   "explode": [
+    0,
+    0,
+    20
+   ],
+   "kind": "plughold"
+  },
+  "screw-plughold-4": {
+   "name": "Receiver plug screw 4 of 4",
+   "group": "front-plugs",
+   "text": "Phillips. Holds the plug to the inside of the back.",
+   "explode": [
+    0,
+    0,
+    20
+   ],
+   "kind": "plughold"
+  },
+  "wavebird-receiver-plug": {
+   "name": "Receiver plug",
+   "group": "front-plugs",
+   "text": "The same plug as on a wired controller. Its wires end in a small white connector that goes into the board.",
+   "explode": [
+    0,
+    0,
+    -16
+   ]
+  },
+  "wavebird-receiver-board": {
+   "name": "Receiver board",
+   "group": "front-plugs",
+   "text": "The aerial is at the top, the radio is in the metal can, and the channel switch is at the bottom. The chip that talks to the console is on the back.",
+   "explode": [
+    0,
+    0,
+    -12
    ]
   },
   "wavebird-channel": {
@@ -1664,7 +1982,7 @@
    "explode": [
     0,
     0,
-    10
+    -6
    ]
   },
   "wavebird-switch": {

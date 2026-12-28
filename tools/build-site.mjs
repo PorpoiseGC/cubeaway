@@ -1,5 +1,5 @@
 // Builds the public site into dist/, ready to upload. Run: node tools/build-site.mjs [--no-pictures]
-// It works from whatever is in viewer/, src/ and data/ right now. It follows the imports from viewer/viewer.js and copies only the files they reach, so new model files are picked up by themselves. It stops with an error if the page has changed in a way it does not understand, or if a personal path or address would be published.
+// It works from whatever is in viewer/, src/ and data/ right now. The page is viewer/index.html, the same one you see on localhost, so this only packages it. It follows the imports from viewer/page.js and copies only the files they reach, so new model files are picked up by themselves. It stops with an error if the page has changed in a way it does not understand, or if a personal path or address would be published.
 // The share image and icons are pictures of the model, taken with Chrome. --no-pictures leaves them out.
 import { createServer } from 'node:http'; import { createHash } from 'node:crypto'; import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, renameSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'; import { dirname, extname, join, relative, resolve } from 'node:path';
@@ -24,21 +24,18 @@ const found = new Set(), order = [];
     if (key) follow(join(MODULES, IMPORTS[key] + spec.slice(key.length))); else if (spec.startsWith('.')) follow(resolve(dirname(f), spec)); else fail(`${relative(ROOT, f)} imports "${spec}", which is not in the import map in this script`);
   }
   order.push(f);
-})(join(ROOT, 'viewer/viewer.js'));
+})(join(ROOT, 'viewer/page.js'));
 
 // ---- copy ----
 rmSync(OUT, { recursive: true, force: true }); mkdirSync(OUT);
 /** The viewer sits beside src/ and data/ on the site, so its paths lose their "../". Data is found from the script, not from the page. */
 const lift = (text) => { const t = text.replace(/fetch\(([`'"])\.\.\/data\/([^`'"]*)\1\)/g, 'fetch(new URL($1./data/$2$1, import.meta.url))').replace(/\.\.\/src\//g, './src/'); if (t.includes('../data/')) fail('the viewer loads data in a way this script does not understand'); return t; };
-// site/disc.js runs the disc's motor, so the viewer's own turning of the disc is left out.
-const SPIN = " const d = gc.parts.get('disc'); if (d.visible) d.rotation.y -= dt * 20;", still = (f, text) => { if (!f.endsWith('viewer/viewer.js')) return text; if (text.split(SPIN).length !== 2) fail('the viewer turns the disc in a way this script does not understand'); return text.replace(SPIN, ''); };
-for (const f of order) write(place(f), f.startsWith(join(ROOT, 'viewer')) ? still(f, lift(read(f))) : readFileSync(f));
+for (const f of order) write(place(f), f.startsWith(join(ROOT, 'viewer')) ? lift(read(f)) : readFileSync(f));
 for (const p of PACKAGES) write(`${libs[p]}/LICENSE`, readFileSync(join(MODULES, p, 'LICENSE')));
 for (const f of readdirSync(join(ROOT, 'viewer'))) if (/\.(css|svg|png|jpe?g|webp|woff2)$/.test(f)) write(`${app}/${f}`, f.endsWith('.css') ? lift(read(join(ROOT, 'viewer', f))) : readFileSync(join(ROOT, 'viewer', f)));
 const code = order.filter(f => !f.startsWith(MODULES)).map(read).join('\n'), data = readdirSync(join(ROOT, 'data')).filter(f => f.endsWith('.json') && new RegExp(`['"\`/]${f.slice(0, -5)}(\\.json)?['"\`]`).test(code));
 if (!data.length) fail('no data files were found in the viewer code'); for (const f of data) write(`${app}/data/${f}`, readFileSync(join(ROOT, 'data', f)));
 
-for (const f of ['site.js', 'site.css', 'disc.js']) write(`${app}/${f}`, readFileSync(join(ROOT, 'site', f)));
 const list = (d) => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? list(join(d, e.name)) : [join(d, e.name)]).sort(), digest = (files) => { const h = createHash('sha256'); for (const f of files) h.update(relative(OUT, f).replace(/^app[^/]*/, 'app')).update(readFileSync(f)); return h.digest('hex').slice(0, 10); };
 app = `app-${digest(list(join(OUT, 'app')))}`; renameSync(join(OUT, 'app'), join(OUT, app));
 
@@ -61,20 +58,9 @@ swap('title', /<title>[^<]*<\/title>/, `<title>${TITLE}</title>\n<link rel="cano
 swap('icon link', /<link rel="icon"[^>]*>/, ICON);
 swap('import map', /<script type="importmap">[^<]*<\/script>/, `<script type="importmap">${map}</script>`);
 swap('stylesheet', /<link rel="stylesheet" href="viewer\.css">/, `<link rel="stylesheet" href="./${app}/viewer.css">`);
-swap('disc switch', /<label><input type="checkbox" id="disc"> Game disc<\/label>/, ''); // it moves next to the lid switches
-swap('lid switch', /<label><input type="checkbox" id="xray"> See through case<\/label>/, '<label><input type="checkbox" id="clear" disabled> See through lid</label><label><input type="checkbox" id="disc"> Game disc</label><label><input type="checkbox" id="xray"> See through case</label>');
-swap('stage buttons', /<div id="stagebar">/, '<button id="share" type="button">Copy link</button><div id="stagebar">');
-swap('</head>', /<\/head>/, `<link rel="stylesheet" href="./${app}/site.css">\n${order.map(f => `<link rel="modulepreload" href="./${place(f)}">`).join('\n')}\n${FATHOM}\n</head>`);
-swap('viewer script', /<script type="module" src="viewer\.js"><\/script>/, ''); // site.js starts it
-swap('</aside>', /<\/aside>/, `  <footer id="foot"><p><strong>${NAME}</strong> by <a href="https://luketowers.ca">Luke Towers</a></p><button type="button" id="install" hidden>Install</button><button type="button" id="more">About</button></footer>
-</aside>
-<dialog id="about" aria-labelledby="about-title">
-    <h1 id="about-title">${NAME}</h1>
-    <p>Take a GameCube apart in your browser, then follow a PicoLoader install step by step. Made by <a href="https://luketowers.ca">Luke Towers</a>.</p>
-    <p id="how" hidden>To install it, tap the Share button in Safari, then Add to Home Screen. It works offline after that.</p>
-    <p>This is an unofficial fan project. It is not made, approved or supported by Nintendo or Laser Bear. <a href="./credits">Credits, licences and privacy</a></p>
-    <div class="links"><button type="button" id="intro">Replay the intro</button><button type="button" class="main" id="close">Close</button></div>
-</dialog>\n<script src="./${app}/site.js"></script>\n<noscript>This page needs JavaScript to draw the model.</noscript>`);
+swap('</head>', /<\/head>/, `${order.map(f => `<link rel="modulepreload" href="./${place(f)}">`).join('\n')}\n${FATHOM}\n</head>`);
+swap('page script', /<script type="module" src="page\.js">/, `<script type="module" src="./${app}/page.js">`);
+swap('credits link', /<a href="https:\/\/gamecube\.guide\/credits">/, '<a href="./credits">');
 write('index.html', page);
 
 // ---- headers ----
@@ -117,8 +103,8 @@ if (pictures) {
     b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] }).catch((e) => fail(`Chrome is needed for the share image. Use --no-pictures to leave it out. ${e.message}`));
     const p = await b.newPage({ viewport: { width: 1200, height: 630 }, colorScheme: 'light' }); await p.context().route(/usefathom\.com/, r => r.fulfill({ body: '' })); const broken = new Promise((_, no) => p.on('pageerror', no)); broken.catch(() => {}); await p.goto(`http://127.0.0.1:${server.address().port}/#explore/`);
     await Promise.race([p.waitForFunction('window.ready', null, { timeout: 30000 }), broken]).catch(async (e) => fail(`the built page does not work. ${e.stack || e.message} ${await p.locator('#wait').textContent({ timeout: 500 }).catch(() => '')}`));
-    await p.addStyleTag({ content: 'aside,#stagebar,#tip,#boot,#share{display:none!important}body{display:block!important}#view{height:100vh!important}' });
-    await p.evaluate(() => { gc.explode(0.42); stage.controls.enableDamping = false; stage.controls.target.set(0, 82, 0); stage.camera.position.set(330, 300, 560); stage.controls.update(); stage.draw(); }); await p.waitForTimeout(900); await p.screenshot({ path: join(OUT, 'share.jpg'), type: 'jpeg', quality: 86 });
+    await p.addStyleTag({ content: 'aside,#stagebar,#tip,#boot,#share,#parts{display:none!important}body{display:block!important}#view{height:100vh!important}' });
+    await p.evaluate(() => { stage.shift(0, 0); gc.explode(0.42); stage.controls.enableDamping = false; stage.controls.target.set(0, 82, 0); stage.camera.position.set(330, 300, 560); stage.controls.update(); stage.draw(); }); await p.waitForTimeout(900); await p.screenshot({ path: join(OUT, 'share.jpg'), type: 'jpeg', quality: 86 });
     // The icons are the console with its lettering hidden, so an installed copy does not pass for an official app. The app icons keep it inside the middle 80%, because phones cut the corners off.
     await p.evaluate(() => { gc.explode(0); stage.floor.visible = false; gc.root.traverse(m => { if (/:(ink|inkGrey|emboss)$/.test(m.name)) m.visible = false; }); }); await p.addStyleTag({ content: 'html,body,#view{background:var(--icon)!important}' });
     for (const [file, size, back, far] of [['icon-512.png', 512, '#0f0d1c', 1.3], ['icon-192.png', 192, '#0f0d1c', 1.3], ['apple-touch-icon.png', 180, '#0f0d1c', 1.15], ['favicon-96.png', 96, 'transparent', 0.93]]) { await p.setViewportSize({ width: size, height: size }); await p.evaluate(([back, far]) => { document.documentElement.style.setProperty('--icon', back); stage.controls.target.set(0, 51, 0); stage.camera.position.set(230 * far, 51 + 184 * far, 400 * far); stage.controls.update(); stage.draw(); }, [back, far]); await p.waitForTimeout(400); await p.screenshot({ path: join(OUT, file), omitBackground: true }); }

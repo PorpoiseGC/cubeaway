@@ -12,8 +12,8 @@ export function buildFront(D) {
   let f = ext('x', [...face, ...back], -X, X, { bevel: 0.6, crease: 30 });
   f = cut(f, merge(P.x.map(x => at(cyl(P.r, 20, 'z', 48), [x, P.y, Z])))); f = cut(f, merge(D.slots.x.map(x => ext('z', slotShape(x, D.slots.y, 18.4, 4.05), Z - 8, Z + 8)))); k.add('front', f);
   for (const x of P.x) k.add('front', at(lathe([[P.r - 0.02, 0], [P.r + 1.2, 0], [P.r + 1.2, 6.3], [P.r - 0.02, 6.3], [P.r - 0.02, 0]], 'z', 48), [x, P.y, Z - 4.6]));
-  P.x.forEach((x, i) => { for (let j = 0; j <= i; j++) k.print('inkGrey', fill(circle(0, 0, 0.75, 16)), [x + (j - i / 2) * 2.6, P.y + 13.5, bow(P.y + 13.5) + 0.12], 'front'); });
-  D.slots.x.forEach((x, i) => { k.add('emboss', at(text(i ? 'SLOT-B' : 'SLOT-A', 2.4, { weight: 0.14 }), [x, 29.4, bow(29.4) + 0.06], [Math.atan(2 * D.body.bulge * (55.9 - 29.4) / 961), 0, 0])); });
+  P.x.forEach((x, i) => { for (let j = 0; j <= i; j++) k.print('emboss', fill(circle(0, 0, 0.75, 16)), [x + (j - i / 2) * 2.6, P.y + 13.5, bow(P.y + 13.5) + 0.12], 'front'); });
+  D.slots.x.forEach((x, i) => { k.add('emboss', at(text(i ? 'SLOT-B' : 'SLOT-A', 2.4, { weight: 0.18 }), [x, 29.4, bow(29.4) + 0.06], [Math.atan(2 * D.body.bulge * (55.9 - 29.4) / 961), 0, 0])); });
   for (const s of [-1, 1]) k.add('front', ext('x', [[Z - 4, y0 + 0.6], ...face.slice(1, -1).map(([z, y]) => [z - 0.7, y]), [Z - 4, y1 - 0.6]], s > 0 ? X - 2 : -X + 0.3, s > 0 ? X - 0.3 : -X + 2)); // closed sides
   k.add('front', span(-X + 1, -2.2, y1 - 1.1, y1, Z - 7, Z - 1, 0.3), span(2.2, X - 1, y1 - 1.1, y1, Z - 7, Z - 1, 0.3), span(-X + 0.4, -X + 2, y0 + 1, y1 - 1, Z - 8.4, Z - 2, 0.3), span(X - 2, X - 0.4, y0 + 1, y1 - 1, Z - 8.4, Z - 2, 0.3));
   // the hooks that go around the front posts

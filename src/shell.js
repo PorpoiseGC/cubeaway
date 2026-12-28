@@ -68,7 +68,7 @@ export function buildShell(D) {
   // it slopes away at the sides, and frames the panel together with a matching piece on the base. Widest at the seam. Solved from two photos (tools/measure/rear.mjs)
   top.add('shell', cut(loft([[seam + 0.15, 0], [94.6, 0], [96.4, 0.6], [97.8, 1.9], [98.3, 2.8, 0.25], [98.6, 3.6, 0.8]].map(([y, g, k = 0]) => rim(y, EDGE(y) - g, REAR + k, SIDE + k))), ext('z', PANEL(-0.12), REAR - 1, -Z + 1), ...[-1, 1].map(s => at(box(10.6, 4, 4), [s * 32.5, 69.1, REAR - 0.35], [-45 * DEG, 0, 0])))); // with a sloped edge above each of the panel's two notches
   for (const s of [-1, 1]) top.add('shell', at(cyl(3.6, 15.4, 'x', 28), [s * 51.8, 103.8, -Z + 3.7]));
-  top.print('emboss', text('OPEN', 2.6, { weight: 0.14 }), [58, h + 0.03, 66.4]).print('emboss', text('RESET', 2.6, { weight: 0.14 }), [-58, h + 0.03, 66.4]).print('emboss', text('POWER', 2.6, { weight: 0.14 }), [-64.4, h + 0.03, -29], 'up', 0);
+  top.print('shellInk', text('OPEN', 2.6, { weight: 0.18 }), [58, h + 0.03, 66.4]).print('shellInk', text('RESET', 2.6, { weight: 0.18 }), [-58, h + 0.03, 66.4]).print('shellInk', text('POWER', 2.6, { weight: 0.18 }), [-64.4, h + 0.03, -29], 'up', 0);
   // frosted window for the power light, where a finger lifts the lid
   { const edge = (x) => 53 + 6.6 * (1 - (x / 47.4) ** 2), arc = Array.from({ length: 25 }, (_, i) => { const x = -16.5 + i * 33 / 24; return [x, edge(x) + 0.35 + 5.6 * (1 - (x / 16.5) ** 2)]; }), near = arc.map(([x]) => [x, edge(x) + 0.3]).reverse(); top.add('lamp', ext('y', [...arc, ...near.slice(1, -1)], h - 0.9, h + 0.12)); }
 
@@ -90,8 +90,8 @@ export function buildShell(D) {
     lid.add('plastic', span(42.4, 44.4, h - 13, h - 1.8, 46.4, 48, 0.4), span(44, 45.4, h - 13, h - 11.4, 46.4, 48, 0.4)); }
   const jewel = lid.child(new Part('jewel'));
   jewel.add('jewel', at(lathe([[0, 0], [jr, 0], [jr, 0.9], [jr - 0.8, 1.2], [30, 1.6], [0, 1.9]], 'y', 96), [jx, h - 0.95, jz]));
-  jewel.print('inkGrey', text('NINTENDO', 4.1, { weight: 0.1, gap: 0.62 }), [jx, h + 0.99, jz - 4.2]).print('ink', text('GAMECUBE', 5.6, { weight: 0.2, gap: 0.24 }), [jx, h + 0.99, jz + 3.2]);
-  lid.print('emboss', lines(rect(-14, 14, -3.2, 3.2, 3.1, 8).map((p, i, a) => [...p, ...a[(i + 1) % a.length], 0.5])), [40, h + 0.03, -62]).print('emboss', text('Nintendo', 3.2, { weight: 0.17, gap: 0.2 }), [40, h + 0.03, -62]);
+  jewel.print('ink', text('NINTENDO', 4.1, { weight: 0.13, gap: 0.62 }), [jx, h + 0.99, jz - 4.2]).print('ink', text('GAMECUBE', 5.6, { weight: 0.2, gap: 0.24 }), [jx, h + 0.99, jz + 3.2]);
+  lid.print('shellInk', lines(rect(-14, 14, -3.2, 3.2, 3.1, 8).map((p, i, a) => [...p, ...a[(i + 1) % a.length], 0.5])), [40, h + 0.03, -62]).print('shellInk', text('Nintendo', 3.2, { weight: 0.17, gap: 0.2 }), [40, h + 0.03, -62]);
 
   // ---- buttons ----
   for (const b of D.buttons) { const k = top.child(new Part(b.id)), mat = b.id === 'button-power' ? 'button' : 'button2'; k.add(mat, at(lathe(b.id === 'button-open' ? [[0, -9], [b.r - 1, -9], [b.r - 1, -3], [b.r, -3], [b.r, 0.7], [b.r - 0.6, 1.2], [4.6, 1.2], [3, 0.5], [0, 0.3]] : [[0, -9], [b.r - 1, -9], [b.r - 1, -3], [b.r, -3], [b.r, 0.7], [b.r - 0.7, 1.3], [0, 1.7]], 'y', 48), [b.at[0], h - 0.2, b.at[1]])); k.add(mat, at(cyl(2, 8), [b.at[0], h - 13, b.at[1]])); }
@@ -142,14 +142,14 @@ export function buildShell(D) {
   // the serial number sticker. Its bars are made up
   base.print('sticker', fill(rect(-24.4, 24.4, -7, 7, 0.8)), [-26.6, floor - 0.02, -56.6], 'down', Math.PI); { let x = -21.6, i = 0; const bars = []; while (x < 21) { const w = 0.22 + ((i * 7 + 3) % 5) * 0.13; bars.push([x + w / 2, -5.2, x + w / 2, 3, w]); x += w + 0.24 + ((i * 11 + 5) % 4) * 0.15; i++; } base.add('inkDark', at(at(lines(bars), [0, 0, 0.03]), [-26.6, floor - 0.03, -56.6], [90 * DEG, 0, Math.PI])); }
   // the graphics maker's badge at the front corner
-  base.print('inkGrey', fill(rect(-5, 5, -3.6, 3.6, 0.5)), [66, 13, Z + 0.03], 'front').print('ink', text('ATi', 3, { weight: 0.2, gap: 0.2 }), [66, 12.4, Z + 0.06], 'front').print('ink', text('GRAPHICS BY', 0.9), [66, 15.3, Z + 0.06], 'front');
+  base.print('inkGrey', fill(rect(-5, 5, -3.6, 3.6, 0.5)), [66, 13, Z + 0.03], 'front').print('emboss', text('ATi', 3, { weight: 0.2, gap: 0.2 }), [66, 12.4, Z + 0.06], 'front').print('emboss', text('GRAPHICS BY', 0.9, { weight: 0.15 }), [66, 15.3, Z + 0.06], 'front');
 
   // ---- port covers: flat plates that lie flush with the underside, with walls behind them, clip tabs to squeeze in the finger scoops and a tongue that closes the side of the case ----
   const f1 = floor + 2, wall = (k, x0, x1, z0, z1, y = 17) => k.add('shell', span(x0, x1, floor + 1.4, y, z0, z1, 0.3));
   for (const [id, c] of Object.entries(U.parts)) {
     const k = out[id] = new Part(id); let o = c.outline; if (c.lobe) { const [x, z, r] = c.lobe, a = Math.acos((o[0][0] - x) / r) / DEG; o = [...o, ...arcPts(x, z, r, 360 - a, a, 32)]; } let plate = ext('y', o, floor, f1, { bevel: 0.3 });
     let clips; [plate, ...clips] = tabbed(plate, c.tabs, floor); k.add('shell', ...clips);
-    k.add('shell', plate); const lab = new Part(''); if (id === 'cover-serial-2') lab.rev = ['DOL-001', 'DOL-002']; k.child(lab).print('emboss', text(c.label, 1.9, { weight: 0.13, gap: 0.3 }), [c.at[0], floor - 0.03, c.at[1]], 'down', Math.PI);
+    k.add('shell', plate); const lab = new Part(''); if (id === 'cover-serial-2') lab.rev = ['DOL-001', 'DOL-002']; k.child(lab).print('shellInk', text(c.label, 1.9, { weight: 0.17, gap: 0.3 }), [c.at[0], floor - 0.03, c.at[1]], 'down', Math.PI);
   }
   { const k = out['cover-serial-1']; wall(k, -30.2, -28.6, 18.8, 56.8); for (const z of [18.8, 55.6]) wall(k, -28.8, -20, z, z + 1.2, 12); wall(k, 73, 74.6, 27.8, 48.7, 18.4); wall(k, 66, 73.2, 27.8, 29, 14); wall(k, 62, 73.2, 47.5, 48.7, 14); }
   { const k = out['cover-serial-2'], r = GV.r - 0.35, half = (q, y) => [...arcPts(GV.z, floor, q, 0, 180, 32), ...(y ? arcPts(GV.z, floor, y, 180, 0, 32) : [])]; k.add('shell', ext('x', half(r), -74.6, -73.2), ext('x', half(r, r - 1.3), -73.4, -61)); wall(k, -33, -31.6, 18.8, 56.8); k.add('shell', span(-46, -40, floor + 2, floor + 4, 55, 58.4, 0.3)); }
@@ -166,8 +166,8 @@ export function buildShell(D) {
   rear.add('rearPlastic', ext('z', oct(av.digital, 24.4, 32.6, 42.9, 2.7, 1.3), floorZ - 1.9, floorZ - 1.3, { bevel: 0.2, holes: [digital] }), ext('z', D_(1.7), o - 0.35, o + 0.2, { bevel: 0.15, holes: [D_(0.9)] }));
   for (const x of [-32.5, 32.5]) rear.add('rearPlastic', span(x - 6, x + 6, 64.6, 68.6, o + 2.2, o + 3.4)); // behind the two notches
   rear.print('shade', fill(rect(-18, 43, 14.6, 27)), [0, 0, floorZ + 0.1], 'back'); // it is dark behind the vents
-  const digitalLabel = rear.child(new Part('')); digitalLabel.rev = ['DOL-001', 'DOL-001-late', 'DOL-002']; digitalLabel.print('rearPlastic', raised('DIGITAL AV OUT', 2.5, 23.6), [4.8, 54.4, o + 0.02], 'back');
-  rear.print('rearPlastic', raised('ANALOG AV OUT', 2.5, 23.8), [-25.9, 54.4, o + 0.02], 'back').print('rearPlastic', raised('DC 12V IN', 2.5, 15), [-30.3, 62.2, o + 0.02], 'back');
+  const digitalLabel = rear.child(new Part('')); digitalLabel.rev = ['DOL-001', 'DOL-001-late', 'DOL-002']; digitalLabel.print('shellInk', raised('DIGITAL AV OUT', 2.5, 23.6), [4.8, 54.4, o + 0.02], 'back');
+  rear.print('shellInk', raised('ANALOG AV OUT', 2.5, 23.8), [-25.9, 54.4, o + 0.02], 'back').print('shellInk', raised('DC 12V IN', 2.5, 15), [-30.3, 62.2, o + 0.02], 'back');
   const plug = rear.child(new Part('')); plug.rev = ['DOL-101']; plug.add('rearPlastic', ext('z', oct(av.digital, 24.4, 32.6, 42.9, 2.7, 1.4), floorZ - 1.95, floorZ - 0.1)); // the DOL-101 has no digital opening
   const noPort = base.child(new Part('')); noPort.rev = ['DOL-101', 'DOL-001-late']; noPort.add('shell', span(-52.6, -41.4, CEIL - 1.5, CEIL - 0.1, 28, 45, 0.2)); // plastic where Serial Port 2 would be
 
