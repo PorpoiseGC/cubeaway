@@ -62,14 +62,15 @@ swap('stylesheet', /<link rel="stylesheet" href="viewer\.css">/, `<link rel="sty
 swap('stage buttons', /<div id="stagebar">/, '<button id="share" type="button">Copy link</button><div id="stagebar">');
 swap('</head>', /<\/head>/, `<link rel="stylesheet" href="./${app}/site.css">\n${order.map(f => `<link rel="modulepreload" href="./${place(f)}">`).join('\n')}\n${FATHOM}\n</head>`);
 swap('viewer script', /<script type="module" src="viewer\.js"><\/script>/, ''); // site.js starts it
-swap('</aside>', /<\/aside>/, `  <footer id="about">
-    <h1>${NAME}</h1>
-    <p>Take a GameCube apart in your browser, then follow a PicoLoader install step by step.</p>
-    <p>Made by <a href="https://luketowers.ca">Luke Towers</a></p>
-    <div class="links"><button type="button" id="install" hidden>Install the app</button><button type="button" id="intro">Replay the intro</button></div>
-    <p id="how" hidden>Tap the Share button in Safari, then Add to Home Screen. It works offline after that.</p>
-    <p class="small">Unofficial fan project. Not made, approved or supported by Nintendo or Laser Bear. <a href="./credits">Credits, licences and privacy</a></p>
-  </footer>\n</aside>\n<script src="./${app}/site.js"></script>\n<noscript>This page needs JavaScript to draw the model.</noscript>`);
+swap('</aside>', /<\/aside>/, `  <footer id="foot"><p><strong>${NAME}</strong> by <a href="https://luketowers.ca">Luke Towers</a></p><button type="button" id="install" hidden>Install</button><button type="button" id="more">About</button></footer>
+</aside>
+<dialog id="about" aria-labelledby="about-title">
+    <h1 id="about-title">${NAME}</h1>
+    <p>Take a GameCube apart in your browser, then follow a PicoLoader install step by step. Made by <a href="https://luketowers.ca">Luke Towers</a>.</p>
+    <p id="how" hidden>To install it, tap the Share button in Safari, then Add to Home Screen. It works offline after that.</p>
+    <p>This is an unofficial fan project. It is not made, approved or supported by Nintendo or Laser Bear. <a href="./credits">Credits, licences and privacy</a></p>
+    <div class="links"><button type="button" id="intro">Replay the intro</button><button type="button" class="main" id="close">Close</button></div>
+</dialog>\n<script src="./${app}/site.js"></script>\n<noscript>This page needs JavaScript to draw the model.</noscript>`);
 write('index.html', page);
 
 // ---- headers ----
