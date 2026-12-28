@@ -46,6 +46,8 @@ guide.camera(5, 0.4);                    // { eye, at }: follows each screw as i
 guide.show(5, 0.4);                      // step 5, 40% done. Play it over guide.seconds[5] seconds
 ```
 
+To show the console sooner, pass `later: true`. That leaves out the Game Boy Player, controllers and memory cards at first. Call `gc.step()` until it returns false to build them bit by bit, and set `gc.onWhole` to hear when they are in. Asking for one of them early builds the rest at once.
+
 `createTeardown(gc)` takes parts off one at a time: `plan(id)` lists what has to happen first, and `move(id)` returns one movement to play. `clearView(gc, id)` finds a camera position with a clear view of a part.
 
 Units are millimetres. As you face the front, x is right, y is up from the table and z is toward you. The origin is under the middle of the case. The model has no textures and does not touch the page, so it also runs in Node.

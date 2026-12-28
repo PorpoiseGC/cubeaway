@@ -56,7 +56,7 @@ export function createTeardown(gc) {
   const stow = (id) => { if (!isOut(id)) move(id).step(1); };
   /** A screw that stays in its part: undo it, or do it up again. Returns step(t), run from 0 to 1. null for anything else. */
   const captive = (n) => { const cap = Object.values(CAPTIVE).find(c => c.ids.includes(n)); if (!cap) return null; const undo = !loose.has(n), o = gc.parts.get(n), y = gc.home(n).y; return { undo, step(t) { const k = undo ? t : 1 - t; o.position.y = y - cap.drop * k; o.rotation.y = k * Math.PI * 8; if (t >= 1) undo ? loose.add(n) : loose.delete(n); } }; };
-  const tight = (id) => { for (const n of CAPTIVE[id]?.ids || []) { loose.delete(n); const c = gc.parts.get(n); c.position.copy(gc.home(n)); c.rotation.set(0, 0, 0); } };
+  const tight = (id) => { for (const n of CAPTIVE[id]?.ids || []) { loose.delete(n); const c = gc.parts.get(n); if (!c) continue; c.position.copy(gc.home(n)); c.rotation.set(0, 0, 0); } };
   /** Forgets a part that is on the table: it goes back to its place at once, ready to be hidden. */
   const drop = (id) => { const r = out.get(id), o = gc.parts.get(id); for (const k of [...out.keys()].reverse()) for (let p = gc.parts.get(k).parent; p; p = p.parent) if (p === o) { drop(k); break; } if (!r) return; tight(id); o.position.copy(r.local.p); o.quaternion.copy(r.local.q); out.delete(id); if (LOOSE.test(id)) { gc.free.add(id); gc.pin(); } };
   return {

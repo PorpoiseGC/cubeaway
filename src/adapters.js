@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { Part, box, span, cyl, tube, lathe, ext, cut, at, rect, arcPts, text, wire, band } from './kit.js';
 import { chip, smd } from './board.js';
-import { screwGeometry, tabbed, shrink } from './shell.js'; import { buildGameBoyPlayer, FEET } from './gbplayer.js';
+import { screwGeometry, tabbed, shrink } from './shell.js'; import { FEET } from './gbplayer.js';
 const { PI } = Math, FLOOR = 1.6, TOP = 18.2; // the bay's ceiling is at 18.7
 /** Which cover each adapter replaces, and what plugs into it. lift: how much higher the console stands on it. */
 export const ADAPTERS = { sd2sp2: { cover: 'cover-serial-2', extra: 'microsd' }, eth2sp1: { cover: 'cover-serial-1', extra: 'network-cable' }, gbplayer: { cover: 'cover-hi-speed', extra: 'game-pak', lift: -FEET } };
@@ -60,7 +60,7 @@ export function buildAdapters(D) {
     for (let i = 0; i < 8; i++) k.add('gold', at(box(3.4, 0.5, 0.3), [65, y + 3.15, JZ - 3.57 + i * 1.02])); k.add('rubber', lathe([[0, 78], [2.4, 78], [2.4, 83.6], [5.2, 83.8], [5, 90], [3.6, 97], [3.3, 106], [0, 106]].map(([r, x]) => [r, x]), 'y', 28).applyMatrix4(turnX(y, JZ))); for (let i = 0; i < 4; i++) k.add('rubber', at(tube(4.6 - i * 0.3, 3, 1, 'x', 24), [92 + i * 3.2, y, JZ]));
     // the lead drops to the table, which is further down when the console stands on a Game Boy Player
     for (const low of [0, FEET]) { const l = k.child(new Part(low ? 'lead-low' : 'lead')), h = 3 + low; l.add('rubber', wire([[104, y, JZ], [112, y - 0.4, JZ + 1], [120, 7.6 + low * 0.45, JZ + 6], [124.4, 4 + low * 0.85, JZ + 16], [125.6, h, JZ + 32], [125, h, JZ + 70], [119, h, JZ + 118]], 2.7, 90), at(cyl(2.7, 0.6, 'y', 20), [119, h, JZ + 118.2], [PI / 2, 0, 0])); } }
-  return Object.assign(out, buildGameBoyPlayer(D));
+  return out;
 }
 /** Lays a shape turned around y along x instead, at a height and depth. */
 const turnX = (y, z) => new THREE.Matrix4().makeTranslation(0, y, z).multiply(new THREE.Matrix4().makeRotationZ(-PI / 2));

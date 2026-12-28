@@ -39,27 +39,27 @@ const collar = () => cut(at(lathe([[8, 0.1], [11.7, 0.1], [11.7, -1.7], [15.9, -
 const trigger = (s) => { const [x, y] = TRIGGER.at, a = TRIGGER.z[0] + 0.35, b = TRIGGER.z[1] - 0.35, n = 16, pts = [[0, a], [13.4, a]]; for (let i = 0; i <= n; i++) { const t = i / n; pts.push([11.7 + 2.3 * (1 - t) ** 2.4 + 4.1 * t ** 2.4 - 0.3 * (t === 1), a + 0.6 + (b - a - 0.9) * t]); } pts.push([15.2, b], [0, b]); return at(lathe(pts, 'z', 72), [x * s, y, 0]); };
 
 // ---- DOL-003 ----
-function buildDol003() {
+function* buildDol003() {
   const S = SPOTS, k = new Part('controller', [0, 0, -20]), outer = (x, y, z) => body(x, y, z), inner = (x, y, z) => body(x, y, z) + WALL;
   /** Half of the case as a hollow shell: the outside, the inside on a coarser grid, and the rim between them where the halves meet. up: which way the rim faces. */
   const area = [-72, 72, -72, 38], loop = (d) => outlines((x, y) => body(x, y, seam(x, y)) + d, area, 1)[0], out = loop(0), hollow = loop(WALL), rim = (up) => { const g = fill(out, [hollow.toReversed()]), p = g.attributes.position; for (let n = 0; n < p.count; n++) p.setZ(n, seam(p.getX(n), p.getY(n))); if (!up) { const a = p.array; for (let n = 0; n < a.length; n += 9) for (let c = 0; c < 3; c++) [a[n + 3 + c], a[n + 6 + c]] = [a[n + 6 + c], a[n + 3 + c]]; } g.computeVertexNormals(); return g; };
-  const only = { keep: (f) => !f }, half = (part, up) => merge([solid([outer, part], BOUNDS, GRID, only), solid([inner, part], BOUNDS, 1.35, { ...only, inward: true }), rim(up)]);
+  const only = { keep: (f) => !f }, half = function* (part, up) { const a = solid([outer, part], BOUNDS, GRID, only); yield; const b = solid([inner, part], BOUNDS, 1.35, { ...only, inward: true }); yield; return merge([a, b, rim(up)]); };
   const exit = at(cyl(4.3, 12, 'y', 28), [0, 33, -11]);
-  k.add('padShell', pierce(half((x, y, z) => seam(x, y) - z, false), [...openings(), exit.clone()]), ...sleeves(), collar());
+  k.add('padShell', pierce(yield* half((x, y, z) => seam(x, y) - z, false), [...openings(), exit.clone()]), ...sleeves(), collar());
   k.print('padInk', drape(text('NINTENDO', 2.5, { weight: 0.19, gap: 0.62 }), [0, 25.4]), [0, 25.4, 0], 'front').print('padInk', drape(text('GAMECUBE', 3.3, { weight: 0.3, gap: 0.2 }), [0, 21.2]), [0, 21.2, 0], 'front').print('emboss', drape(text('START/PAUSE', 2, { weight: 0.15, gap: 0.2 }), [0, 6.6]), [0, 6.6, 0], 'front');
   for (const s of [-1, 1]) for (const [x, y, z] of PAD_SCREWS) { const a = z + 2.4, b = min(...[0, 1, 2, 3, 4, 5, 6, 7].map(i => face(x + 3 * cos(i * PI / 4), y + 3 * sin(i * PI / 4)))) - WALL + 0.5; k.add('padShell', at(tube(2.9, 1.2, b - a, 'z', 24), [x * s, y, (a + b) / 2])); }
   const parts = {}, add = (n, p) => { const c = parts[n] = k.child(new Part(`controller-${n}`, p)); return c; }; controls(add);
   const z = add('z', [44, 25, -9]); z.add('padZ', ext('z', zed(0), -13.2, -5.4, { bevel: 0.8, crease: 50 })); letter(z, 'Z', [46.4, 26], -5.34, 2.6);
-  frontInside(k); buildPads(add('pads', [40, 0, -8])); const b = add('board', [0, 6, -10]); buildBoard(b); buildMotor(b.child(new Part('controller-motor', [0, 16, -25])));
-  // the back half, with the triggers in it
+  yield; frontInside(k); buildPads(add('pads', [40, 0, -8])); yield; const b = add('board', [0, 6, -10]); buildBoard(b); buildMotor(b.child(new Part('controller-motor', [0, 16, -25])));
+  yield; // the back half, with the triggers in it
   const back = add('back', [0, 0, -30]), pocket = [-1, 1].map(s => at(cyl(TRIGGER.r, TRIGGER.z[1] - TRIGGER.z[0], 'z', 64), [TRIGGER.at[0] * s, TRIGGER.at[1], (TRIGGER.z[0] + TRIGGER.z[1]) / 2])), bores = [];
   for (const s of [-1, 1]) for (const [x, y, z] of PAD_SCREWS) bores.push(at(cyl(2.7, 40, 'z', 28), [x * s, y, z - 20]), at(cyl(1.5, 20, 'z', 20), [x * s, y, z + 10.1]));
   // the wall of each screw hole, down to wherever the outside of the case is on that side
   const lining = (cx, cy, z) => { const n = 40, p = [], at2 = (i) => { const a = i / n * 2 * PI, x = cx + 2.7 * cos(a), y = cy + 2.7 * sin(a); let e = z; while (e > -58 && body(x, y, e - 0.2) < 0) e -= 0.2; return [x, y, e]; }; for (let i = 0; i < n; i++) { const a = at2(i), b = at2(i + 1), A = [a[0], a[1], z], C = [b[0], b[1], z]; p.push(...A, ...C, ...b, ...A, ...b, ...a, ...A, ...b, ...C, ...A, ...a, ...b); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g; };
   for (const s of [-1, 1]) for (const [x, y, z] of PAD_SCREWS) back.add('padShell', lining(x * s, y, z));
-  back.add('padShell', pierce(half((x, y, z) => z - seam(x, y), true), [...pocket, ...bores, exit, ext('z', zed(0.35), -13.6, -4.9)])); for (const s of [-1, 1]) for (const [x, y, z] of PAD_SCREWS) back.add('padShell', at(tube(3.7, 1.5, 2.2, 'z', 28), [x * s, y, z + 1.1]), at(tube(3.7, 2.72, y < -40 ? 9 : 2.2, 'z', 28), [x * s, y, z - (y < -40 ? 4.5 : 1.1)]));
+  back.add('padShell', pierce(yield* half((x, y, z) => z - seam(x, y), true), [...pocket, ...bores, exit, ext('z', zed(0.35), -13.6, -4.9)])); for (const s of [-1, 1]) for (const [x, y, z] of PAD_SCREWS) back.add('padShell', at(tube(3.7, 1.5, 2.2, 'z', 28), [x * s, y, z + 1.1]), at(tube(3.7, 2.72, y < -40 ? 9 : 2.2, 'z', 28), [x * s, y, z - (y < -40 ? 4.5 : 1.1)]));
   back.print('embossDark', text('Controller\nDOL-003', 1.9, { weight: 0.16 }), [-21.6, -32.4, -16.04], 'back').print('embossDark', text('NINTENDO', 1.6, { gap: 0.5 }), [-21.6, -24.6, -16.04], 'back').print('embossDark', text('GAMECUBE', 2.1, { weight: 0.24, gap: 0.2 }), [-21.6, -27.6, -16.04], 'back').print('embossDark', text('Nintendo', 2.5, { weight: 0.2, gap: 0.2 }), [21.6, -29, -16.04], 'back').print('embossDark', fill(rect(-9.8, 9.8, -2.6, 2.6, 2.6, 8), [rect(-9.3, 9.3, -2.1, 2.1, 2.1, 8).reverse()]), [21.6, -29, -16.04], 'back');
-  backInside(back); for (const s of [-1, 1]) buildTrigger(back, s, trigger(s), letter);
+  yield; backInside(back); for (const s of [-1, 1]) buildTrigger(back, s, trigger(s), letter);
   // the six three-pointed screws, heads at the back
   let i = 0; for (const [x, y, zz] of PAD_SCREWS) for (const s of [-1, 1]) k.child(new Part(`screw-controller-${++i}`, [x * s, y, zz])).add('screw', at(screwGeometry({ head: 2.35, headHeight: 1.6, thread: 1.1, length: 9, kind: 'triwing' }), [x * s, y, zz], [-PI / 2, 0, 0]));
   return lay(k, PADS.controller);
@@ -79,12 +79,13 @@ function metalEnd(k, x, y) {
   for (let i = 0; i < 3; i++) for (const s of [0, 1]) k.add('gold', at(box(1, 0.15, 6), [x + (i - 1) * 3, y - 3.5 + s * 3.4, 70])); }
 
 // ---- WaveBird ----
-function buildWaveBird() {
+function* buildWaveBird() {
   const sy = -7.4, k = new Part('wavebird', [0, 0, -20]), T = TRIGGER;
-  k.add('wavebird', pierce(solid([(x, y, z) => body(x, y, z, true)], BOUNDS, GRID), [...[-1, 1].map(s => at(cyl(T.r, T.z[1] - T.z[0], 'z', 64), [T.at[0] * s, T.at[1], (T.z[0] + T.z[1]) / 2])), ...openings(sy), ext('z', rect(-2.1, 2.1, -37.6, -30.4, 1), -5, 2), ext('z', rect(-1.6, 1.6, -44.4, -41.2, 0.4), -3, 2)]), ...sleeves(sy), collar()); k.add('padCarbon', span(-2.4, 2.4, -38, -30, -3.4, -3.2), span(-1.8, 1.8, -44.6, -41, -3.4, -3.2));
+  const skin = solid([(x, y, z) => body(x, y, z, true)], BOUNDS, GRID); yield;
+  k.add('wavebird', pierce(skin, [...[-1, 1].map(s => at(cyl(T.r, T.z[1] - T.z[0], 'z', 64), [T.at[0] * s, T.at[1], (T.z[0] + T.z[1]) / 2])), ...openings(sy), ext('z', rect(-2.1, 2.1, -37.6, -30.4, 1), -5, 2), ext('z', rect(-1.6, 1.6, -44.4, -41.2, 0.4), -3, 2)]), ...sleeves(sy), collar()); k.add('padCarbon', span(-2.4, 2.4, -38, -30, -3.4, -3.2), span(-1.8, 1.8, -44.6, -41, -3.4, -3.2));
   k.print('inkGrey', drape(text('NINTENDO', 2.5, { weight: 0.19, gap: 0.62 }), [0, 23], true), [0, 23, 0], 'front').print('inkGrey', drape(text('GAMECUBE', 3.3, { weight: 0.3, gap: 0.2 }), [0, 18.8], true), [0, 18.8, 0], 'front').print('embossDark', drape(text('START/PAUSE', 2, { weight: 0.15, gap: 0.2 }), [0, -1.2], true), [0, -1.2, 0], 'front').print('embossDark', drape(text('ON', 1.5), [0, -28.4], true), [0, -28.4, 0], 'front').print('embossDark', drape(text('OFF', 1.5), [0, -39.4], true), [0, -39.4, 0], 'front').print('embossDark', drape(text('POWER', 1.7), [0, -46.8], true), [0, -46.8, 0], 'front');
   [...'WAVEBIRD'].forEach((c, i) => { const a = (i - 3.5) * 5.6 * DEG, r = 47.4; const q = [sin(a) * r, -6 - cos(a) * r]; k.print('embossDark', drape(text(c, 2.4, { weight: 0.15, slant: 0.2 }), q, true, a), [...q, 0], 'front'); });
-  const add = (n, p) => k.child(new Part(`wavebird-${n}`, p)); controls(add, sy);
+  yield; const add = (n, p) => k.child(new Part(`wavebird-${n}`, p)); controls(add, sy); yield;
   add('z', [44, 25, -9]).add('padZ', ext('z', zed(0), -13.2, -5.4, { bevel: 0.8, crease: 50 })); for (const s of [-1, 1]) { const t = add(`trigger-${s < 0 ? 'l' : 'r'}`, [(T.at[0] - 2) * s, 2, -29]); t.add('padGrey', trigger(s)); letter(t, s < 0 ? 'L' : 'R', [(T.at[0] - 2.6) * s, T.at[1] + 11.6], T.z[1] - 0.3, 5); }
   add('switch', [0, -32.6, -2]).add('padGrey', at(cyl(1.8, 2.8, 'z', 24), [0, -35.6, -1.6])); k.add('padLight', span(-1.4, 1.4, -44.2, -41.4, -3, -1.5, 0.3));
   // the battery door
@@ -100,7 +101,8 @@ function buildReceiver(D) {
   for (let i = 1; i <= 16; i++) { const a = (90 - (i - 1) * 22.5) * DEG; k.print('embossDark', text(String(i), 1.25), [x + cos(a) * 11, y + sin(a) * 11, front + 0.04], 'front'); }
   k.add('padLight', at(cyl(1.4, 0.8, 'z', 20), [x, y + 32, front])); k.print('embossDark', text('WAVEBIRD', 2, { gap: 0.36, slant: 0.2 }), [x, y + 24.6, front + 0.04], 'front').print('embossDark', text('CHANNEL', 1.6), [x, y + 15, front + 0.04], 'front'); return k;
 }
-export const buildControllers = (D) => ({ controller: buildDol003(), 'controller-plug': buildPlug(D), wavebird: buildWaveBird(), 'wavebird-receiver': buildReceiver(D) });
+/** Builds in short slices: it yields after each one, so a page can carry on drawing in between. */
+export function* buildControllers(D) { const controller = yield* buildDol003(); yield; const plug = buildPlug(D); yield; const wavebird = yield* buildWaveBird(); yield; return { controller, 'controller-plug': plug, wavebird, 'wavebird-receiver': buildReceiver(D) }; }
 
 /** The way the cable runs: out of the plug, down to the table, once around a loop, and up to the controller. a, b: the two ends. da, db: which way it leaves them. */
 export function cordPath(a, da, b, db) {

@@ -7,7 +7,7 @@ const $ = (id) => document.getElementById(id), el = (tag, text, props = {}) => O
 const load = (f) => fetch(`../data/${f}.json`).then(r => { if (!r.ok) throw new Error(`${f}.json did not load`); return r.json(); });
 let stage, gc, info, guide;
 try { stage = createStage($('view')); } catch { $('wait').textContent = 'This page needs WebGL to draw the model, and your browser has it turned off.'; throw new Error('No WebGL'); }
-try { const [c, p, i, g] = await Promise.all(['console', 'picoloader-parts', 'parts', 'install'].map(load)); info = i; guide = g; await new Promise(r => setTimeout(r)); gc = createGameCube({ console: c, picoloader: p, parts: i }); } catch (e) { $('wait').textContent = `The model did not load. ${e.message}`; throw e; }
+try { const [c, p, i, g] = await Promise.all(['console', 'picoloader-parts', 'parts', 'install'].map(load)); info = i; guide = g; await new Promise(r => setTimeout(r)); gc = createGameCube({ console: c, picoloader: p, parts: i, later: true }); } catch (e) { $('wait').textContent = `The model did not load. ${e.message}`; throw e; }
 $('wait').remove(); stage.scene.add(gc.root); gc.show('disc', false); accelerate(gc); const tear = createTeardown(gc), snd = createSound();
 const HOME = [[235, 250, 430], [0, 52, 0]]; let speed = 1, mode = 'explore', picked = null, running = 0, step = 1, proc = null;
 
@@ -15,7 +15,7 @@ const HOME = [[235, 250, 430], [0, 52, 0]]; let speed = 1, mode = 'explore', pic
 for (const [k, c] of Object.entries(CASES)) $('colour').append(el('option', c.name, { value: k }));
 const KIT_NAMES = { sd2sp2: 'SD2SP2', eth2sp1: 'ETH2SP1', gbplayer: 'Game Boy Player', controller: 'Controller', wavebird: 'WaveBird', 'memory-card-a': 'Slot A card', 'memory-card-b': 'Slot B card' }, kitMenus = {};
 for (const [kit, { colours, own }] of Object.entries(KITS)) { const menu = kitMenus[kit] = el('select', '', { id: `${kit}-colour` }), field = el('label', `${KIT_NAMES[kit]} colour`, { className: 'field', hidden: true }); menu.append(...(own ? [] : [el('option', ['gbplayer', 'controller'].includes(kit) ? 'Same as the console' : 'Closest to the console', { value: 'match' })]), ...Object.entries(colours).map(([k, c]) => el('option', c.name, { value: k }))); menu.onchange = () => { gc.kitColour(kit, menu.value); pick(picked); stage.draw(); }; field.append(menu); $(kit in EXTRAS ? 'kits-front' : 'kits').append(field); if (kit.startsWith('memory')) field.firstChild.textContent = `${KIT_NAMES[kit]} size`; }
-const visible = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+const visible = (o) => { if (!o) return false; /* not built yet */ for (; o; o = o.parent) if (!o.visible) return false; return true; };
 const say = (text) => { $('say').textContent = text; }, name = (id) => info.parts[id]?.name || id, lc = (s) => /^.[A-Z0-9]/.test(s) || /^[A-Z][a-z]*[A-Z]/.test(s) || /^\w+ (Speed|Port|Boy)\b/.test(s) ? s : s[0].toLowerCase() + s.slice(1);
 let skipping = false, busy = false, lidOn = 0, note = '', fitted = [], fronts = [], waveOn = false, channel = 0; const flaps = new Map(), rests = new Map();
 /** Which thing at the front a part belongs to, and whether a part is the end that goes into the console. */
@@ -148,4 +148,8 @@ function ownSounds(problem = {}) { $('own').replaceChildren(...[['startup', 'Sta
 snd.known.then(() => ownSounds());
 
 const fromAddress = () => { const [m, a, b] = location.hash.slice(1).split('/'); setMode(m === 'guide' ? 'guide' : 'explore', a, b); }; addEventListener('hashchange', fromAddress); fromAddress();
+// The Game Boy Player, controllers and cards are built now that the console is on screen, a little at a time and only while nothing is moving and nobody is pointing at anything
+let touched = 0; for (const e of ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchmove']) addEventListener(e, () => { touched = performance.now(); }, { passive: true, capture: true });
+gc.onWhole = () => { accelerate(gc); stage.draw(); }; const soon = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 1500 }) : (fn) => setTimeout(fn, 40);
+const build = () => { if (busy || stage.tasks.size > (spinning ? 1 : 0) || performance.now() - touched < 400) return setTimeout(build, 150); if (gc.step()) soon(build); }; setTimeout(build, 600);
 Object.assign(window, { gc, stage, snd, viewer: { go, pick, setMode, get proc() { return proc; } }, ready: true });

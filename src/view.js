@@ -2,8 +2,11 @@
 import * as THREE from 'three'; import { MeshBVH, acceleratedRaycast } from 'three-mesh-bvh';
 const V = (...a) => new THREE.Vector3(...a), DEG = Math.PI / 180, warnless = (fn) => { const w = console.warn; console.warn = () => {}; try { return fn(); } finally { console.warn = w; } };
 const bends = (m) => /^(flex|front-ribbon|power-lead)/.test(m.name) || m.userData.bends;
-/** Makes looking for what is under a point fast. Call it once after building. Parts that change shape are left alone. */
-export function accelerate(gc) { warnless(() => gc.root.traverse(o => { if (!o.isMesh || bends(o) || o.geometry.boundsTree || !o.geometry.attributes.position?.count) return; let p = o.parent; while (p && !p.userData.part) p = p.parent; if (/^(flex|front-ribbon|power-lead)/.test(p?.userData.part || '')) return; o.geometry.boundsTree = new MeshBVH(o.geometry, { indirect: true }); o.raycast = acceleratedRaycast; })); }
+const ball = new THREE.Sphere();
+/** Gets a part ready for fast searching the first time a ray comes near it. */
+function search(r, hits) { const g = this.geometry; if (!g.boundsTree) { if (!g.boundingSphere) g.computeBoundingSphere(); if (!r.ray.intersectsSphere(ball.copy(g.boundingSphere).applyMatrix4(this.matrixWorld))) return; warnless(() => { g.boundsTree = new MeshBVH(g, { indirect: true }); }); } acceleratedRaycast.call(this, r, hits); }
+/** Makes looking for what is under a point fast. Call it after building, and again when more has been built. Parts that change shape are left alone. */
+export function accelerate(gc) { gc.root.traverse(o => { if (!o.isMesh || bends(o) || o.raycast === search || o.geometry.boundsTree || !o.geometry.attributes.position?.count) return; let p = o.parent; while (p && !p.userData.part) p = p.parent; if (/^(flex|front-ribbon|power-lead)/.test(p?.userData.part || '')) return; o.raycast = search; }); }
 /** Everything that could be in the way of a part right now. */
 function others(gc, id) { const own = gc.parts.get(id), list = []; (function walk(o) { if (!o.visible || o === own) return; if (o.isMesh && !o.userData.onFilm && !o.material.userData.flat && o.material.opacity > 0.3 && o.geometry.attributes.position?.count) { if (!o.geometry.boundsTree && o.name.startsWith('flex')) warnless(() => { o.geometry.boundsTree = new MeshBVH(o.geometry, { indirect: true }); o.raycast = acceleratedRaycast; }); list.push(o); } for (const c of o.children) walk(c); })(gc.root); return list; }
 const ray = new THREE.Raycaster(); ray.firstHitOnly = true;

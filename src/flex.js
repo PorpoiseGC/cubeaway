@@ -11,10 +11,11 @@ const FRONT = [...HALF, [7.93, PI], [40, 0]], BACK = [...HALF, [6.28, PI], [40, 
 function follow(list, s, k) {
   let a = 0, z = 0, y = 0; for (const [len, turn] of list) { const l = Math.min(s, len), w = turn * k / len; if (l <= 0) break; if (Math.abs(w) < 1e-6) { z += cos(a) * l; y -= sin(a) * l; } else { z += (sin(a + w * l) - sin(a)) / w; y += (cos(a + w * l) - cos(a)) / w; a += w * l; } s -= l; } return [z, y, a];
 }
-/** Cut a triangle list along the lines axis = value. */
+/** Cut a triangle list along the lines axis = value. The values must be in order. */
 function slice(tris, axis, values) {
-  for (const c of values) { const out = []; for (const t of tris) { const lo = Math.min(t[0][axis], t[1][axis], t[2][axis]), hi = Math.max(t[0][axis], t[1][axis], t[2][axis]); if (hi <= c + 1e-6 || lo >= c - 1e-6) { out.push(t); continue; }
-    const A = [], B = []; for (let i = 0; i < 3; i++) { const p = t[i], q = t[(i + 1) % 3]; if (p[axis] <= c) A.push(p); if (p[axis] >= c) B.push(p); if ((p[axis] - c) * (q[axis] - c) < 0) { const k = (c - p[axis]) / (q[axis] - p[axis]), m = [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]; m[axis] = c; A.push(m); B.push(m); } } for (const P of [A, B]) for (let i = 1; i < P.length - 1; i++) out.push([P[0], P[i], P[i + 1]]); } tris = out; } return tris;
+  const done = []; for (const one of tris) { const lo1 = Math.min(one[0][axis], one[1][axis], one[2][axis]), hi1 = Math.max(one[0][axis], one[1][axis], one[2][axis]); let n = 0, b = values.length; while (n < b) { const m = (n + b) >> 1; if (values[m] <= lo1) n = m + 1; else b = m; } let left = [one]; // only the lines that cross this triangle. The values are in order
+  for (; n < values.length && values[n] < hi1; n++) { const c = values[n], out = []; for (const t of left) { const lo = Math.min(t[0][axis], t[1][axis], t[2][axis]), hi = Math.max(t[0][axis], t[1][axis], t[2][axis]); if (hi <= c + 1e-6 || lo >= c - 1e-6) { out.push(t); continue; }
+    const A = [], B = []; for (let i = 0; i < 3; i++) { const p = t[i], q = t[(i + 1) % 3]; if (p[axis] <= c) A.push(p); if (p[axis] >= c) B.push(p); if ((p[axis] - c) * (q[axis] - c) < 0) { const k = (c - p[axis]) / (q[axis] - p[axis]), m = [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]; m[axis] = c; A.push(m); B.push(m); } } for (const P of [A, B]) for (let i = 1; i < P.length - 1; i++) out.push([P[0], P[i], P[i + 1]]); } left = out; } for (const t of left) done.push(t); } return done;
 }
 /** The same, for a whole sheet: plain squares wherever the sheet fills one completely, and cut triangles only along its edges. */
 function tiled(tris, us, vs) {
