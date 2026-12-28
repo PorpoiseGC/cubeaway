@@ -51,6 +51,7 @@ void draw_image(float x, float y, float w, float h, Glyph g, GXColor c) {
 	f32 s0 = (f32)g.x / font_w, t0 = (f32)g.y / font_h, s1 = (f32)(g.x + g.w) / font_w, t1 = (f32)(g.y + g.h) / font_h;
 	GX_Begin(GX_QUADS, GX_VTXFMT1, 4); corner(x, y, 0, c, s0, t0); corner(x + w, y, 0, c, s1, t0); corner(x + w, y + h, 0, c, s1, t1); corner(x, y + h, 0, c, s0, t1); GX_End();
 }
+void draw_shape(const float *p, GXColor c) { GX_Begin(GX_QUADS, GX_VTXFMT1, 4); for (int i = 0; i < 4; i++) corner(p[i * 2], p[i * 2 + 1], 0, c, white_s, white_t); GX_End(); }
 void draw_fade(float x, float y, float w, float h, GXColor top, GXColor bottom) {
 	GX_Begin(GX_QUADS, GX_VTXFMT1, 4); corner(x, y, 0, top, white_s, white_t); corner(x + w, y, 0, top, white_s, white_t); corner(x + w, y + h, 0, bottom, white_s, white_t); corner(x, y + h, 0, bottom, white_s, white_t); GX_End();
 }

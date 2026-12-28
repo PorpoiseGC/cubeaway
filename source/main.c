@@ -6,7 +6,7 @@
 #include "gcdev.h"
 
 #define FIFO_SIZE (512 * 1024)
-extern const u8 model_bin[], font_bin[];
+extern const u8 model_bin[], font_bin[], sound_bin[];
 GXRModeObj *screen; static void *frames[2]; static Font font; static Model model;
 App app; /* global, so a flow can read it by name */
 
@@ -37,6 +37,8 @@ static void set_scene(const char *s) {
 	if (!strcmp(s, "apart")) app.apart = 1;
 	if (!strcmp(s, "half")) app.apart = .5f;
 	if (!strcmp(s, "xray")) app.xray = 1;
+	if (!strcmp(s, "roll")) { app_intro(&app); app.intro = 4.7f * ROLL; }
+	if (!strcmp(s, "reveal")) { app_intro(&app); app.intro = ROLLS * ROLL + .1f; app.ending = .5f; }
 	if (!strcmp(s, "below")) { app_configure(&app, WITH_ADAPTERS | WITH_PICO); app.goal.pitch = -.7f; app.colour = 2; }
 	if (!strcmp(s, "close")) app.zoom = .3f;
 	if (!strcmp(s, "closeray")) { app.zoom = .3f; app.xray = 1; }
@@ -53,18 +55,23 @@ int main(void) {
 	if (!ok) SYS_Report("The model did not load\n");
 	if (!ok) exit(1);
 	if (gc_arg_int("selftest", 0)) self_test();
-	draw_start(&model, &font); app_start(&app, &model); if (gc_arg("scene")) set_scene(gc_arg("scene"));
+	draw_start(&model, &font); app_start(&app, &model); if (gc_arg("scene")) set_scene(gc_arg("scene")); else app_intro(&app);
+	if (sound_load(sound_bin)) sound_start();
+	bool music = false; int late = 0;
 	float dt = (screen->viTVMode >> 2) == VI_PAL ? 1 / 50.0f : 1 / 59.94f; int rumbling = 0; u32 ticks = VIDEO_GetRetraceCount();
 	for (int back = 1, first = 1; !app.quit; back ^= 1) {
 		bool pad;
 		{ GC_ZONE("logic"); pad = PAD_ScanPads() & 1; u32 now = VIDEO_GetRetraceCount(); float passed = (now - ticks) * dt; ticks = now; if (passed < dt) passed = dt; if (passed > .1f) passed = .1f; /* a slow frame must not slow the movement */
 			Input in = read_pad(); app_step(&app, &in, passed);
+			for (int i = 0; i < SOUNDS; i++) if (app.sounds >> i & 1) sound_play(i);
+			sound_levels(app_levels(&app)); if (!music && app.mode != MODE_INTRO) { music = true; sound_music(); }
+			gc_count("sound_late", sound_late - late); late = sound_late;
 			int want = app.rumble_on && app.buzz > 0; if (want != rumbling) { rumbling = want; PAD_ControlMotor(0, want ? PAD_MOTOR_RUMBLE : PAD_MOTOR_STOP_HARD); } }
-		{ GC_ZONE("scene"); draw_scene(&app); gc_gpu("scene"); }
+		{ GC_ZONE("scene"); if (app.mode != MODE_INTRO) draw_scene(&app); gc_gpu("scene"); }
 		{ GC_ZONE("words"); draw_ui(&app, &font, pad || app.still); gc_gpu("words"); }
 		{ GC_ZONE("copy"); GX_SetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE); GX_SetColorUpdate(GX_TRUE); GX_CopyDisp(frames[back], GX_TRUE); gc_gpu("copy"); }
 		{ GC_ZONE("wait for GPU"); GX_DrawDone(); }
 		gc_frame(); VIDEO_SetNextFramebuffer(frames[back]); VIDEO_Flush(); VIDEO_WaitVSync(); if (first) { first = 0; gc_mark("ready"); }
 	}
-	PAD_ControlMotor(0, PAD_MOTOR_STOP_HARD); exit(0);
+	PAD_ControlMotor(0, PAD_MOTOR_STOP_HARD); sound_stop(); exit(0);
 }

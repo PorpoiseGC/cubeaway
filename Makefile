@@ -27,7 +27,7 @@ $(OBJ):
 # The compiler of this computer, with checks for bad memory use and undefined behaviour
 unit:
 	@mkdir -p build-unit
-	cc -std=gnu11 -g -O1 -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=all -Isource tests/*.c $(filter-out source/main.c source/draw.c source/ui.c,$(wildcard source/*.c)) -lm -o build-unit/tests
+	cc -std=gnu11 -g -O1 -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=all -Isource tests/*.c $(filter-out source/main.c source/draw.c source/ui.c source/speaker.c,$(wildcard source/*.c)) -lm -o build-unit/tests
 	./build-unit/tests
 
 # What every view sends to the graphics chip, from all sides
@@ -36,7 +36,13 @@ count:
 	@cc -std=gnu11 -O2 -Wall -Wextra -Isource tools/count.c source/model.c source/app.c source/view.c -lm -o build-unit/count
 	@./build-unit/count
 
+# build-unit/listen.wav: a visit of a minute and a half, as it sounds on the console
+listen:
+	@mkdir -p build-unit
+	@cc -std=gnu11 -O2 -Wall -Wextra -Isource tools/listen.c source/model.c source/app.c source/sound.c -lm -o build-unit/listen
+	@./build-unit/listen build-unit/listen.wav
+
 clean:
 	rm -rf build build-dev build-unit $(NAME).elf $(NAME).dol $(NAME)-dev.elf $(NAME)-dev.dol
-.PHONY: unit count clean
+.PHONY: unit count listen clean
 -include $(OBJS:.o=.d)

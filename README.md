@@ -18,7 +18,9 @@ Look inside a GameCube, on a GameCube. The console on the screen can be turned, 
 | Y | pick the part up to look at it alone, or put it down |
 | X | see through the case |
 | B | let go of the part, or put the view back to its normal distance |
-| START | menu: colour, PicoLoader, SD card and network adapters, disc, power, screen shape, and this list |
+| START | menu: colour, PicoLoader, SD card and network adapters, disc, power, music, sound effects, rumble, screen shape, and this list |
+
+It begins with a cube that rolls around a square, the same as the web version. Any button skips it.
 
 ## Working on it
 
@@ -32,6 +34,8 @@ It is built with libogc2 and [gcdev](https://github.com/LukeTowers/gcdev).
 | `make count` | what every view sends to the graphics chip, from all sides |
 | `node tools/bake.mjs` | make `data/model.bin` again from `../console-model`. Takes two minutes the first time, then 20 seconds |
 | `node tools/bake.mjs ../console-model COMMIT` | the same from a newer commit, which `data/source.json` then remembers |
+| `node tools/sound.mjs` | make `data/sound.bin` again from `music/` and the effects described in the script. Needs ffmpeg |
+| `make listen` | write `build-unit/listen.wav`: a visit of a minute and a half, as it sounds on the console |
 | `swift tools/font.swift` | make `data/font.bin` again |
 
 | File | |
@@ -39,7 +43,8 @@ It is built with libogc2 and [gcdev](https://github.com/LukeTowers/gcdev).
 | `source/app.c` | everything the program does: controls, camera, lid, menu. Knows nothing about the GameCube, so `tests/` can test it |
 | `source/model.c`, `font.c`, `m34.h` | reading the baked files, posing the parts, picking, measuring text, maths. Also tested on this computer |
 | `source/view.c` | decides which parts and groups are worth drawing. Also tested on this computer |
-| `source/draw.c`, `ui.c`, `main.c` | the graphics chip, the words and buttons, video and controller |
+| `source/sound.c` | mixes the music and the effects. Also tested on this computer |
+| `source/draw.c`, `ui.c`, `main.c`, `speaker.c` | the graphics chip, the words and buttons, video and controller, the audio hardware |
 | `flows/` | plays the program and compares pictures. `look_*` are still views, the others press buttons |
 
 ## How the model fits
@@ -70,10 +75,18 @@ Drawn in one picture, counted by the program in Dolphin. The first two columns a
 
 Positions are 16-bit numbers that the graphics chip looks up, in the order it needs them. Normals (3 bytes) and a colour number (1 byte) travel in the display list. A case colour is one table of colours, so changing it costs nothing. Cables that bend are baked in seven positions and blended by the processor. The background is drawn after the solid parts, so what they cover is never shaded.
 
+## Sound
+
+There are two pieces of music, a calm one and a busier one. They play all the time, on the same beat, and pulling the console apart fades from the first to the second. The calm one repeats every 12 bars and the busy one every 10, so together they take 2 minutes 40 to come round. Each has a beginning that plays once.
+
+To swap in another piece, put it in `music/`, and change its line in `tools/sound.mjs`: where the loop begins, how long it is in seconds, and how many bars that is. Both need about the same tempo and related keys.
+
+Every effect is made from plain waves and noise in `tools/sound.mjs`. The knocks and the chord of the intro use the notes of the web version. `source/app.c` decides when each one plays. All sound is stored at 4 bits a sample, 4.4 MB in total, and the processor unpacks and mixes it.
+
 ## Left out
 
-The install guide, the hardware versions, the Game Boy Player, taking parts out by hand, sound, and remembering settings between runs. In 16:9 the model has the right shape but the words are stretched. The small print on the jewel breaks up at 480 lines until you go closer.
+The install guide, the hardware versions, the Game Boy Player, taking parts out by hand, and remembering settings between runs. In 16:9 the model has the right shape but the words are stretched. The small print on the jewel breaks up at 480 lines until you go closer.
 
 ## Licence
 
-Not decided. The PicoLoader parts come from a GPL-2.0 project, so publishing this program, as source or as a DOL, means following those terms. See `THIRD-PARTY.txt`. `gcdev release` refuses until `gcdev.toml` names a licence.
+Not decided. The PicoLoader parts come from a GPL-2.0 project, so publishing this program, as source or as a DOL, means following those terms. The music was made with Suno, whose terms depend on the plan it was made with: check them before publishing. See `THIRD-PARTY.txt`. `gcdev release` refuses until `gcdev.toml` names a licence.

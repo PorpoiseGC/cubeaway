@@ -19,6 +19,8 @@ float lid_curve(float from, float t) {
 	u = (u - .55f) / .45f; return .038f * (1 - u * u);
 }
 
+#define PLAY(s) (a->sounds |= 1u << (s))
+
 /* ---- which parts there are ---- */
 static bool present(const App *a, int i) { const Part *p = &a->m->part[i]; return model_has(p, a->config) && p->mesh >= 0 && (i != a->disc_part || a->disc || a->disc_in > 0); }
 void app_configure(App *a, int config) {
@@ -77,9 +79,9 @@ void app_ray(const App *a, float x, float y, V3 *from, V3 *way) {
 static bool can_point(const void *w, int i) { return app_shows(w, i); }
 
 /* ---- doing things ---- */
-static void swing_lid(App *a) { a->lid_from = a->lid > .5f; a->lid_on = !a->lid_from; a->lid_time = 0; a->press[0] = a->lid_on; }
-static void flip_disc(App *a) { a->disc = !a->disc; if (!a->disc && a->selected == a->disc_part) app_select(a, a->spindle); if (a->disc && !a->lid_on && a->apart < .02f) swing_lid(a); }
-static void look(App *a) { if (a->mode == MODE_LOOK) { a->mode = MODE_VIEW; a->goal = a->before; } else if (a->selected >= 0) { a->before = a->goal; a->mode = MODE_LOOK; a->zoom = 1; a->goal.pitch = clampf(a->goal.pitch, .25f, 1.2f); } }
+static void swing_lid(App *a) { a->lid_from = a->lid > .5f; a->lid_on = !a->lid_from; if (a->lid_on) PLAY(S_LIDOPEN); a->lid_time = 0; a->press[0] = a->lid_on; }
+static void flip_disc(App *a) { a->disc = !a->disc; if (!a->disc) PLAY(S_DISCOUT); if (!a->disc && a->selected == a->disc_part) app_select(a, a->spindle); if (a->disc && !a->lid_on && a->apart < .02f) swing_lid(a); }
+static void look(App *a) { if (a->mode == MODE_LOOK) { a->mode = MODE_VIEW; a->goal = a->before; PLAY(S_DROP); } else if (a->selected >= 0) { a->before = a->goal; a->mode = MODE_LOOK; a->zoom = 1; PLAY(S_LIFT); a->goal.pitch = clampf(a->goal.pitch, .25f, 1.2f); } }
 enum { DO_NOTHING, DO_LID, DO_POWER, DO_RESET, DO_DISC, DO_LOOK };
 static int deed(const App *a) {
 	int s = a->selected; if (s < 0) return DO_LID;
@@ -100,11 +102,12 @@ const char *app_action(const App *a) {
 		default: return NULL;
 	}
 }
+static void switch_power(App *a) { a->power = !a->power; PLAY(a->power ? S_POWERON : S_POWEROFF); }
 static void act(App *a) {
 	switch (deed(a)) {
 		case DO_LID: swing_lid(a); break;
-		case DO_POWER: a->power = !a->power; a->press[1] = 1; a->buzz = 2; break;
-		case DO_RESET: a->blink = .3f; a->buzz = 2; break;
+		case DO_POWER: switch_power(a); a->press[1] = 1; a->buzz = 2; break;
+		case DO_RESET: PLAY(S_RESET); a->blink = .3f; a->buzz = 2; break;
 		case DO_DISC: flip_disc(a); break;
 		case DO_LOOK: look(a); break;
 	}
@@ -113,21 +116,25 @@ static void put_back(App *a) { a->apart = 0; a->xray = 0; a->disc = 0; a->power 
 static void menu(App *a, const Input *in, int way) {
 	if (in->pressed & BTN_DOWN) a->row = (a->row + 1) % ROWS;
 	if (in->pressed & BTN_UP) a->row = (a->row + ROWS - 1) % ROWS;
-	if (in->pressed & (BTN_B | BTN_START)) { a->mode = a->old_mode; return; }
+	if (in->pressed & (BTN_UP | BTN_DOWN)) PLAY(S_MOVE);
+	if (in->pressed & (BTN_B | BTN_START)) { a->mode = a->old_mode; PLAY(S_BACK); return; }
 	bool go = in->pressed & BTN_A; if (go && !way) way = 1;
-	if (!way) return;
+	if (!way || (a->row >= ROW_HELP && !go)) return;
+	if (a->row != ROW_POWER && a->row != ROW_HELP) PLAY(S_CHANGE);
 	switch (a->row) {
 		case ROW_COLOUR: a->colour = (a->colour + way + a->m->cases) % a->m->cases; break;
 		case ROW_PICO: app_configure(a, a->config ^ WITH_PICO); break;
 		case ROW_ADAPTERS: app_configure(a, a->config ^ WITH_ADAPTERS); break;
 		case ROW_DISC: flip_disc(a); break;
-		case ROW_POWER: a->power = !a->power; break;
+		case ROW_POWER: switch_power(a); break;
 		case ROW_TURN: a->turntable = !a->turntable; break;
+		case ROW_MUSIC: a->music = (a->music + way + VOLUMES + 1) % (VOLUMES + 1); break;
+		case ROW_EFFECTS: a->effects = (a->effects + way + VOLUMES + 1) % (VOLUMES + 1); break;
 		case ROW_RUMBLE: a->rumble_on = !a->rumble_on; a->buzz = 6; break;
 		case ROW_WIDE: a->wide = !a->wide; break;
-		case ROW_HELP: if (go) a->mode = MODE_HELP; break;
-		case ROW_RESET: if (go) put_back(a); break;
-		case ROW_EXIT: if (go) a->quit = 1; break;
+		case ROW_HELP: a->mode = MODE_HELP; PLAY(S_OPEN); break;
+		case ROW_RESET: put_back(a); break;
+		case ROW_EXIT: a->quit = 1; break;
 	}
 }
 
@@ -141,15 +148,28 @@ static int repeated(App *a, const Input *in, float dt) {
 }
 
 void app_start(App *a, Model *m) {
-	memset(a, 0, sizeof *a); a->m = m; a->selected = a->last = -1; a->zoom = 1; a->rumble_on = a->turntable = 1; a->since = 27; app_configure(a, 0); put_back(a); model_pose(m, 0, 0);
+	memset(a, 0, sizeof *a); a->m = m; a->selected = a->last = -1; a->zoom = 1; a->rumble_on = a->turntable = 1; a->music = a->effects = 3; a->since = 27; app_configure(a, 0); put_back(a); model_pose(m, 0, 0);
 	a->cam = a->goal; a->cam.yaw -= .9f; a->cam.dist = 900; a->cam.at = v3(0, 52, 0); place_camera(a);          /* swings in from the side */
+}
+void app_intro(App *a) { a->mode = MODE_INTRO; a->intro = a->ending = 0; a->veil = 1; }
+/* A knock for every time the cube lands, then a chord while the big cube grows out of the square */
+static void intro(App *a, const Input *in, float dt) {
+	if (a->still) return;                                                    /* held for a picture */
+	int rolls = a->intro / ROLL; a->intro += dt; int now = a->intro / ROLL; bool skip = in->pressed;
+	if (a->ending == 0) { if (now > rolls && now <= ROLLS) PLAY(S_KNOCK1 + now - 1); if (skip || a->intro >= ROLLS * ROLL + .1f) { a->ending = 1e-6f; PLAY(S_CHORD); } }
+	else if ((a->ending += dt) >= REVEAL) a->mode = MODE_VIEW;
+}
+Levels app_levels(const App *a) {
+	float m = a->music / (float)VOLUMES, e = a->effects / (float)VOLUMES, k = smooth(clampf(a->apart * 1.6f, 0, 1)) * PI / 2; m *= m * .62f; e *= e;   /* squared, because that is how steps in loudness sound even */
+	return (Levels){m * cosf(k), m * sinf(k), e, a->power && a->mode != MODE_INTRO ? e * .5f : 0};
 }
 
 void app_step(App *a, const Input *in, float dt) {
-	Model *m = a->m; a->time += dt; a->buzz = a->buzz > 0 ? a->buzz - 1 : 0; int way = repeated(a, in, dt); bool free = a->mode == MODE_VIEW || a->mode == MODE_LOOK;
+	Model *m = a->m; a->time += dt; a->sounds = 0; int chosen = a->selected; a->buzz = a->buzz > 0 ? a->buzz - 1 : 0; int way = repeated(a, in, dt); bool free = a->mode == MODE_VIEW || a->mode == MODE_LOOK;
 	bool busy = in->held || in->x || in->y || in->cx || in->cy || in->l || in->r; a->since = busy ? 0 : a->since + dt;
-	if (!free) { if (a->mode == MODE_HELP) { if (in->pressed & (BTN_A | BTN_B | BTN_START)) a->mode = MODE_MENU; } else menu(a, in, way); a->pointing = 0; }
-	else if (in->pressed & BTN_START) { a->old_mode = a->mode; a->mode = MODE_MENU; a->pointing = 0; }
+	if (a->mode == MODE_INTRO) intro(a, in, dt);
+	else if (!free) { if (a->mode == MODE_HELP) { if (in->pressed & (BTN_A | BTN_B | BTN_START)) { a->mode = MODE_MENU; PLAY(S_BACK); } } else menu(a, in, way); a->pointing = 0; }
+	else if (in->pressed & BTN_START) { a->old_mode = a->mode; a->mode = MODE_MENU; a->pointing = 0; PLAY(S_OPEN); }
 	else {
 		/* holding Z turns the stick into a pointer; letting go keeps whatever it was on */
 		int point = (in->held & BTN_Z) && a->mode == MODE_VIEW;
@@ -160,23 +180,27 @@ void app_step(App *a, const Input *in, float dt) {
 		a->zoom = clampf(a->zoom * expf(-in->cy * dt * 1.6f), .3f, 1.8f);
 
 		float before = a->apart; a->apart = clampf(a->apart + (in->r * in->r - in->l * in->l) * dt * .75f, 0, 1);              /* squeeze harder, move faster */
-		if (before != a->apart && (a->apart == 0 || a->apart == 1)) a->buzz = 3;
+		if (before != a->apart && (a->apart == 0 || a->apart == 1)) { a->buzz = 3; PLAY(S_END); }
+		int notch = a->apart * 28; if (notch != a->notch && a->apart > 0 && a->apart < 1) PLAY(notch & 1 ? S_RATCHET1 : S_RATCHET2);   /* clicks as it moves, so a harder squeeze clicks faster */
+		a->notch = notch;
 
 		if (way) step_part(a, way);
-		if (in->pressed & BTN_DOWN) step_group(a, 1);
+		int part = a->selected; if (in->pressed & BTN_DOWN) step_group(a, 1);
 		if (in->pressed & BTN_UP) step_group(a, -1);
-		if (in->pressed & BTN_X) a->xray = !a->xray;
+		if (a->selected != part) PLAY(S_GROUP);
+		if (in->pressed & BTN_X) { a->xray = !a->xray; PLAY(a->xray ? S_XRAY : S_SOLID); }
 		if (in->pressed & BTN_A) act(a);
 		if (in->pressed & BTN_Y) look(a);
-		if (in->pressed & BTN_B) { if (a->mode == MODE_LOOK) look(a); else if (a->selected >= 0) app_select(a, -1); else a->zoom = 1; }
+		if (in->pressed & BTN_B) { if (a->mode == MODE_LOOK) look(a); else if (a->selected >= 0) { app_select(a, -1); PLAY(S_BACK); } else a->zoom = 1; }
 	}
 	if (a->mode == MODE_LOOK && a->selected < 0) look(a);
 
 	/* everything that moves by itself */
 	if (a->turntable && !a->still && a->since > 30 && free) a->goal.yaw += dt * .3f;
-	bool swinging = a->lid != a->lid_on; if (swinging) { a->lid_time += dt / (a->lid_on ? 1.9f : 1.3f); a->lid = lid_curve(a->lid_from, a->lid_time); if (a->lid_time >= 1) { a->lid = a->lid_on; if (!a->lid_on) a->buzz = 3; } }
+	bool swinging = a->lid != a->lid_on; if (swinging) { a->lid_time += dt / (a->lid_on ? 1.9f : 1.3f); a->lid = lid_curve(a->lid_from, a->lid_time); if (a->lid_time >= 1) { a->lid = a->lid_on; if (!a->lid_on) { a->buzz = 3; PLAY(S_LIDSHUT); } } }
 	bool looking = a->mode == MODE_LOOK || (a->mode >= MODE_MENU && a->old_mode == MODE_LOOK);
-	a->alone = toward(a->alone, looking, dt * 3.5f); a->panel = follow(a->panel, a->selected >= 0 && free, 9, dt); a->glow = toward(a->glow, 0, dt * 1.2f); a->blink = toward(a->blink, 0, dt); a->disc_in = toward(a->disc_in, a->disc, dt * 1.4f);
+	a->alone = toward(a->alone, looking, dt * 3.5f); a->panel = follow(a->panel, a->selected >= 0 && free, 9, dt); a->glow = toward(a->glow, 0, dt * 1.2f); a->blink = toward(a->blink, 0, dt); float was = a->disc_in; a->disc_in = toward(a->disc_in, a->disc, dt * 1.4f); if (was < 1 && a->disc_in == 1) PLAY(S_DISCIN);
+	if (a->mode != MODE_INTRO) a->veil = toward(a->veil, 0, dt / .45f);
 	for (int i = 0; i < 2; i++) a->press[i] = toward(a->press[i], 0, dt * 5);
 	#define SET(p, what) if (p >= 0) m->part[p].what
 	float turn = a->lid * LID_ANGLE * RAD; SET(a->lid_part, spin_x) = -turn; SET(a->damper, spin_x) = turn * 24 / 4.2f; SET(a->open, shift.y) = -1.3f * sinf(PI * a->press[0]); SET(a->power_part, shift.y) = -1.3f * sinf(PI * a->press[1]); SET(a->reset, shift.y) = a->blink > .1f ? -1.3f : 0;
@@ -187,7 +211,8 @@ void app_step(App *a, const Input *in, float dt) {
 	/* where the camera wants to be */
 	Camera want = a->goal; if (looking && a->selected >= 0) { float r = app_part_size(a, a->selected, &want.at); want.dist = (r * 5 + 14) * a->zoom; } else { want.at = v3(0, 46 + a->apart * (50 + a->lid * 20), 0); if (a->pointing) want.at = a->cam.at; /* the picture holds still under the pointer */ else if (a->selected >= 0) want.at = v3_mix(want.at, m->part[a->selected].centre, .6f); want.dist = 490 * (1 + a->apart * (1.2f + a->lid * .2f)) * a->zoom; }
 	if (a->still && a->alone == looking) { a->cam = want; a->panel = a->selected >= 0 && free; }
-	else { float k = 1 - expf(-9 * dt); a->cam.yaw += (want.yaw - a->cam.yaw) * k; a->cam.pitch += (want.pitch - a->cam.pitch) * k; a->cam.dist += (want.dist - a->cam.dist) * k; a->cam.at = v3_mix(a->cam.at, want.at, k); }
+	else if (a->mode != MODE_INTRO) { float k = 1 - expf(-9 * dt); a->cam.yaw += (want.yaw - a->cam.yaw) * k; a->cam.pitch += (want.pitch - a->cam.pitch) * k; a->cam.dist += (want.dist - a->cam.dist) * k; a->cam.at = v3_mix(a->cam.at, want.at, k); }
 	place_camera(a);
 	if (a->pointing) { V3 o, d; app_ray(a, a->cx, a->cy, &o, &d); app_select(a, model_pick(m, o, d, a->xray, can_point, a, NULL)); }
+	if (a->selected != chosen && a->selected >= 0 && !(a->sounds & (1u << S_GROUP | 1u << S_DISCOUT))) PLAY(S_MOVE);
 }

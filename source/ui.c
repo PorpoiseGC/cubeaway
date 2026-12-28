@@ -49,15 +49,47 @@ static void hints(const App *a) {
 	x = hint(x, y, "pad", "Parts", 1); hint(x, y, "START", "Menu", 1);
 }
 static void menu(const App *a) {
-	static const char *const row[ROWS] = {"Colour", "PicoLoader", "SD card and network", "Game disc", "Power", "Turn when idle", "Rumble", "Screen", "Controls", "Put everything back", "Exit"};
-	const char *value[ROWS] = {a->m->case_name[a->colour], a->config & WITH_PICO ? "Fitted" : "None", a->config & WITH_ADAPTERS ? "Fitted" : "None", a->disc ? "In" : "Out", a->power ? "On" : "Off", a->turntable ? "On" : "Off", a->rumble_on ? "On" : "Off", a->wide ? "16:9" : "4:3"};
-	float x = LEFT, w = 380, y = 40; draw_fade(0, 0, 640, 480, (GXColor){10, 10, 18, 90}, (GXColor){10, 10, 18, 90}); box(x - 6, y - 10, w + 12, 400, 14, PANEL); words(LARGE, x + 12, y, "GameCube Explorer", -1, WHITE); y += 48;
-	for (int i = 0; i < ROWS; i++, y += 29) {
-		bool on = i == a->row; if (on) box(x, y - 3, w, 29, 9, (GXColor){92, 82, 190, 255});
+	static const char *const row[ROWS] = {"Colour", "PicoLoader", "SD card and network", "Game disc", "Power", "Turn when idle", "Music", "Sound effects", "Rumble", "Screen", "Controls", "Put everything back", "Exit"};
+	static const char *const loud[VOLUMES + 1] = {"Off", "25%", "50%", "75%", "100%"}; const char *value[ROWS] = {a->m->case_name[a->colour], a->config & WITH_PICO ? "Fitted" : "None", a->config & WITH_ADAPTERS ? "Fitted" : "None", a->disc ? "In" : "Out", a->power ? "On" : "Off", a->turntable ? "On" : "Off", loud[a->music], loud[a->effects], a->rumble_on ? "On" : "Off", a->wide ? "16:9" : "4:3"};
+	float x = LEFT, w = 380, y = 38; draw_fade(0, 0, 640, 480, (GXColor){10, 10, 18, 90}, (GXColor){10, 10, 18, 90}); box(x - 6, y - 10, w + 12, 396, 14, PANEL); words(LARGE, x + 12, y, "GameCube Explorer", -1, WHITE); y += 46;
+	for (int i = 0; i < ROWS; i++, y += 25.5f) {
+		bool on = i == a->row; if (on) box(x, y - 1, w, 26, 9, (GXColor){92, 82, 190, 255});
 		words(SMALL, x + 12, y, row[i], -1, on ? WHITE : GREY); if (!value[i]) continue;
 		float vw = font_width(font, SMALL, value[i], -1), vx = x + w - 26 - vw; words(SMALL, vx, y, value[i], -1, WHITE); if (on) { words(SMALL, vx - 15, y, "<", -1, WHITE); words(SMALL, vx + vw + 5, y, ">", -1, WHITE); }
 	}
 	float hx = hint(LEFT, 480 - 24 - 26, "A", a->row <= ROW_WIDE ? "Change" : "Choose", 1); hint(hx, 480 - 24 - 26, "B", "Back", 1);
+}
+/* ---- the intro: a cube rolls around a square and lights the tiles it lands on, then a big one grows out of the middle. The same as in the web version, seen from the same side ---- */
+#define CUBE 54.0f
+static float ease(float t, float x1, float y1, float x2, float y2) { /* the curves that CSS uses */
+	float lo = 0, hi = 1; if (t <= 0) return 0; if (t >= 1) return 1;
+	for (int i = 0; i < 14; i++) { float u = (lo + hi) / 2, x = 3 * u * (1 - u) * (1 - u) * x1 + 3 * u * u * (1 - u) * x2 + u * u * u; if (x < t) lo = u; else hi = u; }
+	return 3 * lo * (1 - lo) * (1 - lo) * y1 + 3 * lo * lo * (1 - lo) * y2 + lo * lo * lo;
+}
+typedef struct { float x, y; } Spot;
+static Spot spot(V3 p) { float side = (p.x - p.z) * .70711f, near = (p.x + p.z) * .70711f; return (Spot){320 + side, 258 - p.y * .84805f + near * .52992f}; }
+static void face(const V3 *c, float inset, GXColor edge, GXColor fill) { /* four corners, clockwise as seen; left out if it faces away */
+	Spot s[4]; for (int i = 0; i < 4; i++) s[i] = spot(c[i]);
+	if ((s[1].x - s[0].x) * (s[2].y - s[0].y) - (s[1].y - s[0].y) * (s[2].x - s[0].x) <= 0) return;
+	draw_shape(&s[0].x, edge); V3 m = v3_mul(v3_add(c[0], c[2]), .5f); for (int i = 0; i < 4; i++) s[i] = spot(v3_mix(c[i], m, inset)); draw_shape(&s[0].x, fill);
+}
+static void cube(V3 mid, float size, V3 roll, float angle, float k) { /* roll: which way it tips over, angle: how far */
+	static const signed char F[6][4][3] = {{{-1, 1, -1}, {1, 1, -1}, {1, 1, 1}, {-1, 1, 1}}, {{-1, 1, 1}, {1, 1, 1}, {1, -1, 1}, {-1, -1, 1}}, {{1, 1, 1}, {1, 1, -1}, {1, -1, -1}, {1, -1, 1}}, {{-1, -1, 1}, {1, -1, 1}, {1, -1, -1}, {-1, -1, -1}}, {{1, 1, -1}, {-1, 1, -1}, {-1, -1, -1}, {1, -1, -1}}, {{-1, 1, -1}, {-1, 1, 1}, {-1, -1, 1}, {-1, -1, -1}}};
+	float h = size / 2, s = sinf(angle), c = cosf(angle);
+	for (int f = 0; f < 6; f++) {
+		V3 p[4]; for (int i = 0; i < 4; i++) { V3 q = v3(F[f][i][0] * h, F[f][i][1] * h, F[f][i][2] * h); float u = v3_dot(q, roll) - h, y = q.y + h; V3 side = v3_sub(q, v3_add(v3_mul(roll, u + h), v3(0, q.y, 0))); /* it turns around the edge it stands on */
+			p[i] = v3_add(mid, v3_add(side, v3_add(v3_mul(roll, h + u * c + y * s), v3(0, y * c - u * s - h, 0)))); }
+		face(p, 3.2f / size, fade((GXColor){179, 171, 255, 255}, k), fade(f == 0 ? (GXColor){143, 134, 238, 255} : (GXColor){106, 95, 208, 255}, k));
+	}
+}
+static void intro(const App *a) {
+	static const signed char way[ROLLS][2] = {{1, 0}, {1, 0}, {0, 1}, {0, 1}, {-1, 0}, {-1, 0}, {0, -1}, {0, -1}};
+	float k = a->veil, t = a->intro / ROLL; int n = t; if (n > ROLLS) n = ROLLS; float u = n < ROLLS ? t - n : 0, x = -CUBE, z = -CUBE; draw_fade(0, 0, 640, 480, fade((GXColor){15, 13, 28, 255}, k), fade((GXColor){15, 13, 28, 255}, k));
+	for (int i = 0; i < ROLLS; i++) { float lit = i == 0 && t < .05f ? 0 : fminf(fmaxf((t - i) * 4, 0), 1), h = CUBE / 2 - 2; V3 c[4] = {{x - h, 0, z - h}, {x + h, 0, z - h}, {x + h, 0, z + h}, {x - h, 0, z + h}}; face(c, .06f, fade((GXColor){179, 171, 255, 255}, k * (.08f + .92f * lit)), fade((GXColor){106, 95, 208, 255}, k * (.08f + .92f * lit))); x += way[i][0] * CUBE; z += way[i][1] * CUBE; }
+	x = z = -CUBE; for (int i = 0; i < n; i++) { x += way[i][0] * CUBE; z += way[i][1] * CUBE; }
+	int w = n < ROLLS ? n : 0; cube(v3(x, CUBE / 2, z), CUBE, v3(way[w][0], 0, way[w][1]), ease(u, .5f, 0, .8f, .6f) * 1.570796f, k);
+	if (a->ending > 0) { float g = ease(a->ending / .42f, .2f, 1.3f, .4f, 1), size = CUBE * 3 * (.1f + .9f * g); cube(v3(0, CUBE * (.15f + 1.35f * g), 0), size, v3(1, 0, 0), 0, k); }
+	const char *s = "GameCube Explorer"; words(LARGE, 320 - font_width(font, LARGE, s, -1) / 2, 396, s, -1, fade(WHITE, k * fminf(a->intro * 2, 1)));
 }
 static void help(void) {
 	static const char *const row[][2] = {{"stick", "Turn the console"}, {"C", "Up and down: closer and further"}, {"R", "Pull it apart. Squeeze harder to go faster"}, {"L", "Put it back together"}, {"pad", "Left and right: parts. Up and down: groups"}, {"Z", "Hold it, and point with the stick"}, {"A", "Use the part: lid, power, disc, or pick it up"}, {"Y", "Pick a part up, or put it down"}, {"X", "See through the case"}, {"B", "Let go of the part, or back"}};
@@ -66,11 +98,12 @@ static void help(void) {
 	hint(LEFT, 480 - 24 - 26, "B", "Back", 1);
 }
 void draw_ui(const App *a, const Font *f, bool pad) {
-	font = f; draw_flat();
+	font = f; draw_flat(); if (a->mode == MODE_INTRO) { intro(a); return; }
 	if (!pad) { const char *s = "Plug a controller into socket 1"; float w = font_width(font, SMALL, s, -1); box(320 - w / 2 - 18, 40, w + 36, 40, 14, PANEL); words(SMALL, 320 - w / 2, 48, s, -1, WHITE); }
 	if (a->mode == MODE_MENU) { menu(a); return; }
 	if (a->mode == MODE_HELP) { help(); return; }
 	panel(a); if (a->panel < .02f) draw_fade(0, 400, 640, 80, CLEAR, fade(PANEL, .8f));
 	if (pad) hints(a);
+	if (a->veil > 0) { intro(a); return; }
 	if (a->pointing) { Glyph g = font_pic(font, PIC_RING); float x = (a->cx + 1) * 320, y = (1 - a->cy) * 240; draw_image(x - 13, y - 13, 28, 28, g, (GXColor){0, 0, 0, 150}); draw_image(x - 14, y - 14, 28, 28, g, WHITE); draw_fade(x - 1, y - 1, 3, 3, WHITE, WHITE); }
 }

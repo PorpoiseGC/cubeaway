@@ -12,6 +12,9 @@ checklist = [
   "A light squeeze of R pulls it apart slowly, a hard one quickly",
   "Holding Z and moving the stick points where you expect",
   "Rumble is felt when the lid shuts and when the power button is pressed, and stops by itself",
+  "The music and effects play without crackling, also in the see-through view, and no effect drowns out the music",
+  "The sound stops when you choose Exit",
+  "The left speaker plays the left side. The hardware takes the right side first, which only Dolphin has confirmed so far",
   "Exit in the menu goes back to Swiss",
 ]
 
@@ -25,6 +28,7 @@ triangles = 15000
 corners = 32000          # what the graphics chip transforms and lights: the real cost of the model
 frame_ms_p99 = 16.7       # judged on a console only
 long_frames = 0
+sound_late = 0
 
 [budget.close]
 overdraw = 2.5
@@ -33,6 +37,7 @@ triangles = 20000
 corners = 42000          # what the graphics chip transforms and lights: the real cost of the model
 frame_ms_p99 = 16.7       # judged on a console only
 long_frames = 0
+sound_late = 0
 
 [budget.apart]
 overdraw = 2.0
@@ -41,6 +46,7 @@ triangles = 36000
 corners = 85000          # what the graphics chip transforms and lights: the real cost of the model
 frame_ms_p99 = 16.7       # judged on a console only
 long_frames = 0
+sound_late = 0
 
 [budget.xray]
 overdraw = 4.0
@@ -49,6 +55,7 @@ triangles = 50000
 corners = 120000          # what the graphics chip transforms and lights: the real cost of the model
 frame_ms_p99 = 16.7       # judged on a console only
 long_frames = 0
+sound_late = 0
 
 [budget.closeray]
 overdraw = 6.0
@@ -57,6 +64,7 @@ triangles = 58000
 corners = 132000          # what the graphics chip transforms and lights: the real cost of the model
 frame_ms_p99 = 16.7       # judged on a console only
 long_frames = 0
+sound_late = 0
 
 [budget.board]
 overdraw = 2.5
@@ -65,6 +73,7 @@ triangles = 7000
 corners = 17000          # what the graphics chip transforms and lights: the real cost of the model
 frame_ms_p99 = 16.7       # judged on a console only
 long_frames = 0
+sound_late = 0
 
 [budget.nearboard]
 overdraw = 4.0
@@ -73,6 +82,7 @@ triangles = 32000
 corners = 70000          # what the graphics chip transforms and lights: the real cost of the model
 frame_ms_p99 = 16.7       # judged on a console only
 long_frames = 0
+sound_late = 0
 
 [release]
 elf = "console-explorer.elf"

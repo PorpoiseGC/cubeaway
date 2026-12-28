@@ -74,9 +74,34 @@ static void test_in_view(void) {
 }
 /* The same second of input must end in the same place at 50 and at 60 pictures a second */
 static void test_speed(void) { float end[2][3]; for (int k = 0; k < 2; k++) { int hz = k ? 60 : 50; app_start(&a, &m); a.turntable = 0; for (int i = 0; i < hz * 2; i++) { Input in = {.x = .5f, .r = .6f}; app_step(&a, &in, 1.0f / hz); } end[k][0] = a.apart; end[k][1] = a.goal.yaw; end[k][2] = a.cam.dist; } CHECK(fabsf(end[0][0] - end[1][0]) < .01f && fabsf(end[0][1] - end[1][1]) < .02f && fabsf(end[0][2] - end[1][2]) < 6, "50 Hz and 60 Hz differ: %f %f, %f %f, %f %f", end[0][0], end[1][0], end[0][1], end[1][1], end[0][2], end[1][2]); }
+/* ---- sound ---- */
+static uint32_t heard; static void go(float seconds, Input in) { for (int i = 0; i < seconds * 60; i++) { app_step(&a, &in, 1 / 60.0f); heard |= a.sounds; in.pressed = 0; } }
+static void hit(int b) { go(.02f, (Input){.held = b, .pressed = b}); }
+#define HEARD(s) (heard >> (s) & 1)
+static void test_intro(void) {
+	app_start(&a, &m); app_intro(&a); int next = S_KNOCK1, frames = 0; bool order = true; while (a.mode == MODE_INTRO && frames < 600) { app_step(&a, &(Input){0}, 1 / 60.0f); frames++; for (int s = 0; s < SOUNDS; s++) if (a.sounds >> s & 1) { order &= s == next; next++; } }
+	CHECK(order && next == S_CHORD + 1, "the knocks and the chord are out of order, stopped at %d", next); CHECK(frames > 170 && frames < 200, "the intro takes %d frames", frames); CHECK(a.selected == -1 && !a.lid_on, "the intro did something to the console"); CHECK(a.veil > .9f, "the picture shows too soon"); go(.5f, (Input){0}); CHECK(a.veil == 0, "the intro is still there");
+	app_start(&a, &m); app_intro(&a); go(.4f, (Input){0}); heard = 0; hit(BTN_A); CHECK(HEARD(S_CHORD) && !a.lid_on, "a button does not skip the intro"); go(.7f, (Input){0}); CHECK(a.mode == MODE_VIEW && !HEARD(S_KNOCK3), "the intro goes on after skipping");
+}
+static void test_triggers(void) {
+	app_start(&a, &m); heard = 0; hit(BTN_A); CHECK(HEARD(S_LIDOPEN), "lid open"); go(2, (Input){0}); CHECK(!HEARD(S_LIDSHUT), "the lid shut by itself"); hit(BTN_A); CHECK(!HEARD(S_LIDSHUT), "the thud comes before the lid is down"); go(1.5f, (Input){0}); CHECK(HEARD(S_LIDSHUT), "lid shut");
+	heard = 0; go(.1f, (Input){.r = .01f}); CHECK(!heard, "a resting trigger makes a sound: %x", heard); int n[2] = {0}; for (int k = 0; k < 2; k++) { a.apart = 0; a.notch = 0; for (int i = 0; i < 30; i++) { app_step(&a, &(Input){.r = k ? 1 : .6f}, 1 / 60.0f); n[k] += !!(a.sounds & (1u << S_RATCHET1 | 1u << S_RATCHET2)); } } CHECK(n[1] > n[0] * 2 && n[0] > 1, "a harder squeeze must click faster: %d and %d", n[0], n[1]);
+	go(2, (Input){.r = 1}); CHECK(HEARD(S_END), "no thud at the end"); heard = 0; go(1, (Input){.r = 1}); CHECK(!heard, "sounds while nothing moves: %x", heard); go(3, (Input){.l = 1});
+	heard = 0; hit(BTN_X); CHECK(HEARD(S_XRAY), "x-ray"); hit(BTN_X); CHECK(HEARD(S_SOLID), "solid"); hit(BTN_RIGHT); CHECK(HEARD(S_MOVE), "next part"); hit(BTN_DOWN); CHECK(HEARD(S_GROUP), "next group"); hit(BTN_Y); CHECK(HEARD(S_LIFT), "lift"); hit(BTN_B); CHECK(HEARD(S_DROP), "drop"); hit(BTN_B); CHECK(HEARD(S_BACK), "let go");
+	heard = 0; app_select(&a, a.power_part); hit(BTN_A); CHECK(HEARD(S_POWERON) && app_levels(&a).fan > 0, "power on"); app_select(&a, a.reset); hit(BTN_A); CHECK(HEARD(S_RESET), "reset"); app_select(&a, a.power_part); hit(BTN_A); CHECK(HEARD(S_POWEROFF) && app_levels(&a).fan == 0, "power off");
+	heard = 0; hit(BTN_START); CHECK(HEARD(S_OPEN), "menu"); a.row = ROW_DISC; hit(BTN_A); CHECK(!HEARD(S_DISCIN), "the disc lands too soon"); go(2, (Input){0}); CHECK(HEARD(S_DISCIN), "disc in"); hit(BTN_A); CHECK(HEARD(S_DISCOUT) && HEARD(S_CHANGE), "disc out");
+	a.row = ROW_RESET; heard = 0; hit(BTN_RIGHT); CHECK(a.mode == MODE_MENU && !HEARD(S_CHANGE), "right on a row that only A can choose"); a.row = ROW_MUSIC; a.music = VOLUMES; hit(BTN_A); CHECK(a.music == 0, "after 100%% comes off"); Levels l = app_levels(&a); CHECK(l.calm == 0 && l.busy == 0 && l.effects > 0, "music off"); hit(BTN_LEFT); CHECK(a.music == VOLUMES, "and back");
+	a.apart = 0; CHECK(app_levels(&a).busy == 0 && app_levels(&a).calm > .3f, "whole: only the calm piece"); a.apart = 1; CHECK(app_levels(&a).calm < .001f && app_levels(&a).busy > .3f, "apart: only the busy one");
+}
+static void test_mixer(void) {
+	static int16_t o[1024]; CHECK(sound_load(load("data/sound.bin")), "the sounds do not load"); sound_mix(o, 512); int loud = 0; for (int i = 0; i < 1024; i++) loud |= o[i]; CHECK(!loud, "it is not silent at the start");
+	sound_levels((Levels){.62f, .62f, 1, .5f}); sound_music(); /* louder than the program can make it */ for (int i = 0; i < 94 * 190; i++) { if (i % 9 == 0) sound_play(S_KNOCK1 + i / 9 % (S_FAN - S_KNOCK1)); sound_mix(o, 512); CHECK(sound_stats.playing >= 5, "the music stopped"); }
+	CHECK(sound_stats.clipped < 2000, "%d samples too loud", sound_stats.clipped); CHECK(sound_stats.started == (94 * 190 + 8) / 9, "%d effects began", sound_stats.started);
+	sound_levels((Levels){0}); sound_mix(o, 512); sound_mix(o, 512); loud = 0; for (int i = 0; i < 1024; i++) loud |= o[i]; CHECK(!loud, "it is not silent when turned off"); for (int i = 0; i < 100; i++) sound_play(S_MOVE); sound_mix(o, 512); CHECK(sound_stats.playing <= 12, "too many at once");
+}
 static void test_text(void) {
 	const char *s[8]; int n[8], cut, most = 0; const char *longest = "";
 	for (int i = 0; i < m.parts; i++) { const Part *p = &m.part[i]; CHECK(font_width(&font, LARGE, p->name, -1) < 540, "the name %s is too wide", p->name); int k = font_wrap(&font, SMALL, p->text, 544, 8, s, n, &cut); if (k > most) { most = k; longest = p->id; } for (int j = 0; j < k; j++) CHECK(font_width(&font, SMALL, s[j], n[j]) <= 544, "a line of %s is too wide", p->id); for (const char *c = p->text; *c; c++) CHECK(*c == ' ' || font_glyph(&font, SMALL, *c).w, "no letter for '%c' (%d) in %s", *c, (uint8_t)*c, p->id); }
 	CHECK(most <= 3, "%s takes %d lines", longest, most); font_wrap(&font, SMALL, "one two three four five six", 60, 2, s, n, &cut); CHECK(cut, "too much text is not noticed");
 }
-int main(void) { CHECK(model_load(&m, load("data/model.bin")), "the model does not load"); font_load(&font, load("data/font.bin")); test_model(); test_pick(); test_controls(); test_in_view(); test_left_out(); test_speed(); test_text(); printf("%d checks, %d failed\n", ran, failed); return failed != 0; }
+int main(void) { CHECK(model_load(&m, load("data/model.bin")), "the model does not load"); font_load(&font, load("data/font.bin")); test_model(); test_pick(); test_controls(); test_in_view(); test_left_out(); test_speed(); test_text(); test_intro(); test_triggers(); test_mixer(); printf("%d checks, %d failed\n", ran, failed); return failed != 0; }

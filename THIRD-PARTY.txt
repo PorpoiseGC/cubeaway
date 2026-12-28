@@ -6,6 +6,9 @@ GNU General Public License, version 2.0. The shapes of the PicoLoader boards in 
 Inter, Copyright (c) 2016 The Inter Project Authors, https://github.com/rsms/inter
 SIL Open Font License, version 1.1. data/font.bin holds pictures of its letters in two sizes.
 
+Music, made with Suno, https://suno.com
+The two pieces in music/ and data/sound.bin. What may be done with them depends on the terms of the Suno plan they were made with.
+
 libogc2, https://github.com/extremscorner/libogc2
 Linked into the program. See the licence texts of that project.
 
