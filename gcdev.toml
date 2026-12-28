@@ -8,9 +8,16 @@ checklist = [
   { say = "The see-through view stays within its budget. It draws the most, so it is the first that could be too slow", run = "gcdev perf xray --console --save" },
   { say = "One part held up stays within its budget", run = "gcdev perf board --console --save" },
   "The words and buttons are inside the edges of the TV, and readable from the sofa",
-  "The console stands still when nobody touches the stick, and turns at a good speed",
+  "The console stands still when nobody touches the C-stick, and turns at a good speed. Pushing right goes round to its right side, and pushing up goes above it",
   "A light squeeze of R pulls it apart slowly, a hard one quickly",
   "Holding Z and moving the stick points where you expect",
+  "The stick zooms, and letting go of Z with the C-stick pushed goes straight back to turning",
+  "Controllers and memory cards slide in and out from the menu, and the controllers on the screen copy the one you hold",
+  "The D-pad opens the tree of parts, holding it down moves at a good speed, and even a small screw inside is easy to see lit up",
+  "Holding Z and pushing the C-stick moves the eye the way you push, so the console goes the other way, and B brings it back",
+  "Edges are smooth when the console stands still, and turning it leaves no trail",
+  "The menu can turn smooth edges off, and turning is no smoother with them off (if it is, the graphics chip is too busy)",
+  "No gaps show in the case from any side, also from very close",
   "Rumble is felt when the lid shuts and when the power button is pressed, and stops by itself",
   "The music and effects play without crackling, also in the see-through view, and no effect drowns out the music",
   "The sound stops when you choose Exit",
@@ -22,25 +29,43 @@ checklist = [
 args = { selftest = 1 }
 
 [budget.shut]
-overdraw = 2.0
+overdraw = 3.5         # smoothing adds one screenful while anything moves, and the floor about two thirds of one
 vertices = 1200         # sent by the CPU: words and buttons, 4 for a letter. A full panel is about 250 letters. The model is display lists
-triangles = 15000
-corners = 32000          # what the graphics chip transforms and lights: the real cost of the model
+triangles = 21000
+corners = 47000          # what the graphics chip transforms and lights: the real cost of the model
+frame_ms_p99 = 16.7       # judged on a console only
+long_frames = 0
+sound_late = 0
+
+[budget.treecase]
+overdraw = 4.5         # smoothing adds one screenful while anything moves, and the floor about two thirds of one
+vertices = 1200         # sent by the CPU: words and buttons, 4 for a letter. A full panel is about 250 letters. The model is display lists
+triangles = 40000
+corners = 90000          # what the graphics chip transforms and lights: the real cost of the model
+frame_ms_p99 = 16.7       # judged on a console only
+long_frames = 0
+sound_late = 0
+
+[budget.plugged]
+overdraw = 3.5         # smoothing adds one screenful while anything moves, and the floor about two thirds of one
+vertices = 1200         # sent by the CPU: words and buttons, 4 for a letter. A full panel is about 250 letters. The model is display lists
+triangles = 42000
+corners = 98000          # what the graphics chip transforms and lights: the real cost of the model
 frame_ms_p99 = 16.7       # judged on a console only
 long_frames = 0
 sound_late = 0
 
 [budget.close]
-overdraw = 2.5
+overdraw = 3.5
 vertices = 1200         # sent by the CPU: words and buttons, 4 for a letter. A full panel is about 250 letters. The model is display lists
-triangles = 20000
-corners = 42000          # what the graphics chip transforms and lights: the real cost of the model
+triangles = 32000
+corners = 70000          # what the graphics chip transforms and lights: the real cost of the model
 frame_ms_p99 = 16.7       # judged on a console only
 long_frames = 0
 sound_late = 0
 
 [budget.apart]
-overdraw = 2.0
+overdraw = 3.0
 vertices = 1200         # sent by the CPU: words and buttons, 4 for a letter. A full panel is about 250 letters. The model is display lists
 triangles = 36000
 corners = 85000          # what the graphics chip transforms and lights: the real cost of the model
@@ -49,7 +74,7 @@ long_frames = 0
 sound_late = 0
 
 [budget.xray]
-overdraw = 4.0
+overdraw = 5.0
 vertices = 1200         # sent by the CPU: words and buttons, 4 for a letter. A full panel is about 250 letters. The model is display lists
 triangles = 50000
 corners = 120000          # what the graphics chip transforms and lights: the real cost of the model
@@ -67,7 +92,7 @@ long_frames = 0
 sound_late = 0
 
 [budget.board]
-overdraw = 2.5
+overdraw = 3.5
 vertices = 1200         # sent by the CPU: words and buttons, 4 for a letter. A full panel is about 250 letters. The model is display lists
 triangles = 7000
 corners = 17000          # what the graphics chip transforms and lights: the real cost of the model
@@ -76,7 +101,7 @@ long_frames = 0
 sound_late = 0
 
 [budget.nearboard]
-overdraw = 4.0
+overdraw = 4.5
 vertices = 1200         # sent by the CPU: words and buttons, 4 for a letter. A full panel is about 250 letters. The model is display lists
 triangles = 32000
 corners = 70000          # what the graphics chip transforms and lights: the real cost of the model

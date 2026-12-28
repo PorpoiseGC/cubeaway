@@ -8,12 +8,12 @@
 #include <stdint.h>
 #include "m34.h"
 
-#define MAX_PARTS 128
+#define MAX_PARTS 160
 #define MAX_MESHES 128
 #define MAX_COLOURS 128
 enum { NEAR, FAR, OUTSIDE, COARSE, CLOSE, LODS };   /* how much detail; OUTSIDE is the part of FAR that can be seen with the console whole, and CLOSE the same of NEAR */
 enum { BODY, CASE, BATCHES };                    /* the case is separate, so that it can be drawn see-through */
-enum { WITH_PICO = 1, WITH_ADAPTERS = 2 };       /* the two switches that pick one of the four consoles */
+enum { WITH_PICO = 1, WITH_ADAPTERS = 2, WITH_WIRED = 4, WITH_WAVEBIRD = 8, WITH_CARD_A = 16, WITH_CARD_B = 32, PLUGS = 4 };   /* the first two pick one of four consoles; the rest is what plugs in at the front of any of them */
 enum { SEEN_SHUT = 1, SEEN_OPEN = 2 };           /* visible from outside with the lid shut, and with it open */
 
 /* Triangles that face about the same way and lie together. Each group is a display list of its own, so the ones that face away or are off the screen need not be sent at all.
@@ -30,7 +30,7 @@ typedef struct {
 typedef struct {
 	int mesh, parent, configs, group, seen; const char *id, *name, *text, *first;
 	V3 home, apart; float turn[4];                /* where it belongs, and where it is with everything pulled apart */
-	V3 shift; float spin_x, spin_y;               /* set by the app each frame: lids, buttons, fans */
+	V3 shift; float spin_x, spin_y, spin_z;       /* set by the app each frame: lids, buttons, fans */
 	M34 world; V3 centre;                         /* worked out by model_pose() */
 } Part;
 typedef struct {
@@ -41,7 +41,7 @@ typedef struct {
 
 bool model_load(Model *m, const void *file);     /* false if the file is not one of ours */
 int  model_find(const Model *m, const char *id, int config);
-static inline bool model_has(const Part *p, int config) { return p->configs >> config & 1; }
+static inline bool model_has(const Part *p, int config) { return p->configs >> (config & 3) & 1 && !(p->configs >> 8 & ~(config >> 2)); }   /* configs: a bit for each of the four consoles, and from bit 8 what must be plugged in */
 bool model_inside(const Model *m, int part, int whole);   /* is this part the other one, or attached to it? */
 void model_pose(Model *m, int config, float apart);       /* works out where everything is. apart: 0 to 1 */
 bool model_bend(Model *m, float apart);                   /* reshapes the cables; true if anything changed */

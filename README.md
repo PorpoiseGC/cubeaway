@@ -1,6 +1,6 @@
 # GameCube Explorer
 
-Look inside a GameCube, on a GameCube. The console on the screen can be turned, opened, seen through and pulled apart, part by part, each with its name and what it does. There are 96 parts, counting the PicoLoader and the adapters. It is the console version of the `console-model` web viewer, made for a controller instead of a mouse.
+Look inside a GameCube, on a GameCube. The console on the screen can be turned, opened, seen through and pulled apart, part by part, each with its name and what it does. There are 133 parts, counting the PicoLoader, the adapters, a wired controller, a WaveBird and two memory cards. It is the console version of the `console-model` web viewer, made for a controller instead of a mouse.
 
 **It has only run in Dolphin so far.** How fast it is on a real console, and how it looks on a TV, is not known yet: `gcdev hw checklist` leads through that.
 
@@ -8,17 +8,17 @@ Look inside a GameCube, on a GameCube. The console on the screen can be turned, 
 
 | | |
 |---|---|
-| Stick | turn the console, the way you push |
-| C-stick up, down | closer, further |
+| C-stick | go round the console, the way you push |
+| Stick down, up | closer, further |
+| Z held, C-stick | move the view sideways, up and down. Let go of Z and the C-stick turns again |
 | R, L | pull apart, put together. Squeeze harder to go faster |
-| D-pad left, right | the next part. Hold it to keep going |
-| D-pad up, down | the next group of parts |
-| Z, held | the stick becomes a pointer. Let go to keep the part under it |
+| D-pad | the tree of all parts, beside the console. Up and down move, right opens a branch, left closes it, A goes to the part, B goes back. The part under the cursor lights up, also deep inside. While a part is picked up: left and right for the next part, up and down for the next group |
+| Z held, stick | point at a part. Let go to keep the part under the pointer |
 | A | use the part: open the lid, turn on, press reset, put a disc in, or pick it up |
 | Y | pick the part up to look at it alone, or put it down |
 | X | see through the case |
-| B | let go of the part, or put the view back to its normal distance |
-| START | menu: colour, PicoLoader, SD card and network adapters, disc, power, music, sound effects, rumble, screen shape, and this list |
+| B | let go of the part, or put the view back in the middle, at its normal distance |
+| START | menu, on two pages that L and R turn. Console: colour, power, disc, controller, WaveBird, memory cards, PicoLoader, SD card and network adapters. Settings: turning when idle, music, sound effects, rumble, smooth edges, screen shape, and this list |
 
 It begins with a cube that rolls around a square, the same as the web version. Any button skips it.
 
@@ -32,7 +32,9 @@ It is built with libogc2 and [gcdev](https://github.com/LukeTowers/gcdev).
 | `gcdev test` | unit tests on this computer, then the self-test and all flows in Dolphin |
 | `gcdev perf shut` | profile a view and check its budget. Also `close`, `apart`, `xray`, `closeray`, `board`, `nearboard` |
 | `make count` | what every view sends to the graphics chip, from all sides |
-| `node tools/bake.mjs` | make `data/model.bin` again from `../console-model`. Takes two minutes the first time, then 20 seconds |
+| `node tools/disc.mjs` | make `data/disc.bin`, the picture on the disc, again from `art/disc.png`. Needs ffmpeg |
+| `make holes` | looks for gaps: compares 200 views, pixel by pixel, with the web model as it is. Run it after every bake |
+| `node tools/bake.mjs` | make `data/model.bin` again from `../console-model`. Takes about three minutes the first time, less when the shapes have not changed |
 | `node tools/bake.mjs ../console-model COMMIT` | the same from a newer commit, which `data/source.json` then remembers |
 | `node tools/sound.mjs` | make `data/sound.bin` again from `music/` and the effects described in the script. Needs ffmpeg |
 | `make listen` | write `build-unit/listen.wav`: a visit of a minute and a half, as it sounds on the console |
@@ -49,29 +51,50 @@ It is built with libogc2 and [gcdev](https://github.com/LukeTowers/gcdev).
 
 ## How the model fits
 
-The web viewer has 423,000 triangles, far too many. `bake.mjs` makes five versions of every part, and `source/view.c` picks one by distance:
+With everything plugged in, the web viewer has 806,000 triangles, far too many. `bake.mjs` makes five versions of every part, and `source/view.c` picks one by distance:
 
 | Version | Triangles, all parts | Used |
 |---|---|---|
-| near | 173,303 | a part held up close |
-| close | 29,226 | the whole console from close by: only what can be seen from outside |
-| far | 79,813 | partly pulled apart, or seen through the case |
-| outside | 21,250 | the whole console from further away: only what can be seen from outside |
-| coarse | 45,756 | far away, and the see-through case |
+| near | 229,875 | a part held up close |
+| close | 74,240 | the whole console from close by: only what can be seen from outside |
+| far | 111,974 | partly pulled apart, or seen through the case |
+| outside | 46,738 | the whole console from further away: only what can be seen from outside |
+| coarse | 61,388 | far away, and the see-through case |
 
 Each version is cut into groups of triangles that face about the same way and lie together. Before drawing, the program leaves out every group that faces away or is off the screen. `make count` shows what is left from 32 directions for each view, and `make unit` checks that nothing visible is ever left out.
+
+To find what can be seen from outside, `tools/sky.c` draws the console from 1,500 directions and keeps every triangle that shows. An earlier version sent a few rays from each triangle instead and left out too much, which showed as holes in the case. `make holes` guards against that. It also found that making shapes simpler could lose a face while all its corners stayed close to the surface. `tools/mesh.mjs` now follows points inside every face too.
 
 Drawn in one picture, counted by the program in Dolphin. The first two columns are from before this was done:
 
 | View | Triangles before | Pixels before | Triangles now | Pixels now |
 |---|---|---|---|---|
-| Whole | 19,519 | 658,476 | 10,818 | 490,920 |
-| Whole, as close as you can go | 136,464 | 994,668 | 15,080 | 493,024 |
-| Pulled apart | 47,133 | 471,940 | 27,272 | 391,892 |
-| See-through | 80,339 | 909,408 | 41,845 | 792,944 |
-| See-through, close | 154,106 | 1,757,160 | 50,333 | 1,257,932 |
-| Motherboard held up | 7,531 | 556,004 | 4,517 | 505,292 |
-| Motherboard, close | 44,105 | 1,042,328 | 27,727 | 700,988 |
+| Whole | 19,519 | 658,476 | 17,316 | 1,021,680 |
+| Whole, as close as you can go | 136,464 | 994,668 | 29,941 | 824,248 |
+| Pulled apart | 47,133 | 471,940 | 23,710 | 889,328 |
+| See-through | 80,339 | 909,408 | 40,787 | 1,371,288 |
+| See-through, close | 154,106 | 1,757,160 | 48,911 | 1,588,856 |
+| Motherboard held up | 7,531 | 556,004 | 4,389 | 813,088 |
+| Motherboard, close | 44,105 | 1,042,328 | 27,820 | 1,048,572 |
+| Both controllers and both cards | | | 37,027 | 1,017,420 |
+
+About 307,000 of the pixels in the last column are one more full screen, for smooth edges. They are only drawn while something moves.
+
+The background is a soft glow in the colour of the case, which costs no more than a plain one, and a floor of tiles. The floor adds about 200,000 pixels to the normal view.
+
+Swiss can start a program of about 16.7 MB at most, and needs it in main memory in one piece first. This one is 16.0 MB, so new shapes must make room for themselves. What can be seen from outside shares its table of points with the fuller version, which saves about half a megabyte.
+
+## If it cannot start
+
+When memory runs out or the model is damaged, the reason is shown on the TV together with where memory ends. An end at or below `81000000` means the loader took the console for one with 16 MB. The program needs the full 24 MB.
+
+## How it looks smooth
+
+The controllers and memory cards are on top of any of the four consoles, so each part also says what must be plugged in for it to be there. They slide in and out, a card holds the door of its slot open, and the buttons, triggers and sticks of both controllers copy the one in your hands.
+
+Each picture is moved by less than a pixel and mixed with the ones before it. The faster things move, the less of the past is kept, so nothing leaves a trail. Once all is still, 16 pictures are averaged and the result is shown again without drawing the console. "Smooth edges" in the menu turns it off.
+
+Surfaces reflect a small picture of a studio, made when the program starts: a sharp copy for glossy parts and a blurred one for dull parts. Seams, vents and sockets are darker because the bake shortens the normals there, which costs the graphics chip nothing. The picture on the disc is the original artwork from gamecube.guide.
 
 Positions are 16-bit numbers that the graphics chip looks up, in the order it needs them. Normals (3 bytes) and a colour number (1 byte) travel in the display list. A case colour is one table of colours, so changing it costs nothing. Cables that bend are baked in seven positions and blended by the processor. The background is drawn after the solid parts, so what they cover is never shaded.
 
@@ -85,7 +108,7 @@ Every effect is made from plain waves and noise in `tools/sound.mjs`. The knocks
 
 ## Left out
 
-The install guide, the hardware versions, the Game Boy Player, taking parts out by hand, and remembering settings between runs. In 16:9 the model has the right shape but the words are stretched. The small print on the jewel breaks up at 480 lines until you go closer.
+The install guide, the hardware versions, the Game Boy Player, taking parts out by hand, and remembering settings between runs. The small print on the jewel breaks up at 480 lines until you go closer.
 
 ## Licence
 

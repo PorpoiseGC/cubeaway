@@ -62,6 +62,7 @@ void model_pose(Model *m, int config, float apart) {
 		M34 at, turn; m34_pose(at, p->turn, v3_add(v3_mix(p->home, p->apart, apart), p->shift));
 		if (p->spin_x) { m34_turn(turn, 'x', p->spin_x); m34_mul(at, turn, at); }
 		if (p->spin_y) { m34_turn(turn, 'y', p->spin_y); m34_mul(at, turn, at); }
+		if (p->spin_z) { m34_turn(turn, 'z', p->spin_z); m34_mul(at, turn, at); }
 		if (p->parent >= 0) m34_mul(m->part[p->parent].world, at, p->world); else memcpy(p->world, at, sizeof at);
 		p->centre = p->mesh < 0 ? v3(p->world[0][3], p->world[1][3], p->world[2][3]) : m34_point(p->world, m->mesh[p->mesh].mid);
 	}

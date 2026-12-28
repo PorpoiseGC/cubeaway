@@ -30,7 +30,7 @@ static inline void m34_pose(M34 m, const float q[4], V3 p) {
 /* A turn about the x or y axis */
 static inline void m34_turn(M34 m, char axis, float a) {
 	float s = sinf(a), c = cosf(a), i[3][4] = {{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}};
-	if (axis == 'x') { i[1][1] = c; i[1][2] = -s; i[2][1] = s; i[2][2] = c; } else { i[0][0] = c; i[0][2] = s; i[2][0] = -s; i[2][2] = c; }
+	if (axis == 'x') { i[1][1] = c; i[1][2] = -s; i[2][1] = s; i[2][2] = c; } else if (axis == 'z') { i[0][0] = c; i[0][1] = -s; i[1][0] = s; i[1][1] = c; } else { i[0][0] = c; i[0][2] = s; i[2][0] = -s; i[2][2] = c; }
 	for (int r = 0; r < 3; r++) for (int k = 0; k < 4; k++) m[r][k] = i[r][k];
 }
 #endif

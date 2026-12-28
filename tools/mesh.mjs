@@ -11,6 +11,27 @@ export function weld(xyz, grid = 1e-3) {
   return { p: Float64Array.from(p), t: Uint32Array.from(t) };
 }
 
+/** Closes the joints where a corner of one triangle sits partway along an edge of another. Such a joint has no width, but rounding opens it by less than a pixel, and it shows as a row of dots. The edge gets that corner too. */
+export function seal({ p, t }, near = .004) {
+  const P = (v) => [p[v * 3], p[v * 3 + 1], p[v * 3 + 2]], N = p.length / 3, flat = (a, b, c) => { const [A, B, C] = [P(a), P(b), P(c)], u = B.map((x, i) => x - A[i]), v = C.map((x, i) => x - A[i]); return Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) < 1e-9; };
+  let tris = []; for (let i = 0; i < t.length; i += 3) if (!flat(t[i], t[i + 1], t[i + 2])) tris.push([t[i], t[i + 1], t[i + 2]]);
+  for (let round = 0; round < 12; round++) {
+    const count = new Map(), key = (a, b) => a < b ? a * N + b : b * N + a; for (const q of tris) for (let k = 0; k < 3; k++) { const e = key(q[k], q[(k + 1) % 3]); count.set(e, (count.get(e) || 0) + 1); }
+    const loose = new Set(); for (const [e, n] of count) if (n === 1) { loose.add(Math.floor(e / N)); loose.add(e % N); }
+    const CELL = 2, grid = new Map(), id = (x, y, z) => (x + 512) * 1048576 + (y + 512) * 1024 + z + 512, cell = (x) => Math.floor(x / CELL); for (const v of loose) { const k = id(...P(v).map(cell)); const l = grid.get(k); if (l) l.push(v); else grid.set(k, [v]); }
+    let cut = 0; const next = [];
+    for (const q of tris) { let done = false;
+      for (let k = 0; k < 3 && !done; k++) { const a = q[k], b = q[(k + 1) % 3], c = q[(k + 2) % 3]; if (count.get(key(a, b)) !== 1) continue;
+        const A = P(a), D = P(b).map((x, i) => x - A[i]), L = Math.hypot(...D), steps = Math.ceil(L / CELL * 2) + 1, tried = new Set(); let best = -1, mid = 1;
+        for (let s = 0; s <= steps; s++) { const g = A.map((x, i) => cell(x + D[i] * s / steps)); for (let x = -1; x < 2; x++) for (let y = -1; y < 2; y++) for (let z = -1; z < 2; z++) { const n = id(g[0] + x, g[1] + y, g[2] + z); if (tried.has(n)) continue; tried.add(n);
+          for (const w of grid.get(n) || []) { if (w === a || w === b || w === c) continue; const W = P(w).map((x, i) => x - A[i]), f = (W[0] * D[0] + W[1] * D[1] + W[2] * D[2]) / (L * L); if (f * L < near || (1 - f) * L < near) continue; if (Math.hypot(W[0] - f * D[0], W[1] - f * D[1], W[2] - f * D[2]) < near && Math.abs(f - .5) < mid) { mid = Math.abs(f - .5); best = w; } } } }
+        if (best >= 0) { next.push([a, best, c], [best, b, c]); cut++; done = true; } }
+      if (!done) next.push(q); }
+    tris = next; if (!cut) break;
+  }
+  return { p, t: Uint32Array.from(tris.flat()) };
+}
+
 /** Removes loose pieces smaller than `size`, corner to corner. They would be less than a pixel or two on screen. */
 export function dropSmall({ p, t }, size) {
   const up = Uint32Array.from({ length: p.length / 3 }, (_, i) => i), find = (a) => { while (up[a] !== a) a = up[a] = up[up[a]]; return a; };
@@ -20,27 +41,40 @@ export function dropSmall({ p, t }, size) {
   return { p, t: Uint32Array.from(out) };
 }
 
+/** The square of the distance from point q to triangle a, b, c; all are offsets into p */
+function away(p, q, a, b, c) {
+  const abx = p[b] - p[a], aby = p[b + 1] - p[a + 1], abz = p[b + 2] - p[a + 2], acx = p[c] - p[a], acy = p[c + 1] - p[a + 1], acz = p[c + 2] - p[a + 2], x = p[q] - p[a], y = p[q + 1] - p[a + 1], z = p[q + 2] - p[a + 2];
+  const d1 = abx * x + aby * y + abz * z, d2 = acx * x + acy * y + acz * z, bb = abx * abx + aby * aby + abz * abz, bc = abx * acx + aby * acy + abz * acz, cc = acx * acx + acy * acy + acz * acz, l2 = (u, v) => { const X = x - u * abx - v * acx, Y = y - u * aby - v * acy, Z = z - u * abz - v * acz; return X * X + Y * Y + Z * Z; };
+  const det = bb * cc - bc * bc, u = (cc * d1 - bc * d2) / det, v = (bb * d2 - bc * d1) / det; if (det > 1e-12 && u >= 0 && v >= 0 && u + v <= 1) return l2(u, v);
+  const hold = (n) => n > 0 ? n < 1 ? n : 1 : 0, w = hold((d2 - d1 + bb - bc) / (bb - 2 * bc + cc || 1)); return Math.min(l2(hold(d1 / (bb || 1)), 0), l2(0, hold(d2 / (cc || 1))), l2(1 - w, w));
+}
+
 /**
  * Quadric edge collapse (Garland and Heckbert). Corners only ever move onto a neighbour, never to a new place, so a shape that has several poses can use one result for all of them.
- * `error` is the largest allowed distance from the original planes, in mm. An edge with one owner is held by an extra upright plane, with a heavy weight, `hold`: the face next to it may have its own corners along the same line, and if the two move apart a crack opens.
+ * `error` is the largest allowed distance from the original planes, in mm. An edge with one owner is held by an extra upright plane, with a heavy weight, `hold`: the face next to it may have its own corners along the same line, and if the two move apart a crack opens. The planes of open edges are also added up on their own, in `E`, and never averaged: next to a large face a short edge would weigh nothing.
+ * The error is an average too, by area, and lets a small round corner beside a large flat face go almost completely. So every corner that went also stays with the one that took it over, in `held`, and must be within twice `error` of the faces there.
  */
 export function simplify({ p, t }, error, hold = 40) {
-  const n = p.length / 3, Q = new Float64Array(n * 10), W = new Float64Array(n), T = Uint32Array.from(t), dead = new Uint8Array(T.length / 3), around = Array.from({ length: n }, () => []), limit = error * error;
-  const add = (v, a, b, c, d, w) => { const q = v * 10; Q[q] += w * a * a; Q[q + 1] += w * a * b; Q[q + 2] += w * a * c; Q[q + 3] += w * a * d; Q[q + 4] += w * b * b; Q[q + 5] += w * b * c; Q[q + 6] += w * b * d; Q[q + 7] += w * c * c; Q[q + 8] += w * c * d; Q[q + 9] += w * d * d; };
+  const n = p.length / 3, Q = new Float64Array(n * 10), E = new Float64Array(n * 10), strict = hold > 1, W = new Float64Array(n), T = Uint32Array.from(t), dead = new Uint8Array(T.length / 3), around = Array.from({ length: n }, () => []), limit = error * error, held = Array.from({ length: n }, (_, i) => [i * 3]), extra = [], inside = Array.from({ length: T.length / 3 }, () => []);
+  const add = (v, a, b, c, d, w, Q_ = Q) => { const Q = Q_, q = v * 10; Q[q] += w * a * a; Q[q + 1] += w * a * b; Q[q + 2] += w * a * c; Q[q + 3] += w * a * d; Q[q + 4] += w * b * b; Q[q + 5] += w * b * c; Q[q + 6] += w * b * d; Q[q + 7] += w * c * c; Q[q + 8] += w * c * d; Q[q + 9] += w * d * d; };
   const normal = (a, b, c, o) => { const ux = p[b * 3] - p[a * 3], uy = p[b * 3 + 1] - p[a * 3 + 1], uz = p[b * 3 + 2] - p[a * 3 + 2], vx = p[c * 3] - p[a * 3], vy = p[c * 3 + 1] - p[a * 3 + 1], vz = p[c * 3 + 2] - p[a * 3 + 2]; o[0] = uy * vz - uz * vy; o[1] = uz * vx - ux * vz; o[2] = ux * vy - uy * vx; return Math.hypot(o[0], o[1], o[2]); };
-  const N = [0, 0, 0], M = [0, 0, 0], edges = new Map();
+  const N = [0, 0, 0], M = [0, 0, 0], edges = new Map(), first = new Float64Array(T.length);   // first: which way each face looked before anything moved
   for (let f = 0; f < T.length; f += 3) {
     const [a, b, c] = [T[f], T[f + 1], T[f + 2]], l = normal(a, b, c, N); if (l < 1e-9) { dead[f / 3] = 1; continue; }
-    const x = N[0] / l, y = N[1] / l, z = N[2] / l, d = -(x * p[a * 3] + y * p[a * 3 + 1] + z * p[a * 3 + 2]), w = l / 2;
+    const x = N[0] / l, y = N[1] / l, z = N[2] / l; first[f] = x; first[f + 1] = y; first[f + 2] = z; const d = -(x * p[a * 3] + y * p[a * 3 + 1] + z * p[a * 3 + 2]), w = l / 2;
     for (const v of [a, b, c]) { add(v, x, y, z, d, w); W[v] += w; around[v].push(f / 3); }
     for (const [u, v] of [[a, b], [b, c], [c, a]]) { const k = u < v ? u * n + v : v * n + u; const e = edges.get(k); if (e) e[2]++; else edges.set(k, [u, v, 1, x, y, z]); }
   }
+  if (strict) { for (let f = 0; f < T.length; f += 3) if (!dead[f / 3]) { // points inside every face are followed as well: all its corners can stay near the surface while the face between them is gone. A point belongs to the face that covers it, and moves to another when that one changes
+    const [a, b, c] = [T[f], T[f + 1], T[f + 2]], side = (u, v) => Math.hypot(p[u * 3] - p[v * 3], p[u * 3 + 1] - p[v * 3 + 1], p[u * 3 + 2] - p[v * 3 + 2]), cut = Math.min(5, Math.max(1, Math.ceil(Math.max(side(a, b), side(b, c), side(c, a)) / 3)));
+    for (let i = 0; i < cut; i++) for (let j = 0; i + j < cut; j++) { const g = (i + 1 / 3) / cut, h = (j + 1 / 3) / cut, k = 1 - g - h, at = p.length + extra.length; for (let q = 0; q < 3; q++) extra.push(p[a * 3 + q] * g + p[b * 3 + q] * h + p[c * 3 + q] * k); inside[f / 3].push(at); } }
+    const whole = new Float64Array(p.length + extra.length); whole.set(p); for (let i = 0; i < extra.length; i++) whole[p.length + i] = extra[i]; p = whole; }
   for (const [u, v, count, x, y, z] of edges.values()) if (count === 1) {                          // an open edge: hold it with a plane at right angles to the face
     const ex = p[v * 3] - p[u * 3], ey = p[v * 3 + 1] - p[u * 3 + 1], ez = p[v * 3 + 2] - p[u * 3 + 2], l2 = ex * ex + ey * ey + ez * ez; let a = ey * z - ez * y, b = ez * x - ex * z, c = ex * y - ey * x; const l = Math.hypot(a, b, c) || 1; a /= l; b /= l; c /= l;
-    const d = -(a * p[u * 3] + b * p[u * 3 + 1] + c * p[u * 3 + 2]); for (const q of [u, v]) { add(q, a, b, c, d, l2 * hold); W[q] += l2 * .5; }
+    const d = -(a * p[u * 3] + b * p[u * 3 + 1] + c * p[u * 3 + 2]); for (const q of [u, v]) { add(q, a, b, c, d, l2 * hold); if (strict) add(q, a, b, c, d, 1, E); W[q] += l2 * .5; }
   }
-  const at = (q, v) => { const x = p[v * 3], y = p[v * 3 + 1], z = p[v * 3 + 2]; return Q[q] * x * x + 2 * Q[q + 1] * x * y + 2 * Q[q + 2] * x * z + 2 * Q[q + 3] * x + Q[q + 4] * y * y + 2 * Q[q + 5] * y * z + 2 * Q[q + 6] * y + Q[q + 7] * z * z + 2 * Q[q + 8] * z + Q[q + 9]; };
-  const cost = (u, v) => Math.max(0, at(u * 10, v) + at(v * 10, v)) / (W[u] + W[v] || 1);           // move u onto v
+  const at = (q, v, Q_ = Q) => { const Q = Q_; const x = p[v * 3], y = p[v * 3 + 1], z = p[v * 3 + 2]; return Q[q] * x * x + 2 * Q[q + 1] * x * y + 2 * Q[q + 2] * x * z + 2 * Q[q + 3] * x + Q[q + 4] * y * y + 2 * Q[q + 5] * y * z + 2 * Q[q + 6] * y + Q[q + 7] * z * z + 2 * Q[q + 8] * z + Q[q + 9]; };
+  const cost = (u, v) => Math.max(0, at(u * 10, v) + at(v * 10, v)) / (W[u] + W[v] || 1) + (strict && at(u * 10, v, E) + at(v * 10, v, E) > limit ? Infinity : 0);           // move u onto v
   // a heap of [cost, u, v, stamps]; stale entries are skipped when they come out
   const H = [], stamp = new Uint32Array(n), gone = new Uint8Array(n), less = (a, b) => a[0] < b[0];
   const push = (e) => { let i = H.push(e) - 1; while (i) { const q = (i - 1) >> 1; if (!less(e, H[q])) break; H[i] = H[q]; i = q; } H[i] = e; };
@@ -52,15 +86,19 @@ export function simplify({ p, t }, error, hold = 40) {
     let ok = true; const near = new Set(); for (const f of around[v]) if (!dead[f]) for (let k = 0; k < 3; k++) near.add(T[f * 3 + k]);
     let shared = 0; const both = new Set();
     for (const f of around[u]) { if (dead[f]) continue; const q = [T[f * 3], T[f * 3 + 1], T[f * 3 + 2]]; if (q.includes(v)) { shared++; for (const k of q) if (k !== u && k !== v) both.add(k); continue; }
-      const l = normal(q[0], q[1], q[2], N), r = q.map(k => k === u ? v : k), m = normal(r[0], r[1], r[2], M); if (m < 1e-7 || (N[0] * M[0] + N[1] * M[1] + N[2] * M[2]) < .25 * l * m) { ok = false; break; } }   // no face may turn over or fold up
+      const l = normal(q[0], q[1], q[2], N), r = q.map(k => k === u ? v : k), m = normal(r[0], r[1], r[2], M); if (m < 1e-7 || (N[0] * M[0] + N[1] * M[1] + N[2] * M[2]) < .25 * l * m || (first[f * 3] * M[0] + first[f * 3 + 1] * M[1] + first[f * 3 + 2] * M[2]) < .1 * m) { ok = false; break; } }   // no face may turn over or fold up, in one step or bit by bit over many
     if (!ok) continue;
     let common = 0; const seen = new Set(); for (const f of around[u]) if (!dead[f]) for (let k = 0; k < 3; k++) { const w = T[f * 3 + k]; if (w !== u && w !== v && near.has(w) && !seen.has(w)) { seen.add(w); common++; } }
     if (common > both.size) continue;                                                                // would pinch the surface together
+    if (strict) { const F = [], G = []; for (const f of around[u]) if (!dead[f]) { const q = [T[f * 3], T[f * 3 + 1], T[f * 3 + 2]]; if (!q.includes(v)) { F.push(q.map(k => (k === u ? v : k) * 3)); G.push(f); } } for (const f of around[v]) if (!dead[f]) { const q = [T[f * 3], T[f * 3 + 1], T[f * 3 + 2]]; if (!q.includes(u)) { F.push(q.map(k => k * 3)); G.push(f); } }
+      const fits = (q) => { for (const [a, b, c] of F) if (away(p, q, a, b, c) <= limit * 4) return true; return false; }; if (!held[u].every(fits) || !held[v].every(fits)) continue;
+      const moved = []; for (const f of around[u]) { if (dead[f]) continue; for (const q of inside[f]) { let best = limit * 4, to = -1; for (let i = 0; i < F.length; i++) { const d = away(p, q, ...F[i]); if (d <= best) { best = d; to = G[i]; } } if (to < 0) { ok = false; break; } moved.push(q, to); } if (!ok) break; } if (!ok) continue;
+      for (const f of around[u]) if (!dead[f]) inside[f] = []; for (let i = 0; i < moved.length; i += 2) inside[moved[i + 1]].push(moved[i]); }
     for (const f of around[u]) { if (dead[f]) continue; let has = false; for (let k = 0; k < 3; k++) if (T[f * 3 + k] === v) has = true; if (has) dead[f] = 1; else { for (let k = 0; k < 3; k++) if (T[f * 3 + k] === u) T[f * 3 + k] = v; around[v].push(f); } }
-    gone[u] = 1; around[v] = around[v].filter(f => !dead[f]); around[u] = null; for (let k = 0; k < 10; k++) Q[v * 10 + k] += Q[u * 10 + k]; W[v] += W[u]; stamp[v]++;
+    gone[u] = 1; for (const q of held[u]) held[v].push(q); held[u] = null; around[v] = around[v].filter(f => !dead[f]); around[u] = null; for (let k = 0; k < 10; k++) { Q[v * 10 + k] += Q[u * 10 + k]; E[v * 10 + k] += E[u * 10 + k]; } W[v] += W[u]; stamp[v]++;
     const next = new Set(); for (const f of around[v]) for (let k = 0; k < 3; k++) if (T[f * 3 + k] !== v) next.add(T[f * 3 + k]); for (const w of next) offer(v, w);
   }
-  const out = []; for (let f = 0; f < dead.length; f++) if (!dead[f]) out.push(T[f * 3], T[f * 3 + 1], T[f * 3 + 2]); return { p, t: Uint32Array.from(out) };
+  const out = []; for (let f = 0; f < dead.length; f++) if (!dead[f]) out.push(T[f * 3], T[f * 3 + 1], T[f * 3 + 2]); return { p: p.slice(0, n * 3), t: Uint32Array.from(out) };
 }
 
 /** A normal for every corner: smooth across gentle bends, sharp across edges steeper than `crease` degrees. Returns xyz per corner. */

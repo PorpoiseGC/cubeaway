@@ -36,6 +36,13 @@ count:
 	@cc -std=gnu11 -O2 -Wall -Wextra -Isource tools/count.c source/model.c source/app.c source/view.c -lm -o build-unit/count
 	@./build-unit/count
 
+# Is anything missing that should be seen? Compares what is drawn with the web model, pixel by pixel, from all sides
+holes:
+	@mkdir -p build-unit
+	@cc -std=gnu11 -O2 -Wall -Wextra -Isource tools/holes.c source/model.c source/app.c source/view.c -lm -o build-unit/holes
+	@test -f build-bake/reference.bin || node tools/bake.mjs --reference
+	@./build-unit/holes data/model.bin build-bake/reference.bin
+
 # build-unit/listen.wav: a visit of a minute and a half, as it sounds on the console
 listen:
 	@mkdir -p build-unit
@@ -44,5 +51,5 @@ listen:
 
 clean:
 	rm -rf build build-dev build-unit $(NAME).elf $(NAME).dol $(NAME)-dev.elf $(NAME)-dev.dol
-.PHONY: unit count listen clean
+.PHONY: unit count holes listen clean
 -include $(OBJS:.o=.d)
