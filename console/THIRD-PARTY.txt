@@ -1,7 +1,7 @@
-GameCube Explorer contains work by others.
+Cubeaway contains work by others.
 
 PicoLoader, by makeo, https://github.com/makeo/PicoLoader
-GNU General Public License, version 2.0. The shapes of the PicoLoader boards in data/model.bin were made from its board files, by way of console-model.
+GNU General Public License, version 2.0. The shapes of the PicoLoader boards in data/model.bin were made from its board files, by way of the web version in web/.
 
 Inter, Copyright (c) 2016 The Inter Project Authors, https://github.com/rsms/inter
 SIL Open Font License, version 1.1. data/font.bin holds pictures of its letters in two sizes.

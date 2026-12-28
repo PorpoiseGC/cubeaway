@@ -69,7 +69,7 @@ static void print(void *frame, int x, int y, const char *s) {
 }
 static void give_up(const char *why) {
 	static char text[512]; u32 top = (u32)SYS_GetArena1Hi(), left = (top - (u32)SYS_GetArena1Lo()) / 1024;
-	snprintf(text, sizeof text, "GameCube Explorer cannot start: %s.\n\nMemory ends at %08x, with %u KB never used.\nOn a GameCube it should end above 81000000. If it does not,\nthe loader took this for a console with 16 MB instead of 24 MB.", why, (unsigned)top, (unsigned)left);
+	snprintf(text, sizeof text, "Cubeaway cannot start: %s.\n\nMemory ends at %08x, with %u KB never used.\nOn a GameCube it should end above 81000000. If it does not,\nthe loader took this for a console with 16 MB instead of 24 MB.", why, (unsigned)top, (unsigned)left);
 	SYS_Report("%s\n", text); print(frames[0], 40, 80, text); print(frames[1], 40, 80, text); print(frames[1], 40, 234, "Press A to leave."); gc_mark("gave up");
 	for (u32 n = 0;; n++) { VIDEO_SetNextFramebuffer(frames[n / 30 % 2 ^ 1]); VIDEO_Flush(); VIDEO_WaitVSync(); PAD_ScanPads(); if (PAD_ButtonsDown(0) & PAD_BUTTON_A) exit(1); }
 }

@@ -112,7 +112,7 @@ static void intro(const App *a) {
 	x = z = -CUBE; for (int i = 0; i < n; i++) { x += way[i][0] * CUBE; z += way[i][1] * CUBE; }
 	int w = n < ROLLS ? n : 0; cube(v3(x, CUBE / 2, z), CUBE, v3(way[w][0], 0, way[w][1]), ease(u, .5f, 0, .8f, .6f) * 1.570796f, k);
 	if (a->ending > 0) { float g = ease(a->ending / .42f, .2f, 1.3f, .4f, 1), size = CUBE * 3 * (.1f + .9f * g); cube(v3(0, CUBE * (.15f + 1.35f * g), 0), size, v3(1, 0, 0), 0, k); }
-	const char *s = "GameCube Explorer"; words(LARGE, MIDDLE - font_width(font, LARGE, s, -1) / 2, 396, s, -1, fade(WHITE, k * fminf(a->intro * 2, 1)));
+	const char *s = "Cubeaway"; words(LARGE, MIDDLE - font_width(font, LARGE, s, -1) / 2, 396, s, -1, fade(WHITE, k * fminf(a->intro * 2, 1)));
 }
 static void help(void) {
 	static const char *const row[][2] = {{"C", "Turn the console"}, {"stick", "Down: closer. Up: further away"}, {"R", "Pull it apart. Squeeze harder to go faster"}, {"L", "Put it back together"}, {"pad", "List of all parts. Right opens, left closes"}, {"Z", "Hold it: C slides the view, stick points"}, {"A", "Use the part: lid, power, disc, or pick it up"}, {"Y", "Pick a part up, or put it down"}, {"X", "See through the case"}, {"B", "Let go of the part, or reset the view"}};
