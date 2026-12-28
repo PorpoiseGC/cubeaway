@@ -1,6 +1,6 @@
 // The case: top, lid, buttons, handle, base, the three port covers, the back panel and the four case screws.
-import * as THREE from 'three';
-import { Part, box, span, cyl, lathe, tube, ball, ext, cut, join, common, merge, at, rect, rounded, circle, arcPts, text, lines, fill, DEG } from './kit.js';
+import * as THREE from 'three'; import { LID as HINGE } from './lid.js';
+import { Part, box, span, cyl, lathe, tube, ball, ext, cut, join, common, merge, at, rect, rounded, circle, arcPts, text, lines, fill, DEG, clean } from './kit.js';
 
 /** A Phillips or gamebit screw whose head sits at the origin and whose thread points down. */
 export function screwGeometry({ head = 3, headHeight = 1.7, thread = 1.5, length = 8, kind = 'phillips' }) {
@@ -11,8 +11,22 @@ export function screwGeometry({ head = 3, headHeight = 1.7, thread = 1.5, length
   return merge([h, at(cyl(thread * 0.8, length, 'y', 14), [0, -length / 2, 0]), at(cyl(thread * 0.3, 0.8, 'y', 14, thread * 0.8), [0, -length - 0.4, 0]), ...turns]);
 }
 
+/** Cuts a springy clip tab into a cover plate at each of tabs, [x, 1 for the front edge or -1 for the back]. Returns the plate and then the clips. */
+export function tabbed(plate, tabs = [], floor = 1.6) {
+  const more = [];
+  for (const [x, s] of tabs) { // a springy tab in a notch: press it inward and the hook lets go
+    const e = s > 0 ? 60.2 : 15.3, z = (d) => e - s * d, bar = (a, b2, y0, y1, d0, d1, r) => span(x + a, x + b2, y0, y1, Math.min(z(d0), z(d1)), Math.max(z(d0), z(d1)), r);
+    plate = cut(plate, bar(-5.4, 5.4, -4, 9, 6.6, -3)); const tip = [[-4.4, 4.4], [4.4, 4.4], [4.4, -0.6], [2.8, -1.7], [-2.8, -1.7], [-4.4, -0.6]].map(([a, d]) => [x + a, z(d)]);
+    more.push(ext('y', tip, floor + 0.1, floor + 1.7, { bevel: 0.3 }), bar(-4.2, 4.2, floor + 1, floor + 9.4, 3.4, 4.5, 0.3), bar(-4.2, 4.2, floor + 8.4, floor + 9.6, 3.4, 7.9, 0.3), bar(-4.2, 4.2, floor + 1.2, floor + 9.4, 6.9, 8.1, 0.3));
+  }
+  return [plate, ...more];
+}
+
 // The lid outline, measured from a photo: it curves around the three buttons, bows out at the front and runs to the back edge. g moves it inward.
 const LID = (g = 0) => { const x = 57.7 - g, r = 10.6 + g, side = (p) => [Math.max(-x, Math.min(x, p[0])), p[1]], o = [[-x, -75.4 + g], [x, -75.4 + g], ...arcPts(58, 53, r, -90, -180, 14)]; for (let i = 0; i <= 24; i++) { const u = 1 - i / 12; o.push([u * (58 - r), 53 + (6.6 - g) * (1 - u * u)]); } o.push(...arcPts(-58, 53, r, 0, -90, 14), ...arcPts(-58.4, -41, r, 90, -90, 24)); return o.map(side).filter((p, i, a) => { const q = a.at(i - 1); return Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.05; }); };
+
+/** Outline of a small gear: n teeth, r to the middle of a tooth, t how tall they are. */
+const cog = (n, r, t) => Array.from({ length: n }, (_, i) => [[-0.32, -t / 2], [-0.14, t / 2], [0.14, t / 2], [0.32, -t / 2]].map(([a, q]) => { const g = (i + a) / n * 2 * Math.PI; return [(r + q) * Math.cos(g), (r + q) * Math.sin(g)]; })).flat();
 
 export function buildShell(D) {
   const { w, d, h, seam } = D.body, X = w / 2, Z = d / 2, P = D.posts, out = {};
@@ -29,9 +43,18 @@ export function buildShell(D) {
   s = cut(s, merge(D.buttons.map(b => at(cyl(b.r + 0.4, 20), [b.at[0], h, b.at[1]]))));
   { const y = s.attributes.position; for (let i = 0; i < y.count; i++) if (y.getY(i) > h) y.setY(i, h); } // the cuts leave one stray corner above the deck
   const [outer, inner] = split(s, ([x, y, z]) => (z > Z - 5 && Math.abs(x) > X - 5 && Math.hypot(z - Z + 5, Math.abs(x) - X + 5) > 4.4) || Math.abs(x) > X - 0.4 || Math.abs(z) > Z - 0.4 || y > h - 0.4 || y < seam + 0.4 || (z < -Z + 4.4 && Math.abs(x) > X - 3.4) || y > h - 2.2); top.add('shell', outer); top.add('shellInner', inner);
-  // the deck you see with the lid open, with an opening for the two pegs that press the lid switches
-  top.add('shell', ext('y', LID(1.2).map(([x, z]) => [x, Math.max(z, -67)]), h - 7.4, h - 6, { holes: [circle(D.spindle[0], D.spindle[1], 44, 64), rect(27.4, 43.6, -64.6, -52, 1), rect(41.6, 45.4, 46, 49.4, 0.4)] }));
-  top.add('plastic', at(tube(45.6, 44, 6, 'y', 72), [D.spindle[0], h - 10.5, D.spindle[1]]));
+  // the well you see with the lid open. Its floor is lower at the front, where the lid is deepest, and the hole follows the drive's dust cover. Heights are measured from a photo of an open console (tools/measure/lid.mjs)
+  { const [sx, sz] = D.spindle, r = 44, hole = (g) => { const q = r + g; return [...arcPts(sx, sz, q, Math.atan2(-Math.sqrt(q * q - (33.6 + g) ** 2), 33.6 + g) / DEG, Math.atan2(-Math.sqrt(q * q - (31 + g) ** 2), -31 - g) / DEG + 360, 72), [-31 - g, -44 - g], [-24, -46.6 - g], [26, -46.6 - g], [33.6 + g, -44 - g]]; }, [SR, SL] = [6, 27], HI = 98.8, LO = 93.2, outer = LID(1.2).map(([x, z]) => [x, Math.max(z, -67)]), front = merge([span(0, 80, 60, 120, SR, 90), span(-80, 0, 60, 120, SL, 90)]), back = merge([span(0, 80, 60, 120, -90, SR + 1.2), span(-80, 0, 60, 120, -90, SL + 1.2)]);
+    const slots = [rect(29.6, 45.2, -64.4, -47.7, 0.6), rect(-44, -38.6, -64.4, -48.8, 0.8)];
+    top.add('shell', common(ext('y', outer, HI - 1.4, HI, { holes: [hole(0), ...slots] }), back), common(ext('y', outer, LO - 1.4, LO, { holes: [hole(0)] }), front));
+    for (const [y0, k] of [[HI - 1.4, back], [LO - 1.4, front]]) top.add('shell', common(ext('y', outer, y0, h - 2.3, { holes: [LID(2.4).map(([x, z]) => [x, Math.max(z, -66)])] }), k, span(-80, 80, 60, 120, -65.95, 90))); // the wall around the well
+    top.add('shell', ext('y', hole(1.2), 90.8, HI, { holes: [hole(0)] })); // the wall around the hole
+    top.add('shell', span(44.4, 56.4, LO - 1.4, HI, SR, SR + 1.2), span(-56.4, -40.6, LO - 1.4, HI, SL, SL + 1.2)); // the step between the two floors
+    top.add('shell', span(-43.6, 43.6, 97.4, 98.6, -Z + 0.1, -66.4), span(-56, 56, 97.4, h - 6.4, -67.2, -66.2)); for (const [x, z] of [[-33, 45.4], [47, -14], [-47, -22]]) top.add('shell', at(tube(2.6, 1.7, 0.7, 'y', 24), [x, (z > 27 ? LO : HI) + 0.3, z])), top.add('screw', at(cyl(1.7, 0.3, 'y', 20), [x, (z > 27 ? LO : HI) + 0.2, z]));
+    // the bracket for the damper wheel, under the floor
+    const [py, pz] = HINGE.pivot, m = HINGE.mesh * DEG, R = HINGE.arc + 1.6 + HINGE.wheel, wy = py + R * Math.sin(m), wz = pz + R * Math.cos(m); top.add('shell', span(45.4, 46.6, wy - 2.6, HI - 1.2, wz - 2.6, wz + 2.6, 0.3));
+    const w = top.child(new Part('lid-damper', [42.6, wy, wz])); w.add('white', ext('x', cog(12, HINGE.wheel, 1).map(([a, b]) => [wz + a, wy + b]), 41, 44)); w.add('steel', at(cyl(0.9, 1.9, 'x', 16), [44.3, wy, wz]));
+  }
   // lip under each side grille
   for (const m of [-1, 1]) { const lip = ext('y', arcPts(m * (X - 66), -3.2, 70, m > 0 ? -22.5 : 157.5, m > 0 ? 22.5 : 202.5, 26), 28.6, 30.2, { bevel: 0.5 }); top.add('shell', lip); }
   for (const [x, z] of P) { top.add('shell', at(tube(5.4, 3.5, 50, 'y', 28), [x, 73.8, z])); top.add('shell', at(tube(3.4, 2.1, 14, 'y', 20), [x, 64.6, z])); }
@@ -44,12 +67,20 @@ export function buildShell(D) {
 
   // ---- lid ----
   const lid = top.child(new Part('disc-lid', [0, 103.8, -Z + 3.7])), [jx, jz, jr] = D.jewel;
-  let l = ext('y', LID(0.35), h - 1.9, h, { bevel: 0.4 }); l = cut(l, at(cyl(jr + 0.3, 3, 'y', 72), [jx, h + 0.5, jz]));
-  lid.add('shell', l); lid.add('shell', ext('y', LID(3.6).map(([x, z]) => [x, Math.max(z, -66)]), h - 4.6, h - 1.8, { holes: [LID(5.4).map(([x, z]) => [x, Math.max(z, -64)])] }));
-  // hinge: the middle of the lid turns between two knuckles on the case
-  lid.add('shell', span(-41.4, 41.4, 103.6, h - 1.9, -Z + 0.4, -Z + 2.4, 0.4)); for (const s of [-1, 1]) lid.add('plastic', at(cyl(2, 3, 'x', 20), [s * 42.4, 103.8, -Z + 3.7])), lid.add('shell', span(s * 41 - 1.2, s * 41 + 1.2, 101.6, h - 1.8, -Z + 1.4, -Z + 6.4, 0.6));
-  lid.add('plastic', span(42.4, 44.6, h - 13, h - 1.8, 46.8, 48.6, 0.4)); for (const x of [32, 39]) lid.add('plastic', span(x - 1, x + 1, 83.2, h - 1.8, -62, -59.6, 0.4));
-  lid.add('plastic', at(lathe([[0, 0], [9, 0], [10, 1], [10, 2.4], [13, 3.6], [0, 3.6]], 'y', 48), [0, 104.4, D.spindle[1]]));
+  let l = ext('y', LID(0.35), h - 1.9, h, { bevel: 0.4 }); l = cut(l, at(cyl(jr + 0.3, 3, 'y', 72), [jx, h + 0.5, jz])); lid.add('shell', l);
+  // underneath it is a deep tub: a wall all round, deepest at the front, a round hollow over the disc and a boss that sits over the spindle
+  { const sk = (y) => ext('y', LID(3.5), y, h - 1.8, { holes: [LID(4.9)] }), [sx, sz] = D.spindle, line = (pts, w, y0, y1) => ext('y', shrink(pts, -w), y0, y1, { holes: [pts] }); let wall = join(common(sk(95), merge([span(0, 80, 90, 120, 11, 90), span(-80, 0, 90, 120, 32, 90)])), common(sk(100.6), merge([span(0, 80, 90, 120, -51.4, 11.4), span(-80, 0, 90, 120, -51.4, 32.4)]))); wall = cut(wall, span(14.6, 30.4, 97.4, 105.4, 55.6, 62), span(-50, -39.6, 90, 105.2, 51, 60), span(39.6, 50, 90, 105.2, 51, 60)); lid.add('shell', wall);
+    lid.add('shell', common(ext('y', LID(4.6), h - 3.2, h - 1.8, { holes: [circle(sx, sz, 41.6, 72)] }), span(-80, 80, 90, 120, -51.4, 90)), at(tube(43, 41.6, 1.7, 'y', 72), [sx, h - 4, sz]), line([...arcPts(sx, sz, 14, 0, 180, 24), [-14, -40], [14, -40]], 0.9, h - 2.6, h - 1.8), at(tube(8.4, 7.4, 1.2, 'y', 40), [sx, h - 2.4, sz]), span(14.4, 30.6, 97.2, 105.6, 52.6, 53.5), line(rect(-37, -28, -12, -7, 0.6), 0.6, h - 2.5, h - 1.8), line(rect(33, 36, -13, -9.6, 0.4), 0.5, h - 2.5, h - 1.8)); }
+  // two warning labels on the front of that wall, bent to its curve
+  { const zf = (x) => 53 + 3.1 * (1 - (x / 43.9) ** 2) + 0.05, bend = (g, x0, y0) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + x0; p.setXYZ(i, x, p.getY(i) + y0, zf(x) + p.getZ(i)); } g.computeVertexNormals(); return g; }, plate = (w, q) => merge(Array.from({ length: 12 }, (_, i) => fill(rect(-w / 2 + i * w / 12, -w / 2 + (i + 1) * w / 12, -q / 2, q / 2))));
+    for (const [x, w, s, a] of [[-32.2, 21, 'WARNING: READ THE INSTRUCTION\nBOOKLET BEFORE SETUP OR USE\nOF THIS SYSTEM.', 0.82], [-3, 31, 'DO NOT TOUCH THE LENS.\nINSERT DISC / MEMORY CARD SECURELY.\nNE PAS TOUCHER A LA LENTILLE.', 1]]) { lid.add('label', bend(plate(w, 8.6), x, 101.4)); lid.add('ink', bend(at(text(s, a, { weight: 0.13, gap: 0.2, line: 1.9 }), [0, 0, 0.06]), x, 101.4)); } }
+  // hinge: a deep strip along the middle of the back edge with an arm at each end, turning on pins between two knuckles on the case. A coil spring beside the right knuckle pushes the lid up
+  lid.add('shell', span(-41.4, 41.4, 102.9, h - 1.9, -Z + 0.4, -Z + 2, 0.4)); for (const s of [-1, 1]) lid.add('steel', at(cyl(1.5, 2.8, 'x', 20), [s * 42.6, 103.8, -Z + 3.7])), lid.add('shell', ext('x', [[-Z + 1.2, h - 1.8], [-Z + 1.2, 102.4], ...arcPts(-Z + 3.7, 103.8, 2.7, 210, 330, 10), [-Z + 7.2, h - 3], [-Z + 26, h - 3], [-Z + 26, h - 1.8]], s * 41 - 1, s * 41 + 1, { bevel: 0.2 }));
+  for (let i = 0; i < 3; i++) lid.add('spring', at(clean(new THREE.TorusGeometry(2.35, 0.24, 8, 28)), [42.45 + i * 0.52, 103.8, -Z + 3.7], [0, 90 * DEG, 0]));
+  // the latch hook, and the arcs that reach down through the floor. They are centred on the hinge, so they slide through their slot as the lid swings. The toothed one turns the damper wheel. Both press the lid switches when the lid is shut
+  { const [py, pz] = HINGE.pivot, arc = (r0, r1, a, b) => [...arcPts(pz, py, r1, a, b, 30), ...arcPts(pz, py, r0, b, a, 30)], R = HINGE.arc, step = 360 / Math.round((R + 1.2) / HINGE.wheel * 12), teeth = []; for (let a = 0; a > -92; a -= step) teeth.push(...[[0.18, 0.3], [0.32, 1.6], [0.68, 1.6], [0.82, 0.3]].map(([k, q]) => { const g = (a - k * step) * DEG; return [pz + (R + q) * Math.cos(g), py + (R + q) * Math.sin(g)]; }));
+    lid.add('shell', ext('x', [...teeth, ...arcPts(pz, py, R - 1.8, -92, 9, 40), [pz + R + 0.3, py + 3.6]], 41.2, 43.8), ext('x', arc(R - 1.4, R + 0.6, 9, -58), 31, 33), ext('x', arc(R - 1.4, R + 0.6, -52, -58), 38.2, 41.3), ext('x', arc(R - 1.4, R + 0.6, 9, -40), -42.4, -40.4));
+    lid.add('plastic', span(42.4, 44.4, h - 13, h - 1.8, 46.4, 48, 0.4), span(44, 45.4, h - 13, h - 11.4, 46.4, 48, 0.4)); }
   const jewel = lid.child(new Part('jewel'));
   jewel.add('jewel', at(lathe([[0, 0], [jr, 0], [jr, 0.9], [jr - 0.8, 1.2], [30, 1.6], [0, 1.9]], 'y', 96), [jx, h - 0.95, jz]));
   jewel.print('inkGrey', text('NINTENDO', 4.1, { weight: 0.1, gap: 0.62 }), [jx, h + 0.99, jz - 4.2]).print('ink', text('GAMECUBE', 5.6, { weight: 0.2, gap: 0.24 }), [jx, h + 0.99, jz + 3.2]);
@@ -78,14 +109,14 @@ export function buildShell(D) {
   b = cut(b, span(-66.4, 66.4, 7.4, seam + 8, -Z - 2, -Z + 7), span(-59, 59, 24.4, seam + 8, Z - 6, Z + 2)); // the back wall is a low lip, and the front panel drops into the front edge
   const bores = merge(P.map(([x, z]) => at(cyl(4.7, 40, 'y', 32), [x, 15.8, z])));
   let posts = merge(P.map(([x, z]) => at(lathe([[0, 0], [7.2, 0], [7.2, 3.4], [6.6, 5], [6.4, 38], [5.9, 46], [3.2, 46.4], [3.2, 54.4], [0, 54.4]], 'y', 36), [x, floor + 0.6, z])));
-  posts = cut(cut(posts, bores), merge(P.map(([x, z]) => at(cyl(2.3, 80, 'y', 20), [x, 42, z]))));
-  base.add('shell', cut(b, bores, ...P.map(([x, z]) => at(cyl(5.9, 6, 'y', 40), [x, floor + 0.2, z])))); base.add('shell', posts);
+  posts = cut(cut(cut(posts, merge(P.map(([x, z]) => at(cyl(5.9, 9, 'y', 40), [x, floor - 1.3, z])))), bores), merge(P.map(([x, z]) => at(cyl(2.3, 80, 'y', 20), [x, 42, z]))));
+  const mouths = () => merge(P.map(([x, z]) => at(cyl(5.9, 6, 'y', 40), [x, floor + 0.2, z]))); base.add('shell', cut(cut(b, bores), mouths())); base.add('shell', posts);
   const over = (x, z) => bays.some(o => inside(shrink(o, -1.4), x, z));
   // the metal springs that ground whatever is plugged in
   for (const [x, z, a] of [[23, 56, 0], [33, 56, 0], [14.4, -31, 1], [14.4, -51, 1]]) { const w = (g) => a ? at(g, [0, 0, 0], [0, 90 * DEG, 0]) : g; base.add('shell', at(w(merge([at(box(0.9, 8.4, 2.6, 0.3), [-2.4, 0, 0]), at(box(0.9, 8.4, 2.6, 0.3), [2.4, 0, 0])])), [x, CEIL - 5.4, z])); base.add('steel', at(w(box(3.4, 7.8, 1, 0.4)), [x, CEIL - 5.3, z])); }
   // slim posts under every shield screw, and the ribs between them
   const S = D.screws, F = D.levels.flange - 1.35, foot = (x, z) => over(x, z) ? CEIL - 0.1 : x < -60 && Math.abs(z - GV.z) < GV.r ? floor + Math.sqrt((GV.r + 1.4) ** 2 - (z - GV.z) ** 2) : 3.7, rc = U.bays['hi-speed'].recess, post = (x, z) => { const g = at(tube(2.9, 1.6, F - foot(x, z), 'y', 20), [x, (F + foot(x, z)) / 2, z]); base.add('shell', !over(x, z) && Math.hypot(x - rc[0], z - rc[1]) < rc[2] + 4 ? cut(g, at(cyl(rc[2] + 0.4, CEIL, 'y', 72), [rc[0], CEIL / 2 - 1.5, rc[1]])) : g); };
-  for (const s of [-1, 1]) for (const z of s > 0 ? [-56, -39, -17, 5, 27, 47] : [-57, -28.6, 6, 30, 47]) base.add('shell', span(s > 0 ? 67 : -72.5, s > 0 ? 72.5 : -67, foot(s * 69, z), s > 0 ? F - 1 : 27, z - 0.7, z + 0.7));
+  for (const s of [-1, 1]) for (const z of s > 0 ? [-56, -39, -17, 0.2, 27, 47] : [-57, -28.6, 6, 30, 47]) base.add('shell', span(s > 0 ? 67 : -72.5, s > 0 ? 72.5 : -67, foot(s * 69, z), s > 0 ? F - 1 : 27, z - 0.7, z + 0.7));
   for (const z of S.right) post(S.x, z); for (const z of [...S.left, ...S.leftHidden]) post(-S.x, z); for (const x of [...S.back, S.backHidden]) post(x, S.backZ);
   // cross-shaped post the drive's front leg stands on, with the flex cable tucked behind it, and its twin that carries the lid switches
   for (const [x, z, y] of [[69.5, 49, 48], [35, -72.2, 54]]) { const y0 = foot(x, z); base.add('shell', at(box(1.3, y - y0, 5), [x, (y + y0) / 2, z])); base.add('shell', at(box(4.4, y - y0, 1.3), [x, (y + y0) / 2, z])); base.add('shell', at(cyl(1, 3), [x, y + 1, z])); }
@@ -106,11 +137,7 @@ export function buildShell(D) {
   const f1 = floor + 2, wall = (k, x0, x1, z0, z1, y = 17) => k.add('shell', span(x0, x1, floor + 1.4, y, z0, z1, 0.3));
   for (const [id, c] of Object.entries(U.parts)) {
     const k = out[id] = new Part(id); let o = c.outline; if (c.lobe) { const [x, z, r] = c.lobe, a = Math.acos((o[0][0] - x) / r) / DEG; o = [...o, ...arcPts(x, z, r, 360 - a, a, 32)]; } let plate = ext('y', o, floor, f1, { bevel: 0.3 });
-    for (const [x, s] of c.tabs || []) { // a springy tab in a notch: press it inward and the hook lets go
-      const e = s > 0 ? 60.2 : 15.3, z = (d) => e - s * d, bar = (a, b2, y0, y1, d0, d1, r) => span(x + a, x + b2, y0, y1, Math.min(z(d0), z(d1)), Math.max(z(d0), z(d1)), r);
-      plate = cut(plate, bar(-5.4, 5.4, -4, 9, 6.6, -3)); const tip = [[-4.4, 4.4], [4.4, 4.4], [4.4, -0.6], [2.8, -1.7], [-2.8, -1.7], [-4.4, -0.6]].map(([a, d]) => [x + a, z(d)]);
-      k.add('shell', ext('y', tip, floor + 0.1, floor + 1.7, { bevel: 0.3 }), bar(-4.2, 4.2, floor + 1, floor + 9.4, 3.4, 4.5, 0.3), bar(-4.2, 4.2, floor + 8.4, floor + 9.6, 3.4, 7.9, 0.3), bar(-4.2, 4.2, floor + 1.2, floor + 9.4, 6.9, 8.1, 0.3));
-    }
+    let clips; [plate, ...clips] = tabbed(plate, c.tabs, floor); k.add('shell', ...clips);
     k.add('shell', plate); const lab = new Part(''); if (id === 'cover-serial-2') lab.rev = ['DOL-001', 'DOL-002']; k.child(lab).print('emboss', text(c.label, 1.9, { weight: 0.13, gap: 0.3 }), [c.at[0], floor - 0.03, c.at[1]], 'down', Math.PI);
   }
   { const k = out['cover-serial-1']; wall(k, -30.2, -28.6, 18.8, 56.8); for (const z of [18.8, 55.6]) wall(k, -28.8, -20, z, z + 1.2, 12); wall(k, 73, 74.6, 27.8, 48.7, 18.4); wall(k, 66, 73.2, 27.8, 29, 14); wall(k, 62, 73.2, 47.5, 48.7, 14); }

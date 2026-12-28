@@ -1,33 +1,36 @@
 // The whole console as one Three.js group. Every part is a named group you can move, hide or highlight. See README.md.
 import * as THREE from 'three';
-import { materials, setCase, CASES } from './materials.js';
+import { materials, setCase, setPlayer, CASES } from './materials.js';
 import { buildShell } from './shell.js';
 import { buildBoard } from './board.js';
-import { buildShields, buildHeatsink } from './shields.js';
+import { buildShields, buildHeatsink, buildPliers, bendTab } from './shields.js'; import { buildTray } from './tray.js'; export { TRAY } from './tray.js';
 import { buildFan, buildRegulator, powerLead } from './power.js';
 import { buildDrive, buildDisc } from './drive.js';
 import { buildFront } from './front.js';
 import { buildPicoLoader } from './picoloader.js';
-import { band, wire } from './kit.js';
+import { buildAdapters, ADAPTERS } from './adapters.js'; export { ADAPTERS };
+import { band, wire } from './kit.js'; import { LID } from './lid.js'; export { LID, swing, pressed } from './lid.js';
 export { CASES };
-export { createProcedure } from './procedure.js';
+export { createProcedure, PACE } from './procedure.js';
 export { createTeardown } from './teardown.js'; export { clearView, sight, blend, accelerate } from './view.js';
 /** From drive screw 2's hole to the storage hole on the side of the soldered mount. */
-export const STORED = [-2.7, 10.3, -24.8];
+export const STORED = [-0.6, 10.3, -24.8];
 
 /**
- * createGameCube({ console, picoloader, parts, colour, mod })
+ * createGameCube({ console, picoloader, parts, colour, mod, adapters })
  *   console, picoloader, parts: the contents of data/console.json, data/picoloader-parts.json and data/parts.json. picoloader is optional.
  *   revision: 'DOL-001', 'DOL-001-late', 'DOL-101' or 'DOL-002'.
  *   colour: 'indigo', 'black', 'platinum' or 'spice'.   mod: 'none', 'laserbear', 'solder' or 'solderless'.
+ *   adapters: any of 'sd2sp2', 'eth2sp1' and 'gbplayer'. With the last one the console stands higher: see lift.
  */
-export function createGameCube({ console: D, picoloader: P, parts: info, colour = 'indigo', mod = 'none', revision = 'DOL-001' }) {
+export function createGameCube({ console: D, picoloader: P, parts: info, colour = 'indigo', mod = 'none', adapters = [], revision = 'DOL-001' }) {
   const M = materials(colour), root = new THREE.Group(); root.name = 'gamecube'; const parts = new Map(), home = new Map();
-  const built = { ...buildShell(D), ...buildShields(D), ...buildHeatsink(D), ...buildBoard(D), ...buildFan(D), ...buildRegulator(D), ...buildDrive(D), ...buildDisc(D), ...buildFront(D) };
+  const built = { ...buildShell(D), ...buildShields(D), ...buildHeatsink(D), ...buildBoard(D), ...buildFan(D), ...buildRegulator(D), ...buildDrive(D), ...buildDisc(D), ...buildFront(D), ...buildAdapters(D), ...buildTray(), ...buildPliers() };
   for (const p of Object.values(built)) root.add(p.build(M));
   const m = P && buildPicoLoader(D, P, M); if (m) { for (const p of Object.values(m.parts)) root.add(p.build(M)); for (const f of Object.values(m.flexes)) root.add(f); }
   // the ribbon to the front board follows the front panel wherever it goes
   const ribbon = new THREE.Group(), rm = new THREE.Mesh(new THREE.BufferGeometry(), M.ribbon), ends = new THREE.Mesh(new THREE.BufferGeometry(), M.blueInk); ribbon.name = 'front-ribbon'; ribbon.userData.part = 'front-ribbon'; rm.name = 'front-ribbon:ribbon'; ends.name = 'front-ribbon:blueInk'; rm.castShadow = rm.receiveShadow = true; ribbon.add(rm, ends); root.add(ribbon);
+  for (const n of ['lead', 'lead-low']) root.getObjectByName(n).userData.part = undefined; // two shapes of the same cable
   root.traverse(o => { if (o.userData.part && !parts.has(o.userData.part)) { parts.set(o.userData.part, o); home.set(o.userData.part, o.position.clone()); } });
 
   const v = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -45,8 +48,9 @@ export function createGameCube({ console: D, picoloader: P, parts: info, colour 
   }
 
   // Things that only some versions of the console have. Taken out of the scene, not hidden, so nothing else can switch them back on.
-  const some = []; root.traverse(o => { if (o.userData.rev) some.push([o, o.parent, (r) => o.userData.rev.includes(r)]); }); for (const [id, k] of [['port-av-digital', 'digital'], ['port-serial-2', 'serial2']]) some.push([parts.get(id), parts.get(id).parent, (r) => D.revisions[r][k]]);
+  const some = []; root.traverse(o => { if (o.userData.rev) some.push([o, o.parent, (r) => o.userData.rev.includes(r)]); }); for (const [id, k] of [['port-av-digital', 'digital'], ['port-serial-2', 'serial2'], ['sd2sp2', 'serial2'], ['microsd', 'serial2']]) some.push([parts.get(id), parts.get(id).parent, (r) => D.revisions[r][k]]);
 
+  const flap = parts.get('shield-tab').children.find(o => o.isMesh); flap.userData.bends = true; let bent = 0;
   const has = (id) => { const o = parts.get(id); if (!o) throw new Error(`No part called "${id}"`); return o; };
   // Parts that sit on the free end of a flex cable. They swing with it when the cable is routed.
   const RIDERS = { solder: ['flex', ['pico', 'pico-solder', 'mount', 'diode', 'screw-pico-1', 'screw-pico-2']], solderless: ['flex-solderless', ['module', 'mount-solderless', 'spacer', 'screw-module']], laserbear: ['flex-laserbear', ['board-laserbear', 'mount-laserbear', 'screw-laserbear']] }, rides = new Map(), offsets = new Map(), UP = v(0, 1, 0);
@@ -58,24 +62,32 @@ export function createGameCube({ console: D, picoloader: P, parts: info, colour 
     root, parts, materials: M, data: D, info: info?.parts || {}, flexes: m?.flexes || {}, mod,
     /** Move a part away from where it belongs, in mm and degrees. place(id) puts it back. */
     place(id, { move = [0, 0, 0], turn = [0, 0, 0] } = {}) { has(id); offsets.set(id, { move, turn }); seat(id); return parts.get(id); },
-    /** Shape of the fitted flex cable. fold: 0 flat to 1 folded for the socket. route: 0 straight out to 1 around the corner. The Pico or module moves with it. */
-    flex(pose) { for (const f of Object.values(api.flexes)) f.userData.pose(pose); for (const id of rides.keys()) seat(id); },
+    /** Shape of the fitted flex cable. fold: 0 flat to 1 folded for the socket. route: 0 straight out to 1 around the corner. The Pico or module moves with it. only: the id of one cable, when the others are out of sight. */
+    flex(pose, only) { for (const [id, f] of Object.entries(api.flexes)) if (!only || only === id) f.userData.pose(pose); for (const id of rides.keys()) seat(id); },
+    /** The flap at the corner of the top shield, which is bent to let the cable out: 0 as it was made to 1 bent outward. */
+    bend(t) { if (t !== bent) bendTab(flap, bent = t); },
     show(id, on = true) { has(id).visible = on; },
     home: (id) => home.get(id).clone(),
-    /** Lid angle, 0 closed to 1 open. */
-    lid(t) { has('disc-lid').rotation.x = -t * 78 * Math.PI / 180; },
+    /** How far open the lid is, 0 to 1. The damper wheel turns with it. For natural movement, feed it swing() from src/lid.js. */
+    lid(t) { const a = -t * LID.angle * Math.PI / 180; has('disc-lid').rotation.x = a; has('lid-damper').rotation.x = -a * (LID.arc + 1) / LID.wheel; },
     /** Take everything apart along the directions in parts.json. t is 0 to 1. */
     explode(t) { api.fit(api.mod); for (const [id, o] of parts) { const e = info?.parts?.[id]?.explode; if (e) { api.place(id, { move: e.map(q => q * t) }); } } updateRibbon(); },
     reset() { for (const id of parts.keys()) api.place(id); api.lid(0); api.flex({ fold: 1, route: 1 }); api.fit(api.mod); updateRibbon(); },
-    colour(name) { setCase(M, name); },
-    light(on) { M.led.emissiveIntensity = on ? 2.4 : 0; M.lamp.emissiveIntensity = on ? 1.1 : 0; }, picoLight(on) { M.ledGreen.emissiveIntensity = on ? 2.6 : 0; },
+    colour(name) { setCase(M, name); }, playerColour(name) { setPlayer(M, name); },
+    /** How much higher the console stands because of what is under it, in mm. */
+    get lift() { return Object.entries(ADAPTERS).reduce((n, [id, a]) => n + (a.lift && has(id).visible && api.exists(id) ? a.lift : 0), 0); },
+    light(on) { M.led.emissiveIntensity = on ? 2.4 : 0; M.lamp.emissiveIntensity = on ? 1.1 : 0; M.ledLink.emissiveIntensity = M.ledData.emissiveIntensity = on && has('network-cable').visible ? 2 : 0; }, picoLight(on) { M.ledGreen.emissiveIntensity = on ? 2.6 : 0; },
+    /** Which adapters are plugged in underneath, in place of their covers: adapt(['sd2sp2', 'eth2sp1']). bare: without the card and the network cable. */
+    adapt(list = [], { bare = false } = {}) { api.adapters = [...list]; for (const [id, a] of Object.entries(ADAPTERS)) { const on = list.includes(id) && api.exists(id); has(id).visible = on; has(a.extra).visible = on && !bare; has(a.cover).visible = !on; } api.stand(); },
+    /** Stand the console on the table at the right height. */
+    stand(y = api.lift) { root.position.y = y; const low = y > 0; root.getObjectByName('lead').visible = !low; root.getObjectByName('lead-low').visible = low; },
     /** Which version of the mod is fitted. */
-    fit(kind) { api.mod = kind; for (const id of parts.keys()) { const k = info?.parts?.[id]?.mod; if (k) has(id).visible = k === kind; }
+    fit(kind) { api.mod = kind; api.bend(kind === 'none' ? 0 : 1); for (const id of parts.keys()) { const k = info?.parts?.[id]?.mod; if (k) has(id).visible = k === kind; }
       // the mount spans drive screws 1 and 3 and takes the place of 2, which is stored in the mount, holds the module, or is left over
-      const on = kind !== 'none', up = on ? 2 : 0; for (const n of [1, 3]) api.place(`screw-drive-${n}`, { move: [0, up, 0] }); has('screw-drive-2').visible = !on || kind === 'solder'; api.place('screw-drive-2', kind === 'solder' ? { move: STORED, turn: [0, 0, -90] } : {}); },
+      const on = kind !== 'none', up = !on ? 0 : kind === 'laserbear' ? 2.7 : 2.3; for (const n of [1, 3]) api.place(`screw-drive-${n}`, { move: [0, up, 0] }); has('screw-drive-2').visible = !on || kind === 'solder'; api.place('screw-drive-2', kind === 'solder' ? { move: STORED, turn: [0, 0, -90] } : {}); },
     updateRibbon,
     /** Switch to another version of the console. Names are in data/console.json under revisions. */
-    revise(name) { if (!D.revisions[name]) throw new Error(`No revision called "${name}"`); api.revision = name; for (const [o, home, on] of some) { if (on(name)) home.add(o); else o.removeFromParent(); } },
+    revise(name) { if (!D.revisions[name]) throw new Error(`No revision called "${name}"`); api.revision = name; for (const [o, home, on] of some) { if (on(name)) home.add(o); else o.removeFromParent(); } api.adapt(api.adapters); },
     /** Is this part in the current version of the console? */
     exists: (id) => { let o = has(id); while (o && o !== root) o = o.parent; return !!o; },
     /** Fade everything except these parts, so you can see something buried. Pass nothing to clear. */
@@ -85,5 +97,5 @@ export function createGameCube({ console: D, picoloader: P, parts: info, colour 
     /** See through the case. */
     xray(on) { for (const k of ['shell', 'shellInner', 'front', 'button', 'button2', 'rearPlastic', 'door', 'handle', 'jewel']) { const q = M[k]; q.transparent = on; q.opacity = on ? 0.16 : 1; q.depthWrite = !on; q.needsUpdate = true; } },
   };
-  api.revise(revision); api.fit(mod); updateRibbon(); return api;
+  api.revise(revision); api.fit(mod); api.adapt(adapters); updateRibbon(); return api;
 }

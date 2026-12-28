@@ -7,7 +7,8 @@
   "cooling": "Cooling and power",
   "shield": "Shields",
   "board": "Motherboard",
-  "mod": "PicoLoader"
+  "mod": "PicoLoader",
+  "adapters": "Adapters"
  },
  "parts": {
   "shell-top": {
@@ -23,10 +24,20 @@
   "disc-lid": {
    "name": "Disc lid",
    "group": "case",
-   "text": "Hinged at the back. Keep it open when the top case goes back on, or it can break the lid switches.",
+   "text": "Hinged at the back, where a spring pushes it up to about 50 degrees. Keep it open when the top case goes back on, or it can break the lid switches.",
    "explode": [
     0,
     45,
+    0
+   ]
+  },
+  "lid-damper": {
+   "name": "Lid damper wheel",
+   "group": "case",
+   "text": "A small gear wheel that turns in thick grease. The toothed arc on the lid runs against it, which is why the lid rises slowly instead of snapping open.",
+   "explode": [
+    0,
+    -20,
     0
    ]
   },
@@ -628,6 +639,11 @@
     0
    ]
   },
+  "shield-tab": {
+   "name": "Shield flap",
+   "group": "shield",
+   "text": "The free edge beside the slit at the front right corner. It is bent outward 2 or 3 mm so the mod cable can pass through."
+  },
   "shield-bottom": {
    "name": "Bottom shield",
    "group": "shield",
@@ -1027,15 +1043,203 @@
    "mod": "laserbear",
    "kind": "pico"
   },
+  "sd2sp2": {
+   "name": "SD2SP2 V2.0 ACE",
+   "group": "adapters",
+   "text": "A microSD card reader from Laser Bear that takes the place of the Serial Port 2 cover. The card goes in from the left side of the console. Needs Swiss r1667 or later.",
+   "explode": [
+    0,
+    -100,
+    0
+   ],
+   "adapter": "sd2sp2"
+  },
+  "sd2sp2-board": {
+   "name": "SD2SP2 circuit board",
+   "group": "adapters",
+   "text": "Holds the card socket. The small upright board in the tower is the plug.",
+   "explode": [
+    0,
+    24,
+    0
+   ],
+   "adapter": "sd2sp2"
+  },
+  "microsd": {
+   "name": "microSD card",
+   "group": "adapters",
+   "text": "Holds your games and the Swiss settings.",
+   "explode": [
+    -50,
+    -100,
+    0
+   ],
+   "adapter": "sd2sp2"
+  },
+  "eth2sp1": {
+   "name": "ETH2SP1",
+   "group": "adapters",
+   "text": "A network adapter from Laser Bear that takes the place of the Serial Port 1 cover. The network socket faces out of the right side of the console. Needs Swiss 0.6r2018 or later.",
+   "explode": [
+    0,
+    -100,
+    0
+   ],
+   "adapter": "eth2sp1"
+  },
+  "eth2sp1-lid": {
+   "name": "ETH2SP1 lid",
+   "group": "adapters",
+   "text": "Closes the printed box. The plug sticks out through the slot.",
+   "explode": [
+    0,
+    44,
+    0
+   ],
+   "adapter": "eth2sp1"
+  },
+  "eth2sp1-board": {
+   "name": "ETH2SP1 network board",
+   "group": "adapters",
+   "text": "A W5500 network chip and socket. The orange cable carries its signals to the plug.",
+   "explode": [
+    0,
+    22,
+    0
+   ],
+   "adapter": "eth2sp1"
+  },
+  "network-cable": {
+   "name": "Network cable",
+   "group": "adapters",
+   "text": "An ordinary Ethernet cable to your router or switch.",
+   "explode": [
+    70,
+    -100,
+    0
+   ],
+   "adapter": "eth2sp1"
+  },
+  "gbplayer": {
+   "name": "Game Boy Player",
+   "group": "adapters",
+   "text": "DOL-017, from 2003. Plays Game Boy, Game Boy Color and Game Boy Advance cartridges on the TV. It takes the place of the Hi Speed Port cover and the whole console stands on it. It needs its start-up disc, or the Game Boy Interface homebrew.",
+   "explode": [
+    0,
+    -190,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "gbplayer-lid": {
+   "name": "Game Boy Player lid",
+   "group": "adapters",
+   "text": "The four rings sit in the deep holes under the console. The raised part fills the bay around the Hi Speed Port. Eight Gamebit screws hold it.",
+   "explode": [
+    0,
+    96,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "gbplayer-shield": {
+   "name": "Upper shield",
+   "group": "adapters",
+   "text": "Metal cover over the circuit board, with a smaller one around the plug.",
+   "explode": [
+    0,
+    62,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "gbplayer-board": {
+   "name": "Game Boy Player circuit board",
+   "group": "adapters",
+   "text": "Marked DOL-GBS-10. It has the processor of a real Game Boy Advance on its underside, so games run on the original hardware. The upright board carries the plug.",
+   "explode": [
+    0,
+    36,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "gbplayer-shield-lower": {
+   "name": "Lower shield",
+   "group": "adapters",
+   "text": "Metal tray under the circuit board.",
+   "explode": [
+    0,
+    14,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "gbplayer-eject": {
+   "name": "Eject lever",
+   "group": "adapters",
+   "text": "Slide it toward the front and the cartridge comes out.",
+   "explode": [
+    26,
+    4,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "gbplayer-screw-1": {
+   "name": "Attachment screw 1 of 2",
+   "group": "adapters",
+   "text": "Turn it with a coin or a flat screwdriver, not too tight. It stays in the Game Boy Player.",
+   "explode": [
+    0,
+    -26,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "gbplayer-screw-2": {
+   "name": "Attachment screw 2 of 2",
+   "group": "adapters",
+   "text": "Turn it with a coin or a flat screwdriver, not too tight. It stays in the Game Boy Player.",
+   "explode": [
+    0,
+    -26,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "game-pak": {
+   "name": "Game Boy Advance cartridge",
+   "group": "adapters",
+   "text": "Goes in at the front with its label facing down. Original Game Boy and Game Boy Color cartridges fit too.",
+   "explode": [
+    0,
+    -190,
+    60
+   ],
+   "adapter": "gbplayer"
+  },
   "drive-plug": {
    "name": "Drive plug",
-   "group": "mod",
+   "group": "adapters",
    "text": "Only for a console without its disc drive. It presses the cable into the socket.",
+   "mod": "tools"
+  },
+  "pliers": {
+   "name": "Small pliers",
+   "group": "adapters",
+   "text": "For bending the flap at the corner of the top shield.",
+   "mod": "tools"
+  },
+  "screw-tray": {
+   "name": "Screw tray",
+   "group": "adapters",
+   "text": "The lid of an LTT precision bit case. It comes off its hinge and has 13 compartments, with magnets in the case to hold loose screws. Each kind of screw gets its own compartment.",
    "mod": "tools"
   },
   "fold-key": {
    "name": "Fold key",
-   "group": "mod",
+   "group": "adapters",
    "text": "Printed tool for folding the cable in the right three places.",
    "mod": "tools"
   }

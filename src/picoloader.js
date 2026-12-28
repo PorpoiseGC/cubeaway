@@ -36,7 +36,7 @@ export function buildPicoLoader(D, P, M) {
   turned('pico', pico, PICO_AT); turned('pico-solder', k => k.add('solder', solderPads()), PICO_AT);
   parts.mount = new Part('mount', [62, SHELF, 11]); parts.mount.add('printed', printed(P.printed.mount, [[0, 0, -1], [-1, 0, 0], [0, 1, 0]], [41.5, SHELF, S.right[0] - 20.5]));
   turned('diode', k => { k.add('plastic', at(cyl(1.3, 4.4, 'y', 24), [0.83, -0.5, -2.2])); k.add('silkWhite', at(cyl(1.33, 0.8, 'y', 24), [0.83, 1.1, -2.2])); for (const s of [-1, 1]) { k.add('tin', at(cyl(0.32, 4.2, 'y', 10), [0.83, -0.5 + s * 4.2, -2])); k.add('solder', at(lathe([[1.1, 0], [0.8, 0.6], [0.3, 1], [0, 1.05]], 'z', 16), [0.83, -0.5 + s * 6.8, -0.75], [0, Math.PI, 0])); } }, PICO_AT);
-  [[-5.7, 23.5], [5.7, -23.5]].forEach((q, i) => turned(`screw-pico-${i + 1}`, k => k.add('screwDark', at(screwGeometry({ head: 1.8, headHeight: 1.1, thread: 0.95, length: 5 }), [...q, 0.55], [Math.PI / 2, 0, 0])), PICO_AT));
+  [[-5.7, 23.5], [5.7, -23.5]].forEach((q, i) => turned(`screw-pico-${i + 1}`, k => k.add('screwDark', at(screwGeometry({ head: 1.8, headHeight: 1.1, thread: 0.95, length: 3.6 }), [...q, 0.55], [Math.PI / 2, 0, 0])), PICO_AT));
   // ---- solderless version ----
   parts['mount-solderless'] = new Part('mount-solderless', [62, SHELF, 11]); parts['mount-solderless'].add('printed', printed(P.printed.mountSolderless, [[0, 0, -1], [0, 1, 0], [1, 0, 0]], [59.55, SHELF, S.right[0] + 4.3]));
   turned('module', k => module(k, P.module), MODULE_AT);

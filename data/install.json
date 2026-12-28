@@ -1,5 +1,5 @@
 {
- "about": "PicoLoader install guide, one entry per step. Written in our own words from the PicoLoader wiki and Laser Bear's product page and video. Read by src/procedure.js. do: what changes in this step. from: where a part flies in from or out to, relative to its place. version: only in that version of the mod.",
+ "about": "PicoLoader install guide, one entry per step. Written in our own words from the PicoLoader wiki and Laser Bear's product page and video. Read by src/procedure.js. do: what changes in this step. from: where a part flies in from or out to, relative to its place. version: only in that version of the mod. adapter and without: only when that adapter is, or is not, being fitted.",
  "source": "https://github.com/makeo/PicoLoader/wiki",
  "versions": {
   "laserbear": {
@@ -19,9 +19,17 @@
   "iron": "Soldering iron and solder",
   "tweezers": "Tweezers",
   "tape": "Kapton or clear tape (optional)",
+  "pliers": "Small pliers",
+  "coin": "A coin",
+  "gbp": "Game Boy Player",
+  "pak": "A Game Boy, Game Boy Color or Game Boy Advance cartridge",
   "key": "Printed fold key",
   "usb": "USB cable and computer",
-  "sd": "SD card and adapter (SD2SP2 or SD Gecko)"
+  "sd": "SD card and adapter (SD2SP2 or SD Gecko)",
+  "sd2sp2": "SD2SP2 V2.0 ACE",
+  "eth2sp1": "ETH2SP1",
+  "card": "microSD card",
+  "lan": "Network cable"
  },
  "steps": [
   {
@@ -514,9 +522,104 @@
    ]
   },
   {
+   "id": "bend-shield",
+   "title": "Bend the shield to make room for the cable",
+   "text": "Hold the drive with the shield still on it and find the front right corner of the shield. A narrow slit runs down that corner, and the cable has to come out through it. Grip the flap beside the slit with pliers and bend its free edge outward by 2 or 3 mm.",
+   "do": [
+    {
+     "part": [
+      "drive",
+      "shield-top"
+     ],
+     "show": true,
+     "together": true,
+     "move": [
+      0,
+      96,
+      0
+     ],
+     "from": [
+      0,
+      90,
+      0
+     ]
+    },
+    {
+     "part": "pliers",
+     "show": true,
+     "move": [
+      0,
+      96,
+      0
+     ],
+     "from": [
+      70,
+      0,
+      20
+     ]
+    },
+    {
+     "bend": 1
+    },
+    {
+     "part": "pliers",
+     "with": true,
+     "sec": 1.6,
+     "move": [
+      0,
+      96,
+      1.94
+     ],
+     "turn": [
+      0,
+      -25.9,
+      0
+     ]
+    },
+    {
+     "part": "pliers",
+     "show": false,
+     "from": [
+      66,
+      0,
+      34
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     158,
+     186,
+     196
+    ],
+    "at": [
+     60,
+     134,
+     48
+    ]
+   },
+   "tools": [
+    "pliers",
+    "tape"
+   ],
+   "caution": "The edges are sharp and can cut the cable. Cover the edge the cable will touch with tape.",
+   "highlight": [
+    "shield-tab"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation",
+   "version": "laserbear",
+   "note": "If the cable already passes through easily, you can leave the shield as it is.",
+   "links": [
+    {
+     "text": "Laser Bear video, 2:40",
+     "url": "https://www.youtube.com/watch?v=Q5jLDpBj9iI&t=160s"
+    }
+   ]
+  },
+  {
    "id": "drive-in",
    "title": "Lower the drive back in",
-   "text": "Pass the cable out through the gap at the front right corner of the shield and behind the plastic post. Lower the drive and press until it is fully seated. If the gap is tight, bend the shield's corner tab outward a little with pliers first.",
+   "text": "Pass the cable out through the gap at the front right corner of the shield and behind the plastic post. Lower the drive and press until it is fully seated.",
    "do": [
     {
      "part": [
@@ -679,9 +782,98 @@
    "version": "solder"
   },
   {
+   "id": "bend-shield",
+   "title": "Bend the shield to make room for the cable",
+   "text": "Hold the drive with the shield still on it and find the front right corner of the shield. A narrow slit runs down that corner, and the cable has to come out through it. Grip the flap beside the slit with pliers and bend its free edge outward by 2 or 3 mm.",
+   "do": [
+    {
+     "part": [
+      "drive",
+      "shield-top"
+     ],
+     "show": true,
+     "together": true,
+     "move": [
+      0,
+      96,
+      0
+     ],
+     "from": [
+      0,
+      90,
+      0
+     ]
+    },
+    {
+     "part": "pliers",
+     "show": true,
+     "move": [
+      0,
+      96,
+      0
+     ],
+     "from": [
+      70,
+      0,
+      20
+     ]
+    },
+    {
+     "bend": 1
+    },
+    {
+     "part": "pliers",
+     "with": true,
+     "sec": 1.6,
+     "move": [
+      0,
+      96,
+      1.94
+     ],
+     "turn": [
+      0,
+      -25.9,
+      0
+     ]
+    },
+    {
+     "part": "pliers",
+     "show": false,
+     "from": [
+      66,
+      0,
+      34
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     158,
+     186,
+     196
+    ],
+    "at": [
+     60,
+     134,
+     48
+    ]
+   },
+   "tools": [
+    "pliers",
+    "tape"
+   ],
+   "caution": "The edges are sharp and can cut the cable. Cover the edge the cable will touch with tape.",
+   "highlight": [
+    "shield-tab"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation",
+   "version": "solder",
+   "note": "If the cable already passes through easily, you can leave the shield as it is."
+  },
+  {
    "id": "drive-in",
    "title": "Lower the drive back in",
-   "text": "Pass the cable out through the gap at the front right corner of the shield and behind the plastic post. Lower the drive and press until it is fully seated. If the gap is tight, bend the shield's corner tab outward a little with pliers first.",
+   "text": "Pass the cable out through the gap at the front right corner of the shield and behind the plastic post. Lower the drive and press until it is fully seated.",
    "do": [
     {
      "part": [
@@ -838,9 +1030,98 @@
    "version": "solderless"
   },
   {
+   "id": "bend-shield",
+   "title": "Bend the shield to make room for the cable",
+   "text": "Hold the drive with the shield still on it and find the front right corner of the shield. A narrow slit runs down that corner, and the cable has to come out through it. Grip the flap beside the slit with pliers and bend its free edge outward by 2 or 3 mm.",
+   "do": [
+    {
+     "part": [
+      "drive",
+      "shield-top"
+     ],
+     "show": true,
+     "together": true,
+     "move": [
+      0,
+      96,
+      0
+     ],
+     "from": [
+      0,
+      90,
+      0
+     ]
+    },
+    {
+     "part": "pliers",
+     "show": true,
+     "move": [
+      0,
+      96,
+      0
+     ],
+     "from": [
+      70,
+      0,
+      20
+     ]
+    },
+    {
+     "bend": 1
+    },
+    {
+     "part": "pliers",
+     "with": true,
+     "sec": 1.6,
+     "move": [
+      0,
+      96,
+      1.94
+     ],
+     "turn": [
+      0,
+      -25.9,
+      0
+     ]
+    },
+    {
+     "part": "pliers",
+     "show": false,
+     "from": [
+      66,
+      0,
+      34
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     158,
+     186,
+     196
+    ],
+    "at": [
+     60,
+     134,
+     48
+    ]
+   },
+   "tools": [
+    "pliers",
+    "tape"
+   ],
+   "caution": "The edges are sharp and can cut the cable. Cover the edge the cable will touch with tape.",
+   "highlight": [
+    "shield-tab"
+   ],
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.2.-Solderless-Installation",
+   "version": "solderless",
+   "note": "If the cable already passes through easily, you can leave the shield as it is."
+  },
+  {
    "id": "drive-in",
    "title": "Lower the drive back in",
-   "text": "Pass the cable out through the gap at the front right corner of the shield and behind the plastic post. Lower the drive and press until it is fully seated. If the gap is tight, bend the shield's corner tab outward a little with pliers first.",
+   "text": "Pass the cable out through the gap at the front right corner of the shield and behind the plastic post. Lower the drive and press until it is fully seated.",
    "do": [
     {
      "part": [
@@ -899,7 +1180,7 @@
      "show": true,
      "move": [
       0,
-      2,
+      2.3,
       0
      ]
     }
@@ -1104,14 +1385,25 @@
      ]
     },
     {
-     "part": [
-      "screw-drive-1",
-      "screw-drive-3"
-     ],
+     "part": "screw-drive-1",
      "show": true,
      "move": [
       0,
-      2,
+      2.3,
+      0
+     ],
+     "from": [
+      0,
+      9,
+      0
+     ]
+    },
+    {
+     "part": "screw-drive-3",
+     "show": true,
+     "move": [
+      0,
+      2.3,
       0
      ]
     },
@@ -1119,7 +1411,7 @@
      "part": "screw-drive-2",
      "show": true,
      "move": [
-      -2.7,
+      -0.6,
       10.3,
       -24.8
      ],
@@ -1190,9 +1482,9 @@
      "part": "screw-module",
      "show": true,
      "from": [
+      26,
       0,
-      0,
-      30
+      0
      ]
     }
    ],
@@ -1255,14 +1547,35 @@
      }
     },
     {
-     "part": [
-      "screw-drive-1",
-      "screw-drive-3"
-     ],
+     "part": "screw-drive-1",
      "show": true,
      "move": [
       0,
-      2,
+      2.3,
+      0
+     ],
+     "from": [
+      0,
+      9,
+      0
+     ]
+    },
+    {
+     "part": "screw-drive-3",
+     "show": true,
+     "move": [
+      0,
+      2.3,
+      0
+     ],
+     "from": [
+      0,
+      14,
+      0
+     ],
+     "side": [
+      22,
+      12,
       0
      ]
     }
@@ -1342,14 +1655,25 @@
      }
     },
     {
-     "part": [
-      "screw-drive-1",
-      "screw-drive-3"
-     ],
+     "part": "screw-drive-1",
      "show": true,
      "move": [
       0,
-      2,
+      2.7,
+      0
+     ],
+     "from": [
+      0,
+      9,
+      0
+     ]
+    },
+    {
+     "part": "screw-drive-3",
+     "show": true,
+     "move": [
+      0,
+      2.7,
       0
      ]
     }
@@ -1752,7 +2076,310 @@
    "highlight": [
     "port-serial-2"
    ],
-   "source": "https://github.com/makeo/PicoLoader/wiki/3.-Software-Installation"
+   "source": "https://github.com/makeo/PicoLoader/wiki/3.-Software-Installation",
+   "without": "sd2sp2"
+  },
+  {
+   "id": "fit-sd2sp2",
+   "title": "Swap the Serial Port 2 cover for the SD2SP2",
+   "text": "Leave the console upside down. Press the clip on the Serial Port 2 cover and lift the cover out. Keep it. Line the tower on the SD2SP2 up with the socket, press it straight in until the clip clicks, and check that it lies flush.",
+   "do": [
+    {
+     "part": "cover-serial-2",
+     "show": false,
+     "from": [
+      0,
+      -70,
+      0
+     ]
+    },
+    {
+     "part": "sd2sp2",
+     "show": true,
+     "from": [
+      0,
+      -70,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     90,
+     330,
+     210
+    ],
+    "at": [
+     30,
+     95,
+     25
+    ]
+   },
+   "tools": [
+    "sd2sp2"
+   ],
+   "highlight": [
+    "sd2sp2"
+   ],
+   "source": "https://www.laserbear.net/products/gamecube-sd2sp2-v2-0-sd-card-adapter-for-serial-port-2",
+   "sourceName": "Laser Bear product page",
+   "adapter": "sd2sp2",
+   "caution": "Fit it with the console unplugged. If it stops early, take it out and look for a crooked start. Do not force it."
+  },
+  {
+   "id": "fit-eth2sp1",
+   "title": "Swap the Serial Port 1 cover for the ETH2SP1",
+   "text": "Squeeze the two clips on the Serial Port 1 cover and lift the cover out. Hold the ETH2SP1 with its network socket toward the side of the console and press it straight down until both clips click.",
+   "do": [
+    {
+     "part": "cover-serial-1",
+     "show": false,
+     "from": [
+      0,
+      -70,
+      0
+     ]
+    },
+    {
+     "part": "eth2sp1",
+     "show": true,
+     "from": [
+      0,
+      -70,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     -60,
+     330,
+     250
+    ],
+    "at": [
+     -20,
+     95,
+     30
+    ]
+   },
+   "tools": [
+    "eth2sp1"
+   ],
+   "highlight": [
+    "eth2sp1"
+   ],
+   "source": "https://www.laserbear.net/products/gamecube-eth2sp1-ethernet-adapter-for-swiss-bba-alternative",
+   "sourceName": "Laser Bear product page",
+   "adapter": "eth2sp1",
+   "caution": "Fit it with the console unplugged."
+  },
+  {
+   "id": "fit-gbplayer",
+   "title": "Fit the Game Boy Player",
+   "text": "Leave the console upside down. Take off the Hi Speed Port cover and keep it. Line the Game Boy Player up with the console, with EJECT on the same side as the console's right side, and press it down until the plug is all the way in. Turn its two screws with a coin until they are snug.",
+   "do": [
+    {
+     "root": {
+      "turn": [
+       0,
+       0,
+       180
+      ],
+      "move": [
+       0,
+       112,
+       0
+      ]
+     }
+    },
+    {
+     "part": [
+      "gbplayer-screw-1",
+      "gbplayer-screw-2"
+     ],
+     "now": true,
+     "move": [
+      0,
+      -6.4,
+      0
+     ],
+     "turn": [
+      0,
+      1440,
+      0
+     ]
+    },
+    {
+     "part": "cover-hi-speed",
+     "show": false,
+     "from": [
+      0,
+      -70,
+      0
+     ]
+    },
+    {
+     "part": "gbplayer",
+     "show": true,
+     "from": [
+      0,
+      -80,
+      0
+     ]
+    },
+    {
+     "part": "gbplayer-screw-1",
+     "home": true
+    },
+    {
+     "part": "gbplayer-screw-2",
+     "home": true
+    }
+   ],
+   "camera": {
+    "eye": [
+     170,
+     390,
+     330
+    ],
+    "at": [
+     0,
+     108,
+     0
+    ]
+   },
+   "tools": [
+    "gbp",
+    "coin"
+   ],
+   "highlight": [
+    "gbplayer"
+   ],
+   "caution": "Unplug the console first. Do not overtighten the screws.",
+   "source": "https://csassets.nintendo.com/noaext/image/private/t_KA_PDF/gbplayer_trilingual",
+   "sourceName": "Nintendo's Game Boy Player booklet",
+   "adapter": "gbplayer"
+  },
+  {
+   "id": "card",
+   "title": "Put the microSD card in",
+   "text": "Format the card as FAT32 or exFAT on your computer and copy your games onto it. Turn the console the right way up and slide the card into the slot low on the left side, with the label facing up.",
+   "do": [
+    {
+     "root": {}
+    },
+    {
+     "part": "microsd",
+     "show": true,
+     "from": [
+      -45,
+      0,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     -270,
+     95,
+     190
+    ],
+    "at": [
+     -50,
+     22,
+     20
+    ]
+   },
+   "tools": [
+    "card"
+   ],
+   "highlight": [
+    "microsd"
+   ],
+   "source": "https://www.laserbear.net/products/gamecube-sd2sp2-v2-0-sd-card-adapter-for-serial-port-2",
+   "sourceName": "Laser Bear product page",
+   "adapter": "sd2sp2"
+  },
+  {
+   "id": "cable",
+   "title": "Plug in the network cable",
+   "text": "Run a network cable from your router or switch to the socket low on the right side. It clicks when it is in.",
+   "do": [
+    {
+     "root": {}
+    },
+    {
+     "part": "network-cable",
+     "show": true,
+     "from": [
+      60,
+      0,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     310,
+     120,
+     260
+    ],
+    "at": [
+     70,
+     20,
+     40
+    ]
+   },
+   "tools": [
+    "lan"
+   ],
+   "highlight": [
+    "network-cable"
+   ],
+   "source": "https://www.laserbear.net/products/gamecube-eth2sp1-ethernet-adapter-for-swiss-bba-alternative",
+   "sourceName": "Laser Bear product page",
+   "adapter": "eth2sp1"
+  },
+  {
+   "id": "game-pak",
+   "title": "Put a cartridge in the Game Boy Player",
+   "text": "Turn the console the right way up. Slide the cartridge into the front of the Game Boy Player with its label facing down. To take it out, slide the EJECT lever on the right side toward the front.",
+   "do": [
+    {
+     "root": {}
+    },
+    {
+     "part": "game-pak",
+     "show": true,
+     "from": [
+      0,
+      0,
+      70
+     ]
+    }
+   ],
+   "camera": {
+    "eye": [
+     170,
+     120,
+     400
+    ],
+    "at": [
+     0,
+     30,
+     40
+    ]
+   },
+   "tools": [
+    "pak"
+   ],
+   "highlight": [
+    "game-pak"
+   ],
+   "caution": "Turn the power off before you put a cartridge in or take one out.",
+   "source": "https://csassets.nintendo.com/noaext/image/private/t_KA_PDF/gbplayer_trilingual",
+   "sourceName": "Nintendo's Game Boy Player booklet",
+   "adapter": "gbplayer"
   },
   {
    "id": "done",
@@ -1769,7 +2396,8 @@
       0,
       -70,
       0
-     ]
+     ],
+     "without": "sd2sp2"
     },
     {
      "light": 1
@@ -1789,6 +2417,78 @@
    },
    "tools": [],
    "source": "https://github.com/makeo/PicoLoader/wiki/3.-Software-Installation"
+  },
+  {
+   "id": "set-sd2sp2",
+   "title": "Tell Swiss to use the card",
+   "text": "In Swiss, open the device list and pick SD Card - SD2SP2. Then open the settings. On the first page, set Configuration Device to SD Card - SD2SP2, so your settings are saved on the card. Choose Save & Exit.",
+   "do": [],
+   "camera": {
+    "eye": [
+     -230,
+     170,
+     360
+    ],
+    "at": [
+     0,
+     46,
+     0
+    ]
+   },
+   "tools": [],
+   "source": "https://github.com/emukidid/swiss-gc",
+   "sourceName": "Swiss project page",
+   "adapter": "sd2sp2",
+   "note": "The V2.0 board needs Swiss r1667 or later. If the card drops out or reads badly, lower SD/IDE-EXI Speed on the hardware page from 27 MHz."
+  },
+  {
+   "id": "set-eth2sp1",
+   "title": "Set up the network in Swiss",
+   "text": "Swiss finds the ETH2SP1 and starts it by itself. On the network page, leave IPv4 uses DHCP on, and your router gives the console an address. To play online or LAN games, turn on Emulate Broadband Adapter in the default game settings, or for just one game in its own settings.",
+   "do": [],
+   "camera": {
+    "eye": [
+     300,
+     170,
+     330
+    ],
+    "at": [
+     20,
+     44,
+     10
+    ]
+   },
+   "tools": [],
+   "source": "https://github.com/emukidid/swiss-gc",
+   "sourceName": "Swiss project page",
+   "adapter": "eth2sp1",
+   "caution": "If Swiss hangs as it starts with the cable in, unplug the cable, start Swiss, then plug it in again.",
+   "note": "You need Swiss 0.6r2018 or later. If the network works and then drops, set WIZnet W5500 Speed on the hardware page to 13.5 MHz and restart. This adapter cannot load games over FSP."
+  },
+  {
+   "id": "set-gbplayer",
+   "title": "Start the Game Boy Player",
+   "text": "The Game Boy Player needs a program to run. Use Nintendo's start-up disc in the drive, or put Game Boy Interface on the SD card and start it from Swiss.",
+   "do": [],
+   "camera": {
+    "eye": [
+     230,
+     170,
+     400
+    ],
+    "at": [
+     0,
+     46,
+     0
+    ]
+   },
+   "tools": [],
+   "highlight": [
+    "gbplayer"
+   ],
+   "source": "https://csassets.nintendo.com/noaext/image/private/t_KA_PDF/gbplayer_trilingual",
+   "sourceName": "Nintendo's Game Boy Player booklet",
+   "adapter": "gbplayer"
   }
  ]
 }

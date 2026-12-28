@@ -1,6 +1,6 @@
 # GameCube console model
 
-A 3D model of a Nintendo GameCube and its internals, in four hardware versions, built from code with Three.js. Every part and screw is its own named object, so other tools can move, hide, highlight or explain it. It also includes three versions of the PicoLoader mod and a step-by-step install guide that plays on the model.
+A 3D model of a Nintendo GameCube and its internals, in four hardware versions, built from code with Three.js. Every part and screw is its own named object, so other tools can move, hide, highlight or explain it. It also includes three versions of the PicoLoader mod, two Laser Bear adapters for the ports underneath (SD2SP2 V2.0 ACE and ETH2SP1), the Game Boy Player with a cartridge, and a step-by-step install guide that plays on the model.
 
 ## Run it
 
@@ -9,7 +9,7 @@ npm install
 npm start
 ```
 
-Then open http://localhost:8767/viewer/. **Explore** lets you use the console and take it apart by hand: click buttons, the lid, covers and screws to work them, and double-click bigger parts to lift them out onto the table. It knows what has to come off first. **Install guide** plays the install. Links work too: `#explore/heatsink`, `#guide/laserbear/11`.
+Then open http://localhost:8767/viewer/. **Explore** lets you use the console and take it apart by hand: click buttons, the lid, covers and screws to work them, and double-click bigger parts to lift them out onto the table. It knows what has to come off first. Screws are sorted by kind into the lid of an LTT precision bit case, which works as a parts tray. Tick an adapter to swap it in for its port cover, or click **Show a Platinum with all three mods**. **Install guide** plays the install. Links work too: `#explore/heatsink`, `#guide/laserbear/11`.
 
 | Command | What it does |
 |---|---|
@@ -18,9 +18,12 @@ Then open http://localhost:8767/viewer/. **Explore** lets you use the console an
 | `node tools/motion.mjs laserbear` | The same, while the guide plays |
 | `node tools/sight.mjs laserbear` | Checks that the camera can see every screw while it turns in the guide |
 | `node tools/teardown.mjs` | Takes every part off and puts it back, checking the order and the views |
+| `node tools/screws.mjs hand` or `laserbear` | Checks that no screw passes through anything on its way out or in, by hand or in a guide |
+| `node tools/smooth.mjs` | Checks that the flex cables fold smoothly, with no sudden jumps |
+| `node tools/lid.mjs` | Checks that the disc lid clears everything as it opens |
 | `node tools/timing.mjs laserbear` | Lists the moves in each guide step and how long they take |
 | `node tools/steps.mjs laserbear folder` | Takes a picture of every guide step |
-| `npm run export -- file.glb laserbear black` | Writes a GLB for Blender or a game engine, in metres, with part names |
+| `npm run export -- file.glb laserbear black adapters` | Writes a GLB for Blender or a game engine, in metres, with part names |
 | `node tools/shots.mjs script.json folder` | Takes pictures of the model (needs Chrome and the server running) |
 | `npm run import:picoloader -- <PicoLoader clone>` | Rebuilds the cable, board and mount data from the PicoLoader design files |
 
@@ -33,6 +36,8 @@ scene.add(gc.root);
 gc.explode(0.5); gc.lid(1); gc.colour('spice'); gc.highlight(['port-drive']); gc.ghost(['heatsink']);
 gc.revise('DOL-101');                    // DOL-001, DOL-001-late, DOL-002 or DOL-101
 gc.place('drive', { move: [0, 80, 0] }); // mm and degrees from where it belongs
+gc.adapt(['sd2sp2', 'eth2sp1']);         // plugged in underneath, in place of their covers. 'gbplayer' as well
+gc.bend(1);                              // the flap in the top shield, bent to let the mod cable out
 gc.flex({ fold: 1, route: 0, out: 1 });  // the board follows the end of its cable
 const guide = createProcedure(gc, install, 'laserbear');
 guide.camera(5, 0.4);                    // { eye, at }: follows each screw as it turns
@@ -51,7 +56,7 @@ Units are millimetres. As you face the front, x is right, y is up from the table
 | `data/parts.json` | Name, description and take-apart direction of every part. Made by `tools/make-parts.mjs` |
 | `data/install.json` | The install guide. Made by `tools/make-guide.py` |
 | `data/picoloader-parts.json` | Exact cable, board and mount shapes from the PicoLoader design files |
-| `src/` | The model: `shell`, `front`, `board`, `shields`, `drive`, `power`, `picoloader`, `laserbear`, `flex` (the bending cables), `procedure` (plays the guide), `teardown` (takes it apart by hand), `view` (finds clear camera views), `kit` (shape helpers), `index` (puts it together) |
+| `src/` | The model: `shell`, `front`, `board`, `shields`, `drive`, `power`, `picoloader`, `laserbear`, `adapters` (SD2SP2 and ETH2SP1), `gbplayer` (Game Boy Player and cartridge), `tray` (the screw tray and where each screw lies in it), `lid` (how the disc lid moves), `flex` (the bending cables), `procedure` (plays the guide), `teardown` (takes it apart by hand), `view` (finds clear camera views), `kit` (shape helpers), `index` (puts it together) |
 | `viewer/` | The web page |
 | `references/SOURCES.md` | Every source, with links and dates. Local copies are in `references/raw/`, which git ignores because most are not ours to share |
 
@@ -59,7 +64,7 @@ Units are millimetres. As you face the front, x is right, y is up from the table
 
 - **Exact:** the two open-source PicoLoader cables, the open-source module and the printed mounts. They come straight from the design files.
 - **Published:** case size (150 x 161 x 110 mm) and chip and connector names.
-- **Measured from photos:** nearly everything else, and all of the Laser Bear kit. Heights and the back panel were solved by fitting a camera to teardown photos (`tools/measure/`). Expect errors of about 1 to 2 mm. Small hidden shapes, such as ribs under the board, are estimates.
+- **Measured from photos:** nearly everything else, and all of the Laser Bear kit and adapters. The adapters follow the outline of the covers they replace, and the rest of them is judged by eye from product photos. The lid's angle (50 degrees), depth and toothed arc come from a photo of an open console. Where the damper wheel sits, and the shape of the latch, are estimates. The Game Boy Player's outside is good to about 1.5 mm and its circuit board follows flat scans, but its inner shields and eject bar are judged by eye. The screw tray's outside size is published, and its compartments are scaled from shop photos. Heights and the back panel were solved by fitting a camera to teardown photos (`tools/measure/`). Expect errors of about 1 to 2 mm. Small hidden shapes, such as ribs under the board, are estimates.
 - **Simplified:** small components and copper tracks on the motherboard are there for looks and do not match the real circuit.
 - **Hardware versions** differ in sockets, back panel, label and board marking only. It is not confirmed whether the DOL-101 has its power regulator on the main board so the model shows the separate regulator in every version. Consoles without Serial Port 2 get a blank cover, which is inferred from a parts listing. The Panasonic Q is not modelled.
 
@@ -67,4 +72,4 @@ Use calipers on a real console before you design anything that has to fit.
 
 ## Licences
 
-`data/picoloader-parts.json` comes from [PicoLoader](https://github.com/makeo/PicoLoader) by makeo, under GPL-2.0 (`assets/picoloader/LICENSE-PicoLoader.txt`). If you publish something that contains it, those terms apply. The Nintendo, GameCube, ATI and Laser Bear names belong to their owners.
+`data/picoloader-parts.json` comes from [PicoLoader](https://github.com/makeo/PicoLoader) by makeo, under GPL-2.0 (`assets/picoloader/LICENSE-PicoLoader.txt`). If you publish something that contains it, those terms apply. The Nintendo, GameCube, ATI, Game Boy, LTT and Laser Bear names belong to their owners.

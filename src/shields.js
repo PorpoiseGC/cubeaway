@@ -1,5 +1,5 @@
 // Sheet metal: the tray under the motherboard, the box over it, the two plates in the base, the ground strips, and the screws that hold it all. Also the heatsink.
-import { Part, span, tube, ext, cut, merge, at, rect, rounded, circle, text, box, DEG } from './kit.js';
+import * as THREE from 'three'; import { Part, clean, wire, cyl, ball, span, tube, ext, cut, merge, at, rect, rounded, circle, text, box, DEG } from './kit.js';
 import { screwGeometry } from './shell.js';
 
 /** Staggered round holes, as punched in the shield walls. */
@@ -30,12 +30,14 @@ export function buildShields(D) {
   // ---- top shield: a folded box over the heatsink. The gap at its front right corner is where the mod cable comes out ----
   const top = out['shield-top'] = new Part('shield-top'), x = 59.4, a0 = -59.4, a1 = 50.4, slotY = D.levels.slotTop + 0.05, [px, pz] = D.drivePort.at, t = (...g) => top.add('steel', ...g);
   t(ext('y', rounded([[-x, a0], [x, a0], [x, a1], [-x, a1]], 0.8), h - T, h, { holes: [rect(-16, 16, -34, 24, 3), rect(-52, -42, -8, 22, 2), rect(px - 15.2, px + 15.2, pz - 5.4, pz + 8.4, 1), ...[[-34, -48], [30, -48], [-40, 40]].map(p => circle(...p, 2.4, 16))] }));
-  t(ext('x', rect(a0, a1 - 3.4, fy, h - 0.05, 0.4), x - T, x, { holes: perforations(-6, 46, 9, 5, 4.3, 1.8) }), ext('x', rect(a0, a1, fy, h - 0.05, 0.4), -x, -x + T, { holes: perforations(-2, 46, 17, 5, 4.3, 1.8) }));
-  t(ext('z', [[-x, 39.6], [x - 3.4, 39.6], [x - 3.4, 51], [x, 51], [x, h - 0.05], [-x, h - 0.05]], a1 - T, a1), ext('z', [[-x, fy], [-43.6, fy], [-43.6, 45.6], [18.2, 45.6], [18.2, fy], [x, fy], [x, h - 0.05], [-x, h - 0.05]], a0, a0 + T));
+  t(ext('x', rect(a0, a1 - 2.8, fy, h - 0.05, 0.4), x - T, x, { holes: perforations(-6, 46, 9, 5, 4.3, 1.8) }), ext('x', rect(a0, a1, fy, h - 0.05, 0.4), -x, -x + T, { holes: perforations(-2, 46, 17, 5, 4.3, 1.8) }));
+  t(ext('z', [[-x, 39.6], [TAB.x, 39.6], [TAB.x, TAB.y], [x, TAB.y], [x, h - 0.05], [-x, h - 0.05]], a1 - T, a1), ext('z', [[-x, fy], [-43.6, fy], [-43.6, 45.6], [18.2, 45.6], [18.2, fy], [x, fy], [x, h - 0.05], [-x, h - 0.05]], a0, a0 + T));
   t(ext('y', rounded([[x - 0.4, 47], [60.6, 47], [63.4, 45.3], [71, 45.3], [71, 33], [68.5, 31], [68.5, 28], [71, 26], [71, 9], [68.5, 7], [68.5, 3], [71, 1], [71, -56], [x - 0.4, -56]], 1), fy, fy + T, { holes: S.right.map(z => hole(S.x, z)) }));
   t(ext('y', [[-71, -56], [-x + 0.4, -56], [-x + 0.4, 46], [-71, 46], [-71, -32], [-66.6, -33], [-66.6, -42], [-71, -43]], fy, fy + T, { holes: [...S.left, ...S.leftHidden].map(z => hole(-S.x, z)) }));
   for (const [a, b, xs] of [[-52, -43.4, [S.backHidden]], [-17.2, -8.6, [S.back[0]]], [17.9, 32.2, [S.back[1]]], [37.8, 54, [S.back[2]]]]) t(ext('y', rect(a, b, -74.4, a0 + 0.4, 1), fy, fy + T, { holes: xs.map(q => hole(q, S.backZ)) })); t(span(-17.2, -8.6, fy, 45.8, a0, a0 + T));
   for (const s of [-1, 1]) { const c = s * 28.5; t(ext('y', rect(c - 18.6, c + 18.6, a1 - 0.3, 62.5, 1), slotY, slotY + 0.5, { holes: S.slot.filter(p => Math.sign(p[0]) === s).map(p => hole(...p, 1.3)) })); t(span(c - 18.6, c + 18.6, slotY, 39.8, a1 - T, a1)); }
+  // the flap at the front right corner. A slit runs down beside it, and bending its free edge outward makes room for the mod cable
+  { const g = (x0, x1, y0, y1, z0, z1, nx, ny) => at(clean(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0, nx, ny, 1)), [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]), k = top.child(new Part('shield-tab')); k.add('steel', g(TAB.x + 0.03, x, fy, TAB.y - 0.03, a1 - T, a1, 18, 30), g(TAB.x + 0.4, x - 2.6, fy, fy + T, a1, a1 + 4.4, 12, 1)); }
   top.print('inkGrey', text('2', 5, { weight: 0.06 }), [x + 0.05, 51, 24], 'right');
 
   // ---- the two spring strips that ground the front panel ----
@@ -43,12 +45,27 @@ export function buildShields(D) {
 
   // ---- screws ----
   let n = 0; const screw = (id, sx, sy, sz, o) => { const k = out[id] = new Part(id, [sx, sy, sz]); k.add('screw', at(screwGeometry(o), [sx, sy, sz])); }, y = fy + T + 0.02, foot = BRACKET + 0.02;
-  const big = { head: 3, headHeight: 1.9, thread: 1.45, length: 9 }, long = { ...big, length: 11 }; for (const z of S.right) screw(`screw-drive-${++n}`, S.x, y, z, big); for (const z of S.left) screw(`screw-drive-${++n}`, -S.x, y + foot, z, long); for (const q of S.back) screw(`screw-drive-${++n}`, q, y, S.backZ, big);
+  const big = { head: 2.6, headHeight: 1.9, thread: 1.45, length: 7.6 }, long = { ...big, length: 10 }; for (const z of S.right) screw(`screw-drive-${++n}`, S.x, y, z, big); for (const z of S.left) screw(`screw-drive-${++n}`, -S.x, y + foot, z, long); for (const q of S.back) screw(`screw-drive-${++n}`, q, y, S.backZ, big);
   n = 0; for (const z of S.leftHidden) screw(`screw-hidden-${++n}`, -S.x, y, z, big); screw(`screw-hidden-${++n}`, S.backHidden, y, S.backZ, big);
   S.slot.forEach(([sx, sz], i) => screw(`screw-slot-${i + 1}`, sx, slotY + 1.07, sz, { head: 2.1, headHeight: 1.2, thread: 1, length: 4 })); return out;
 }
+/** The flap at the front right corner of the top shield: its fixed edge, how high the slit beside it goes, how wide it is, and how far its free edge moves when it is bent, in mm. */
+export const TAB = { x: 52.4, y: 53.2, wide: 7, bend: 2.8 };
+/** Bends the flap: 0 as it was made, 1 with enough room for the cable. The metal curves from its fixed edges toward the free corner. */
+export function bendTab(mesh, t) {
+  const g = mesh.geometry, P = g.attributes.position, N = g.attributes.normal, o = mesh.userData.flat0 ||= { p: P.array.slice(), n: N.array.slice() };
+  for (let i = 0; i < P.count; i++) { const [x, y, z] = [0, 1, 2].map(k => o.p[i * 3 + k]), [a, b, c] = [0, 1, 2].map(k => o.n[i * 3 + k]), u = Math.max(0, (x - TAB.x) / TAB.wide), w = Math.min(1, Math.max(0, (TAB.y - y) / 4)), v = w * w * (3 - 2 * w), A = TAB.bend * t, dx = u ? A * v * 1.3 * u ** 0.3 / TAB.wide : 0, dy = -A * u ** 1.3 * 6 * w * (1 - w) / 4; P.setXYZ(i, x, y, z + A * u ** 1.3 * v); const n = [a - dx * c, b - dy * c, c], l = Math.hypot(...n); N.setXYZ(i, n[0] / l, n[1] / l, n[2] / l); }
+  P.needsUpdate = N.needsUpdate = true; g.boundsTree = undefined; g.computeBoundingBox(); g.computeBoundingSphere();
+}
 /** Thickness of the fan assembly's two feet, which sit between the shield and their screws. */
 export const BRACKET = 2.4;
+
+/** Long-nosed pliers, holding the flap by its free edge. */
+export function buildPliers() {
+  const k = new Part('pliers', [57.7, 42, 50.1]), jaw = (s) => ext('y', [[55.8, 0.36], [55.8, 1], [60, 1.7], [73, 4.6], [84, 6], [84, 0.36]].map(([x, z]) => [x, 50.1 + s * z]), 39.6, 44.4, { bevel: 0.2 });
+  k.add('steelDull', jaw(1), jaw(-1), at(cyl(7.6, 7, 'y', 40), [87, 42, 50.1])); k.add('screwDark', at(cyl(3, 7.8, 'y', 28), [87, 42, 50.1]));
+  for (const s of [-1, 1]) k.add('grip', wire([[90, 42, 50.1 + s * 3], [104, 42, 50.1 + s * 11], [125, 42, 50.1 + s * 16], [150, 42, 50.1 + s * 16], [176, 42, 50.1 + s * 12]], 3.8, 60), at(ball(3.8), [176, 42, 50.1 + s * 12]), at(ball(3.8), [90, 42, 50.1 + s * 3])); return { pliers: k };
+}
 
 export function buildHeatsink(D) {
   const k = new Part('heatsink'), y0 = D.board.y + D.board.t + 3.3, X = 56, out = { heatsink: k };
