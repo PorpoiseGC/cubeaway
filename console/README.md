@@ -24,7 +24,7 @@ It begins with a cube that rolls around a square, the same as the web version. A
 
 ## Working on it
 
-It is built with libogc2 and gcdev, a development tool of ours that is not public yet. `make` works without it.
+It is built with [libogc2](https://github.com/extremscorner/libogc2) and [gcdev](https://github.com/PorpoiseGC/gcdev), our development tool. `make` works without gcdev.
 
 | | |
 |---|---|

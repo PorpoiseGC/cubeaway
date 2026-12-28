@@ -2,12 +2,12 @@
 
 Take a GameCube apart without a screwdriver. Cubeaway is a 3D GameCube you can turn, open and pull apart, piece by piece. It runs in a browser, and on a GameCube.
 
-**Early, and not announced.**
+**[Take it apart at gamecube.guide](https://gamecube.guide/explore/)**
 
 | Folder | Contents |
 |---|---|
 | [`web/`](web) | The browser version, the 3D model itself, and the PicoLoader installation guide that plays on it |
-| [`console/`](console) | The GameCube version, in C with libogc2. Its shapes are made from the model in `web/` |
+| [`console/`](console) | The GameCube version, in C with [libogc2](https://github.com/extremscorner/libogc2). Its shapes are made from the model in `web/` |
 
 Both keep their full history from when they were separate projects.
 
@@ -23,6 +23,10 @@ Both keep their full history from when they were separate projects.
 |---|---|
 | Browser | Chrome on a Mac, and automatic checks of every part, screw and guide step |
 | GameCube | The Dolphin emulator only. **It has not run on a real console yet** |
+
+## More from PorpoiseGC
+
+[gamecube.guide](https://gamecube.guide) explains how to run your own software on a GameCube. The console version is built and tested with [gcdev](https://github.com/PorpoiseGC/gcdev). [Porpoise](https://github.com/PorpoiseGC/framework) is for making games in Rust, and Cubeaway is one of [its samples](https://github.com/PorpoiseGC/porpoise-samples) too.
 
 ## How this was made
 
