@@ -20,7 +20,7 @@ const LODS = [{ error: .08, drop: .5, print: .5, turn: 80 }, { error: .25, drop:
 const ROUND = [{ error: .16, turn: 48 }, { error: .3, turn: 36 }, { error: .5, turn: 30 }];
 /** Groups whose lettering you can read from across the room. Print on the boards is for looking at close up. */
 const NAMED = new Set(['case', 'front', 'adapters', 'front-plugs']);
-const CASE = new Set(['shell', 'shellInner', 'front', 'button', 'button2', 'rearPlastic', 'door', 'handle', 'jewel']), ON_CASE = new Set(['emboss', 'embossDark', 'seam', 'ink', 'inkGrey', 'inkDark']);
+const CASE = new Set(['shell', 'shellInner', 'front', 'button', 'button2', 'rearPlastic', 'door', 'handle', 'jewel']), ON_CASE = new Set(['shellInk', 'emboss', 'embossDark', 'seam', 'ink', 'inkGrey', 'inkDark']);
 
 const gcs = CONFIGS.map(c => { const gc = createGameCube({ console: read('console'), picoloader: read('picoloader-parts'), parts: read('parts'), mod: c.mod, adapters: c.adapters, front: false }); gc.reset(); gc.adapt(c.adapters); gc.show('disc', true); return gc; }), info = gcs[0].info, GROUPS = Object.keys(read('parts').groups), groupNames = read('parts').groups;
 /** What plugs in at the front, on top of any of the four consoles. Each has a bit of its own, kept in bits 8 and up of a part's `configs`. A fifth model holds them, so that nothing here hides the console behind it. */
