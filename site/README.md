@@ -24,6 +24,7 @@ To go back to the version before, run `npx wrangler@4.177.0 rollback`.
 
 - Follows the imports from `viewer/viewer.js` and copies only the files they reach, so new model files need no change here.
 - Copies the parts of Three.js and its helpers that are used, with their licences. The only thing the site loads from another host is Cloudflare's Web Analytics script, which Cloudflare adds to the pages itself. The security header blocks everything else.
+- Adds `site.js` and `site.css`: the loading animation with its sound, and the panel you can drag or fold on phones. Both are original, so nothing of Nintendo's is copied.
 - Adds the title, description, share image, icons, the unofficial notice and the credits page.
 - Stops if `viewer/index.html` no longer has the title, icon link, import map or `</aside>` it looks for, if the built page has an error, or if a file contains a home folder path or an email address.
 
