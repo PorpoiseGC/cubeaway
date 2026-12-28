@@ -26,6 +26,9 @@ export function buildGameBoyPlayer(D) {
   // the two attachment screws, turned with a coin. They stay in the Player when it comes off
   FIXINGS.forEach(([x, z], i) => { const s = k.child(new Part(`gbplayer-screw-${i + 1}`, [x, -20, z])), head = cut(lathe([[0, -22.2], [4.3, -22.2], [5, -21.6], [5, -18.2], [0, -18.2]], 'y', 36), span(-6, 6, -24, -20.6, -0.7, 0.7)); s.add('steel', at(merge([head, at(cyl(1.75, 25.6, 'y', 20), [0, -5.5, 0]), at(cyl(1.75, 0.9, 'y', 20, 1.1), [0, 7.7, 0]), ...Array.from({ length: 9 }, (_, n) => at(lathe([[1.7, -0.38], [2.25, 0], [1.7, 0.38]], 'y', 20), [0, 0.6 + n * 0.8, 0]))]), [x, 0, z])); });
 
+  // eight small screws hold the lid down. They are reached through holes in the deck once the Player is off the console
+  [...holes, ...D.posts].forEach(([x, z], i) => k.child(new Part(`screw-player-${i + 1}`, [x, -5.2, z])).add('screwDark', at(screwGeometry({ head: 2.9, headHeight: 2, thread: 1.4, length: 9, kind: 'gamebit' }), [x, -5.2, z])));
+
   // ---- lid: the deck, and the raised part that fills the bay around the Hi Speed Port ----
   { const l = k.child(new Part('gbplayer-lid')), o = U.bays['hi-speed'].outline, inside = shrink(o, 3.5), trim = span(-80, 74.6, -20, 40, -90, 90), hump = common(join(ext('y', shrink(o, 0.7), DECK - 0.5, 3.4), cut(ext('y', inside, DECK - 0.6, 18.2, { bevel: 0.5 }), span(-2, 80, 3.3, 20, -80, -65), span(53.9, 80, 3.3, 20, -40, -18))), trim);
     let d = cut(ext('y', plan(), SEAM + 0.1, DECK, { bevel: 0.7 }), ext('y', plan(3), -6, -0.7)); d = join(d, hump); d = cut(d, common(ext('y', shrink(o, 5.1), -6, 16.6), span(-80, 73, -20, 40, -90, 90)));
@@ -39,7 +42,7 @@ export function buildGameBoyPlayer(D) {
     for (const z of gaps) l.add('steel', ext('z', [[49.9, 9], [51.2, 11], [51.6, 13.6], [51.2, 16.2], [50.2, 17.8], [49.9, 17.6], [50.8, 16], [51.2, 13.6], [50.8, 11.2], [49.9, 9.6]], z - 1.3, z + 1.3));
     // the lip around the plug
     d = cut(d, span(hx - 12.9, hx + 12.9, 10, 30, hz - 3.8, hz + 3.8)); l.add('player', cut(ext('y', rect(hx - 14, hx + 14, hz - 4.8, hz + 4.8, 0.8), 18.1, 19.9, { bevel: 0.25 }), span(hx - 12.9, hx + 12.9, 10, 30, hz - 3.8, hz + 3.8))); l.add('player', d);
-    for (const [x, z] of holes) l.add('player', at(tube(4.4, 3.2, 5, 'y', 28), [x, -3.2, z])); for (const [x, z] of holes) l.add('screwDark', at(screwGeometry({ head: 2.9, headHeight: 2, thread: 1.4, length: 9, kind: 'gamebit' }), [x, -5.2, z])); for (const [x, z] of D.posts) l.add('player', at(tube(4.7, 3.7, 5, 'y', 28), [x, -3.2, z])); for (const [x, z] of D.posts) l.add('screwDark', at(screwGeometry({ head: 2.9, headHeight: 2, thread: 1.4, length: 9, kind: 'gamebit' }), [x, -5.2, z]));
+    for (const [x, z] of holes) l.add('player', at(tube(4.4, 3.2, 5, 'y', 28), [x, -3.2, z])); for (const [x, z] of D.posts) l.add('player', at(tube(4.7, 3.7, 5, 'y', 28), [x, -3.2, z]));
     l.print('embossDark', fill(rect(-15, 15, -3.2, 3.2, 3.2, 10), [rect(-14.3, 14.3, -2.5, 2.5, 2.5, 10)]), [2, DECK + 0.02, 61]).print('embossDark', text('Nintendo', 3.2, { weight: 0.2, gap: 0.2 }), [2, DECK + 0.02, 61]); for (const [x, y, z] of [[24, 18.22, -8], [-20, DECK + 0.02, 14]]) l.print('embossDark', fill(circle(0, 0, 1.5, 24), [circle(0, 0, 1.1, 24)]), [x, y, z]); }
 
   // ---- circuit board, L-shaped. The processor of a Game Boy Advance is on the underside, next to the cartridge socket ----

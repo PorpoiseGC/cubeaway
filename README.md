@@ -37,6 +37,7 @@ gc.explode(0.5); gc.lid(1); gc.colour('spice'); gc.highlight(['port-drive']); gc
 gc.revise('DOL-101');                    // DOL-001, DOL-001-late, DOL-002 or DOL-101
 gc.place('drive', { move: [0, 80, 0] }); // mm and degrees from where it belongs
 gc.adapt(['sd2sp2', 'eth2sp1']);         // plugged in underneath, in place of their covers. 'gbplayer' as well
+gc.kitColour('gbplayer', 'black');       // 'sd2sp2', 'eth2sp1' and 'gbplayer' follow the console's colour until you set one. 'match' goes back
 gc.bend(1);                              // the flap in the top shield, bent to let the mod cable out
 gc.flex({ fold: 1, route: 0, out: 1 });  // the board follows the end of its cable
 const guide = createProcedure(gc, install, 'laserbear');

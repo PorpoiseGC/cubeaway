@@ -1208,6 +1208,94 @@
    ],
    "adapter": "gbplayer"
   },
+  "screw-player-1": {
+   "name": "Game Boy Player lid screw 1 of 8",
+   "group": "adapters",
+   "text": "Holds the lid of the Game Boy Player down. Reached from above once the Player is off the console. Needs a small Gamebit driver.",
+   "explode": [
+    0,
+    150,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "screw-player-2": {
+   "name": "Game Boy Player lid screw 2 of 8",
+   "group": "adapters",
+   "text": "Holds the lid of the Game Boy Player down. Reached from above once the Player is off the console. Needs a small Gamebit driver.",
+   "explode": [
+    0,
+    150,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "screw-player-3": {
+   "name": "Game Boy Player lid screw 3 of 8",
+   "group": "adapters",
+   "text": "Holds the lid of the Game Boy Player down. Reached from above once the Player is off the console. Needs a small Gamebit driver.",
+   "explode": [
+    0,
+    150,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "screw-player-4": {
+   "name": "Game Boy Player lid screw 4 of 8",
+   "group": "adapters",
+   "text": "Holds the lid of the Game Boy Player down. Reached from above once the Player is off the console. Needs a small Gamebit driver.",
+   "explode": [
+    0,
+    150,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "screw-player-5": {
+   "name": "Game Boy Player lid screw 5 of 8",
+   "group": "adapters",
+   "text": "Holds the lid of the Game Boy Player down. Reached from above once the Player is off the console. Needs a small Gamebit driver.",
+   "explode": [
+    0,
+    150,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "screw-player-6": {
+   "name": "Game Boy Player lid screw 6 of 8",
+   "group": "adapters",
+   "text": "Holds the lid of the Game Boy Player down. Reached from above once the Player is off the console. Needs a small Gamebit driver.",
+   "explode": [
+    0,
+    150,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "screw-player-7": {
+   "name": "Game Boy Player lid screw 7 of 8",
+   "group": "adapters",
+   "text": "Holds the lid of the Game Boy Player down. Reached from above once the Player is off the console. Needs a small Gamebit driver.",
+   "explode": [
+    0,
+    150,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
+  "screw-player-8": {
+   "name": "Game Boy Player lid screw 8 of 8",
+   "group": "adapters",
+   "text": "Holds the lid of the Game Boy Player down. Reached from above once the Player is off the console. Needs a small Gamebit driver.",
+   "explode": [
+    0,
+    150,
+    0
+   ],
+   "adapter": "gbplayer"
+  },
   "game-pak": {
    "name": "Game Boy Advance cartridge",
    "group": "adapters",
