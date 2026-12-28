@@ -30,18 +30,15 @@ const range = (a, b, d) => Array.from({ length: Math.ceil((b - a) / d) }, (_, i)
 /** Where a longer cable goes: around the plastic post, then back and forth along the side until its length is used up. It passes on the inside of the drive screw at z 38.6, so the screw can come and go. x is the plane it ends in, arrive the z where it is straight again. */
 export const slack = (x, arrive) => (a) => [[54, 48.3], [56.5, 48.3], [58.9, 49.1], [60.1, 51.4], [61.3, 54], [63, 55], [64.8, 54], [65.6, 51], [65.7, 47.4], [66.2 + a * 0.2, 45.6], [66.6 + a * 0.42, 44.2], [65.4 + a * 0.3, 42.7], [62.6, 41.8], [61.6, 40.4], [61.5, 38.6], [61.6, 36.8], [62.6, 35.4], [65.4 + a * 0.3, 34.4], [66.4 + a * 0.42, 32.8], [65.8 + a * 0.2, 30], [(x + 65) / 2, 28.4], [x, 26.4], [x, arrive]];
 
-/**
- * route: { socket: [x, z] middle of the drive socket, top: height of the fold over its tongue, strip: z of the strip in front of the socket, floor: the loose part of the cable rests on this height, foot: height of the strip's lower edge at the socket, run: the same where it leaves the shield,
- *          path: instead of leave, plane and arrive, a function giving points for a slack of a. look: other material names,
- *          leave: x where the bend begins, plane: x of the plane it ends up in, arrive: z where it is straight again, end: [u, z] a point on the sheet and where it must be }
- */
-export function createFlex(id, board, M, route) {
-  const group = new THREE.Group(); group.name = id; group.userData.part = id; const look = { film: 'flex', trace: 'flexTrace', behind: 'flexMesh', ...route.look }, layers = [], U0 = 22, W = board.size[0];
+const LOOK = { film: 'flex', trace: 'flexTrace', behind: 'flexMesh' };
+/** The flat sheet, cut into pieces small enough to bend, as plain data. This is the slow half of createFlex(), and a worker can do it: see maker.js. */
+export function cutSheet(board, route) {
+  const look = { ...LOOK, ...route.look }, layers = [], W = board.size[0];
   // lines the sheet can bend along, closer together where it folds tightest
   const tight = [1, -1].flatMap(d => [[0, 1.5], [5.2, 7.1]].flatMap(([a, b]) => range(a, b, 0.2).map(v => CENTRE + d * v))), vLines = [...range(0, 59, 0.8).filter(v => !tight.some(t => Math.abs(t - v) < 0.3)), ...tight].sort((a, b) => a - b), uLines = route.path ? range(33, W, 0.9) : range(33, 70, 0.9), us = new Map(), vs = new Map(), slot = (m, x) => { const k = Math.round(x * 2000); let i = m.get(k); if (i === undefined) m.set(k, i = m.size); return i; };
   // every point is stored once, as the numbers of its place along the cable and its place across it
   const add = (mat, tris, off) => { const seen = new Map(), at = [], idx = []; for (const t of tris) for (const p of t) { const i = slot(us, p[0]), j = slot(vs, p[1]), k = i * 65536 + j; let n = seen.get(k); if (n === undefined) { seen.set(k, n = at.length / 2); at.push(i, j); } idx.push(n); }
-    const g = new THREE.BufferGeometry(), n = at.length / 2; g.setIndex(idx); for (const k of ['position', 'normal']) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage)); const m = new THREE.Mesh(g, M[mat]); m.name = `${id}:${mat}`; m.receiveShadow = true; m.castShadow = mat === look.film; m.frustumCulled = false; m.userData.onFilm = mat !== look.film; group.add(m); layers.push({ g, at: new Uint16Array(at), off }); };
+    layers.push({ mat, off, at: new Uint16Array(at), idx: at.length / 2 > 65535 ? new Uint32Array(idx) : new Uint16Array(idx) }); };
   const cutAll = (t) => slice(slice(t, 1, vLines), 0, uLines);
   add(look.film, tiled(trianglesOf(fill(board.outline, board.cutouts)), [...range(0, 33, 3), ...uLines], vLines), 0);
   // copper, front and back
@@ -49,6 +46,17 @@ export function createFlex(id, board, M, route) {
   for (const side of [0, 1]) { add(look.trace, strips(board.tracks.filter(t => t[5] === side)), side ? -0.035 : 0.035); if (side) add(look.behind, strips(board.tracks.filter(t => t[5] === 1)), 0.03); // the film is thin enough to see the copper on the back
     const pads = []; for (const p of board.pads.filter(p => p.side === 'both' || (p.side === 'back') === !!side)) { const turned = Math.round(p.rot / 90) % 2, w = turned ? p.size[1] : p.size[0], h = turned ? p.size[0] : p.size[1], [x, y] = p.at; pads.push([[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h / 2]], [[x - w / 2, y - h / 2], [x + w / 2, y + h / 2], [x - w / 2, y + h / 2]]); } if (pads.length) add('flexPad', cutAll(pads), side ? -0.06 : 0.06);
     const ink = []; for (const t of board.text.filter(t => t.side === side)) { const m = t.just.includes('mirror') ? -1 : 1, align = t.just.includes('left') ? 'left' : t.just.includes('right') ? 'right' : 'center'; for (const tri of trianglesOf(text(t.s, t.size * 1.0, { align, valign: t.just.includes('bottom') ? 'bottom' : 'middle', gap: 0.22, line: 1.6 }))) ink.push(tri.map(([x, y]) => { const a = -t.rot * PI / 180, X = x * m, Y = -y; return [t.at[0] + X * cos(a) - Y * sin(a), t.at[1] + X * sin(a) + Y * cos(a)]; })); } if (ink.length) add('silkWhite', cutAll(ink), side ? -0.07 : 0.07); }
+  return { us: [...us.keys()], vs: [...vs.keys()], layers };
+}
+
+/**
+ * route: { socket: [x, z] middle of the drive socket, top: height of the fold over its tongue, strip: z of the strip in front of the socket, floor: the loose part of the cable rests on this height, foot: height of the strip's lower edge at the socket, run: the same where it leaves the shield,
+ *          path: instead of leave, plane and arrive, a function giving points for a slack of a. look: other material names,
+ *          leave: x where the bend begins, plane: x of the plane it ends up in, arrive: z where it is straight again, end: [u, z] a point on the sheet and where it must be }
+ */
+export function createFlex(id, board, M, route, sheet = cutSheet(board, route)) {
+  const group = new THREE.Group(); group.name = id; group.userData.part = id; const look = { ...LOOK, ...route.look }, layers = [], U0 = 22, W = board.size[0];
+  for (const { mat, off, at, idx } of sheet.layers) { const g = new THREE.BufferGeometry(), n = at.length / 2; g.setIndex(new THREE.BufferAttribute(idx, 1)); for (const k of ['position', 'normal']) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage)); const m = new THREE.Mesh(g, M[mat]); m.name = `${id}:${mat}`; m.receiveShadow = true; m.castShadow = mat === look.film; m.frustumCulled = false; m.userData.onFilm = mat !== look.film; group.add(m); layers.push({ g, at, off }); }
 
   // ---- route: a curve whose bulge is chosen so the cable has exactly its real length ----
   const [sx, sz] = route.socket, A = [route.leave, route.strip], B = [route.plane, route.arrive], bez = (t, m) => { const q = 1 - t, c1 = [A[0] + m, A[1]], c2 = [B[0], B[1] + m]; const p = [0, 1].map(i => q * q * q * A[i] + 3 * q * q * t * c1[i] + 3 * q * t * t * c2[i] + t * t * t * B[i]); if (p[0] > 60) p[0] -= 1.3 * Math.exp(-(((p[1] - 38.6) / 2.6) ** 2)); return p; }; // it bows in a little beside the drive screw
@@ -89,6 +97,6 @@ export function createFlex(id, board, M, route) {
       g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true; g.boundingSphere = g.boundingBox = g.boundsTree = null; }
     return group;
   }
-  const listed = (m) => [...m.keys()].map(k => k / 2000), U = listed(us), V = listed(vs), TU = new Float64Array(U.length * 7), TV = new Float64Array(V.length * 8), GV = new Float64Array(612 * 4), GU = new Float64Array((Math.ceil(W / 0.1) + 4) * 3);
+  const listed = (keys) => keys.map(k => k / 2000), U = listed(sheet.us), V = listed(sheet.vs), TU = new Float64Array(U.length * 7), TV = new Float64Array(V.length * 8), GV = new Float64Array(612 * 4), GU = new Float64Array((Math.ceil(W / 0.1) + 4) * 3);
   pose(); group.userData.pose = pose; group.userData.state = state; group.userData.tip = tip; return group;
 }

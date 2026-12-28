@@ -2,12 +2,12 @@
 // Address options: #explore/<part id> or #guide/<solder|solderless>/<step number>.
 import * as THREE from 'three';
 import { createStage } from './stage.js'; import { createSound } from './sound.js'; import { createTree } from './tree.js'; import { createDisc } from './disc.js';
-import { createGameCube, createProcedure, createTeardown, clearView, accelerate, ADAPTERS, CASES, EXTRAS, CARDS, KITS, LID, TRAY, swing as swinging, pressed } from '../src/index.js';
+import { createGameCube, createProcedure, createTeardown, clearView, accelerate, make, addTrees, ADAPTERS, CASES, EXTRAS, CARDS, KITS, LID, TRAY, swing as swinging, pressed } from '../src/index.js';
 const $ = (id) => document.getElementById(id), el = (tag, text, props = {}) => Object.assign(document.createElement(tag), { textContent: text ?? '' }, props);
 const load = (f) => fetch(`../data/${f}.json`).then(r => { if (!r.ok) throw new Error(`${f}.json did not load`); return r.json(); });
-let stage, gc, info, guide;
+let stage, gc, info, guide, made, tell = null; const trees = {}, plant = (t) => { Object.assign(trees, t); if (gc) addTrees(gc.root, trees); };
 try { stage = createStage($('view')); } catch { $('wait').textContent = 'This page needs WebGL to draw the model, and your browser has it turned off.'; throw new Error('No WebGL'); }
-try { const [c, p, i, g] = await Promise.all(['console', 'picoloader-parts', 'parts', 'install'].map(load)); info = i; guide = g; await new Promise(r => setTimeout(r)); gc = createGameCube({ console: c, picoloader: p, parts: i, later: true }); } catch (e) { $('wait').textContent = `The model did not load. ${e.message}`; throw e; }
+try { const [c, p, i, g] = await Promise.all(['console', 'picoloader-parts', 'parts', 'install'].map(load)); info = i; guide = g; made = await make({ console: c, picoloader: p }, { onTrees: plant, onLate: () => tell?.() }); /* a worker does the slow part, so nothing on the page has to wait */ gc = createGameCube({ console: c, picoloader: p, parts: i, later: true, made }); plant({}); await stage.prepare(gc.root); } catch (e) { $('wait').textContent = `The model did not load. ${e.message}`; throw e; }
 $('wait').remove(); stage.scene.add(gc.root); gc.show('disc', false); accelerate(gc); const tear = createTeardown(gc), snd = createSound();
 const HOME = [[235, 250, 430], [0, 52, 0]]; let speed = 1, mode = 'explore', picked = null, running = 0, step = 1, proc = null;
 
@@ -161,9 +161,9 @@ function ownSounds(problem = {}) { $('own').replaceChildren(...[['startup', 'Sta
 snd.known.then(() => ownSounds());
 
 const fromAddress = () => { const [m, a, b] = location.hash.slice(1).split('/'); setMode(m === 'guide' ? 'guide' : 'explore', a, b); }; addEventListener('hashchange', fromAddress); fromAddress();
-// The Game Boy Player, controllers and cards are built now that the console is on screen, a little at a time and only while nothing is moving and nobody is pointing at anything
+// The Game Boy Player, controllers and cards join when the worker has built them, after the intro and while nothing is moving and nobody is pointing at anything. Without a worker they are built here, a little at a time
 let touched = 0; for (const e of ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchmove']) addEventListener(e, () => { touched = performance.now(); }, { passive: true, capture: true });
-gc.onWhole = () => { accelerate(gc); stage.draw(); }; const soon = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 1500 }) : (fn) => setTimeout(fn, 40);
-const build = () => { if (busy || stage.tasks.size > (spinning ? 1 : 0) || performance.now() - touched < 400) return setTimeout(build, 150); if (gc.step()) soon(build); }; setTimeout(build, 600);
+gc.onWhole = () => { plant({}); accelerate(gc); stage.draw(); stage.upload(gc.root, 1e6); }; const soon = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 1500 }) : (fn) => setTimeout(fn, 40);
+const build = () => { if (made && !made.late && !made.failed) { tell = () => { tell = null; build(); }; return; } if (busy || document.getElementById('boot') || stage.tasks.size > (spinning ? 1 : 0) || performance.now() - touched < 400) return setTimeout(build, 150); if (gc.step()) soon(build); }; setTimeout(build, 600);
 createDisc(gc, stage);
 Object.assign(window, { gc, stage, snd, viewer: { go, pick, setMode, home: HOME, /** Is the console whole and closed, with nothing chosen or plugged in? */ untouched: () => mode === 'explore' && !picked && !busy && !+$('explode').value && !tear.out.size && !tear.over && !lidOn && !fitted.length && !fronts.length, get proc() { return proc; } }, ready: true });

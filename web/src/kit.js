@@ -131,11 +131,15 @@ export class Part {
   /** Put a flat print on a face. */
   print(mat, g, p, face = 'up', spin = 0) { if (spin) at(g, [0, 0, 0], [0, 0, spin]); return this.add(mat, g, p, FACE[face]); }
   child(part) { this.kids.push(part); return part; }
-  build(M, parentPivot = [0, 0, 0]) {
-    const o = new THREE.Group(); o.name = this.id; o.position.set(...this.pivot.map((v, i) => v - parentPivot[i])); o.userData.part = this.id; if (this.rev) o.userData.rev = this.rev;
-    for (const [mat, list] of this.mats) { if (!M[mat]) throw new Error(`No material "${mat}" (part ${this.id})`); const g = merge(list); g.translate(...this.pivot.map(v => -v)); const m = new THREE.Mesh(g, M[mat]); m.name = `${this.id}:${mat}`; m.castShadow = !M[mat].userData.flat; m.receiveShadow = true; o.add(m); }
-    for (const k of this.kids) o.add(k.build ? k.build(M, this.pivot) : k); return o;
-  }
+  /** The finished shape as plain data, with one geometry for each material. This is the slow half of build(), and a worker can do it: see maker.js. */
+  shape() { return { id: this.id, pivot: this.pivot, rev: this.rev, meshes: [...this.mats].map(([mat, list]) => { const g = merge(list); g.translate(...this.pivot.map(v => -v)); return { mat, g }; }), kids: this.kids.map(k => k.shape()) }; }
+  build(M) { return assemble(this.shape(), M); }
+}
+/** Makes the named group from the shape of a part. */
+export function assemble({ id, pivot, rev, meshes, kids }, M, parentPivot = [0, 0, 0]) {
+  const o = new THREE.Group(); o.name = id; o.position.set(...pivot.map((v, i) => v - parentPivot[i])); o.userData.part = id; if (rev) o.userData.rev = rev;
+  for (const { mat, g } of meshes) { if (!M[mat]) throw new Error(`No material "${mat}" (part ${id})`); const m = new THREE.Mesh(g, M[mat]); m.name = `${id}:${mat}`; m.castShadow = !M[mat].userData.flat; m.receiveShadow = true; o.add(m); }
+  for (const k of kids) o.add(assemble(k, M, pivot)); return o;
 }
 /** Repeatable random numbers, so the small components always land in the same places. */
 export const random = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };

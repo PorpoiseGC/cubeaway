@@ -6,7 +6,7 @@ export function createSound() {
   /** Browsers only allow sound after a click, so nothing is set up before one. */
   function wake() {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return true; } if (!navigator.userActivation?.hasBeenActive && navigator.userActivation) return false;
-    try { ctx = new AudioContext(); } catch { return false; } const squash = ctx.createDynamicsCompressor(); out = ctx.createGain(); fx = ctx.createGain(); tunes = ctx.createGain(); out.gain.value = on.volume; fx.connect(out); tunes.connect(out); out.connect(squash).connect(ctx.destination);
+    try { ctx = window.sharedAudio ||= new AudioContext(); } catch { return false; } const squash = ctx.createDynamicsCompressor(); out = ctx.createGain(); fx = ctx.createGain(); tunes = ctx.createGain(); out.gain.value = on.volume; fx.connect(out); tunes.connect(out); out.connect(squash).connect(ctx.destination);
     hiss = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return true;
   }
   const ready = () => on.effects && wake();

@@ -7,17 +7,23 @@ import { buildShields, buildHeatsink, buildPliers, bendTab } from './shields.js'
 import { buildFan, buildRegulator, powerLead } from './power.js';
 import { buildDrive, buildDisc } from './drive.js';
 import { buildFront } from './front.js';
-import { buildPicoLoader } from './picoloader.js';
+import { buildPicoLoader, cables } from './picoloader.js'; import { createFlex } from './flex.js';
 import { buildAdapters, ADAPTERS } from './adapters.js'; import { buildGameBoyPlayer } from './gbplayer.js'; export { ADAPTERS };
 import { buildControllers, cordPath, PADS } from './controller.js'; import { buildCards, CARDS } from './memcard.js'; export { CARDS };
-import { band, wire } from './kit.js'; import { LID } from './lid.js'; export { LID, swing, pressed } from './lid.js';
+import { assemble, band, wire } from './kit.js'; import { LID } from './lid.js'; export { LID, swing, pressed } from './lid.js';
 export { CASES, KITS };
 export { createProcedure, PACE } from './procedure.js';
-export { createTeardown } from './teardown.js'; export { clearView, sight, blend, accelerate } from './view.js';
+export { make, addTrees } from './making.js'; export { createTeardown } from './teardown.js'; export { clearView, sight, blend, accelerate } from './view.js';
 /** What plugs in at the front: every part of each, starting with the one that goes into the console. */
 export const EXTRAS = { controller: ['controller-plug', 'controller', 'controller-cable'], wavebird: ['wavebird-receiver', 'wavebird'], 'memory-card-a': ['memory-card-a'], 'memory-card-b': ['memory-card-b'] };
 /** From drive screw 2's hole to the storage hole on the side of the soldered mount. */
 export const STORED = [-0.6, 10.3, -24.8];
+
+export const shapes = (parts) => Object.fromEntries(Object.entries(parts).map(([id, p]) => [id, p.shape()]));
+/** Every part of the console itself, and the tools for the guide. */
+export const everyday = (D) => ({ ...buildShell(D), ...buildShields(D), ...buildHeatsink(D), ...buildBoard(D), ...buildFan(D), ...buildRegulator(D), ...buildDrive(D), ...buildDisc(D), ...buildFront(D), ...buildAdapters(D), ...buildTray(), ...buildPliers() });
+/** The parts nobody needs to see at first, in short slices. */
+export function* seldom(D, front = true) { const late = yield* buildGameBoyPlayer(D); yield; if (front) { Object.assign(late, yield* buildControllers(D)); yield; Object.assign(late, buildCards(D)); yield; } return late; }
 
 /**
  * createGameCube({ console, picoloader, parts, colour, mod, adapters })
@@ -26,19 +32,19 @@ export const STORED = [-0.6, 10.3, -24.8];
  *   colour: 'indigo', 'black', 'platinum' or 'spice'.   mod: 'none', 'laserbear', 'solder' or 'solderless'.
  *   extras: any of 'controller', 'wavebird', 'memory-card-a' and 'memory-card-b'. front: false leaves these out of the model for good, which builds much faster.
  *   later: true returns sooner, without the Game Boy Player, controllers and cards. Call step() until it returns false to build them bit by bit. Asking for one of them before that builds the rest at once. onWhole() is called when they are in.
+ *   made: shapes that a worker has already built, from make() in making.js. Nothing slow is left to do then. With later: true its `late` may be filled in afterwards, before step() is called.
  *   adapters: any of 'sd2sp2', 'eth2sp1' and 'gbplayer'. With the last one the console stands higher: see lift.
  */
-export function createGameCube({ console: D, picoloader: P, parts: info, colour = 'indigo', mod = 'none', adapters = [], extras = [], front = true, later = false, revision = 'DOL-001' }) {
+export function createGameCube({ console: D, picoloader: P, parts: info, colour = 'indigo', mod = 'none', adapters = [], extras = [], front = true, later = false, revision = 'DOL-001', made = null }) {
   const M = materials(colour), root = new THREE.Group(); root.name = 'gamecube'; const parts = new Map(), home = new Map();
-  const built = { ...buildShell(D), ...buildShields(D), ...buildHeatsink(D), ...buildBoard(D), ...buildFan(D), ...buildRegulator(D), ...buildDrive(D), ...buildDisc(D), ...buildFront(D), ...buildAdapters(D), ...buildTray(), ...buildPliers() };
-  for (const p of Object.values(built)) root.add(p.build(M));
-  const m = P && buildPicoLoader(D, P, M); if (m) { for (const p of Object.values(m.parts)) root.add(p.build(M)); for (const f of Object.values(m.flexes)) root.add(f); }
+  const early = made?.parts || shapes(everyday(D)); for (const p of Object.values(early)) root.add(assemble(p, M));
+  const m = P && { flexes: Object.fromEntries(cables(D, P).map(([id, board, route]) => [id, createFlex(id, board, M, route, made?.sheets[id])])) }; if (m) { for (const p of Object.values(made?.mods || shapes(buildPicoLoader(D, P)))) root.add(assemble(p, M)); for (const f of Object.values(m.flexes)) root.add(f); }
   // things nobody needs to see at first, built in slices. They join the model all together at the end
   let whole = false, padEnd = null, apart = 0; const more = (function* () {
-    const late = yield* buildGameBoyPlayer(D); yield; if (front) { Object.assign(late, yield* buildControllers(D)); yield; Object.assign(late, buildCards(D)); yield; }
-    const made = []; for (const p of Object.values(late)) { made.push(p.build(M)); yield; }
-    if (front) { const o = made.find(o => o.name === 'controller'); o.updateMatrixWorld(true); padEnd = o.getObjectByName('controller-board').worldToLocal(new THREE.Vector3(PADS.controller[0], 42.6, PADS.controller[1] - 40)); }
-    for (const o of made) { root.add(o); if (later) o.visible = false; o.traverse(k => { const id = k.userData.part; if (!id || parts.has(id)) return; parts.set(id, k); home.set(id, k.position.clone()); const e = apart && info?.parts?.[id]?.explode; if (e) api.place(id, { move: e.map(q => q * apart) }); }); } whole = true; if (later) api.onWhole?.();
+    let late = made?.late; if (!late) { const list = yield* seldom(D, front); late = {}; for (const [id, p] of Object.entries(list)) { late[id] = p.shape(); yield; } }
+    const objects = Object.values(late).map(p => assemble(p, M));
+    if (front) { const o = objects.find(o => o.name === 'controller'); o.updateMatrixWorld(true); padEnd = o.getObjectByName('controller-board').worldToLocal(new THREE.Vector3(PADS.controller[0], 42.6, PADS.controller[1] - 40)); }
+    for (const o of objects) { root.add(o); if (later) o.visible = false; o.traverse(k => { const id = k.userData.part; if (!id || parts.has(id)) return; parts.set(id, k); home.set(id, k.position.clone()); const e = apart && info?.parts?.[id]?.explode; if (e) api.place(id, { move: e.map(q => q * apart) }); }); } whole = true; if (later) api.onWhole?.();
   })(), finish = () => { while (!whole) more.next(); }; if (!later) finish();
   // the ribbon to the front board follows the front panel wherever it goes
   const ribbon = new THREE.Group(), rm = new THREE.Mesh(new THREE.BufferGeometry(), M.ribbon), ends = new THREE.Mesh(new THREE.BufferGeometry(), M.blueInk); ribbon.name = 'front-ribbon'; ribbon.userData.part = 'front-ribbon'; rm.name = 'front-ribbon:ribbon'; ends.name = 'front-ribbon:blueInk'; rm.castShadow = rm.receiveShadow = true; ribbon.add(rm, ends); root.add(ribbon);
