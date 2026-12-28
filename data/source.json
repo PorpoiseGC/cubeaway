@@ -1,0 +1,14 @@
+{
+ "commit": "21f125f05ef22ea7ac943b63ea8219e1be9451d9",
+ "date": "2026-12-27",
+ "triangles": {
+  "source": 423412,
+  "near": 173303,
+  "far": 79813,
+  "outside": 21250,
+  "coarse": 45756,
+  "close": 29226
+ },
+ "parts": 96,
+ "bytes": 7485540
+}

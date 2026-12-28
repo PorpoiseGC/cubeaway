@@ -1,0 +1,85 @@
+name = "console-explorer"
+elf = "console-explorer-dev.elf"
+unit = "make -s unit"
+checklist = [
+  { say = "Every flow passes on the console", run = "gcdev test --console", needed = true },
+  { say = "The whole console stays within its budget", run = "gcdev perf shut --console --save" },
+  { say = "Pulled apart stays within its budget", run = "gcdev perf apart --console --save" },
+  { say = "The see-through view stays within its budget. It draws the most, so it is the first that could be too slow", run = "gcdev perf xray --console --save" },
+  { say = "One part held up stays within its budget", run = "gcdev perf board --console --save" },
+  "The words and buttons are inside the edges of the TV, and readable from the sofa",
+  "The console stands still when nobody touches the stick, and turns at a good speed",
+  "A light squeeze of R pulls it apart slowly, a hard one quickly",
+  "Holding Z and moving the stick points where you expect",
+  "Rumble is felt when the lid shuts and when the power button is pressed, and stops by itself",
+  "Exit in the menu goes back to Swiss",
+]
+
+[test.self]
+args = { selftest = 1 }
+
+[budget.shut]
+overdraw = 2.0
+vertices = 1200         # sent by the CPU: words and buttons, 4 for a letter. A full panel is about 250 letters. The model is display lists
+triangles = 15000
+corners = 32000          # what the graphics chip transforms and lights: the real cost of the model
+frame_ms_p99 = 16.7       # judged on a console only
+long_frames = 0
+
+[budget.close]
+overdraw = 2.5
+vertices = 1200         # sent by the CPU: words and buttons, 4 for a letter. A full panel is about 250 letters. The model is display lists
+triangles = 20000
+corners = 42000          # what the graphics chip transforms and lights: the real cost of the model
+frame_ms_p99 = 16.7       # judged on a console only
+long_frames = 0
+
+[budget.apart]
+overdraw = 2.0
+vertices = 1200         # sent by the CPU: words and buttons, 4 for a letter. A full panel is about 250 letters. The model is display lists
+triangles = 36000
+corners = 85000          # what the graphics chip transforms and lights: the real cost of the model
+frame_ms_p99 = 16.7       # judged on a console only
+long_frames = 0
+
+[budget.xray]
+overdraw = 4.0
+vertices = 1200         # sent by the CPU: words and buttons, 4 for a letter. A full panel is about 250 letters. The model is display lists
+triangles = 50000
+corners = 120000          # what the graphics chip transforms and lights: the real cost of the model
+frame_ms_p99 = 16.7       # judged on a console only
+long_frames = 0
+
+[budget.closeray]
+overdraw = 6.0
+vertices = 1200         # sent by the CPU: words and buttons, 4 for a letter. A full panel is about 250 letters. The model is display lists
+triangles = 58000
+corners = 132000          # what the graphics chip transforms and lights: the real cost of the model
+frame_ms_p99 = 16.7       # judged on a console only
+long_frames = 0
+
+[budget.board]
+overdraw = 2.5
+vertices = 1200         # sent by the CPU: words and buttons, 4 for a letter. A full panel is about 250 letters. The model is display lists
+triangles = 7000
+corners = 17000          # what the graphics chip transforms and lights: the real cost of the model
+frame_ms_p99 = 16.7       # judged on a console only
+long_frames = 0
+
+[budget.nearboard]
+overdraw = 4.0
+vertices = 1200         # sent by the CPU: words and buttons, 4 for a letter. A full panel is about 250 letters. The model is display lists
+triangles = 32000
+corners = 70000          # what the graphics chip transforms and lights: the real cost of the model
+frame_ms_p99 = 16.7       # judged on a console only
+long_frames = 0
+
+[release]
+elf = "console-explorer.elf"
+flow = "release"         # played on the finished files
+title = "GameCube Explorer"
+author = "Luke Towers"
+description = "Turn, open and pull apart a GameCube, part by part."
+category = "utilities"      # games, emulators, utilities, demos or media
+license = ""              # not decided, see README.md. an SPDX name such as MIT. A release needs one, and a LICENSE file
+repository = ""           # OWNER/NAME on GitHub, for the Dolphin Depot manifest

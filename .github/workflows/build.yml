@@ -1,0 +1,23 @@
+# Builds and runs the unit tests. Flows need Dolphin on a Mac, so run `gcdev test` there before you push.
+name: build
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: make unit
+  build:
+    runs-on: ubuntu-24.04
+    container: ghcr.io/extremscorner/libogc2@sha256:c11c7cee5e18b4a4a9b4c791f7acda78400ee5dcd55cb7c37faefde6bad14acb
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo /opt/devkitpro/devkitPPC/bin:/opt/devkitpro/tools/bin | tr ':' '\n' >> "$GITHUB_PATH"
+      - run: make && make GCDEV=1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: console-explorer
+          path: console-explorer.dol
+          if-no-files-found: error
