@@ -98,7 +98,9 @@ export function strokes(str, size = 2, { weight = 0.13, align = 'center', valign
     [...row].forEach((ch, i) => { for (const s of (GLYPH[ch] || '').split(' ')) { const p = s.match(/\d[\dab]/g); if (p) for (let j = 0; j < p.length - 1; j++) { const q = (c) => [x0 + i * adv + (+c[0] + slant * down(c[1])) * k, y0 + down(c[1]) * k]; segs.push([...q(p[j]), ...q(p[j + 1]), weight * size]); } } }); });
   return segs;
 }
-export const text = (str, size, o) => { const s = strokes(str, size, o), g = lines(s.length ? s.map(([a, b, c, d, w]) => { const l = hypot(c - a, d - b), k = l ? w / 2 / l : 0; return [a + (c - a) * k, b + (d - b) * k, c - (c - a) * k, d - (d - b) * k, w]; }) : [[0, 0, 0, 0, 0]]), P = [];
+/** Every stroke of a letter has round ends. The console version turns that off: they are too small to see on a television and double its triangles. */
+export const LETTERS = { roundEnds: true };
+export const text = (str, size, o) => { const s = strokes(str, size, o); if (!LETTERS.roundEnds) return lines(s.length ? s : [[0, 0, 0, 0, 0]]); const g = lines(s.length ? s.map(([a, b, c, d, w]) => { const l = hypot(c - a, d - b), k = l ? w / 2 / l : 0; return [a + (c - a) * k, b + (d - b) * k, c - (c - a) * k, d - (d - b) * k, w]; }) : [[0, 0, 0, 0, 0]]), P = [];
   for (const [a, b, c, d, w] of s) { const t = Math.atan2(d - b, c - a); for (const [x, y, from] of [[c, d, t - PI / 2], [a, b, t + PI / 2]]) for (let i = 0; i < 4; i++) { const u = from + PI * i / 4, v = u + PI / 4, h = w / 2; P.push(x, y, 0, x + cos(u) * h, y + sin(u) * h, 0, x + cos(v) * h, y + sin(v) * h, 0); } } // a round end on every stroke
   if (!P.length) return g; const r = new THREE.BufferGeometry(); r.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); r.setAttribute('normal', new THREE.Float32BufferAttribute(P.map((_, i) => i % 3 === 2 ? 1 : 0), 3)); return merge([g, r]); };
 /** Moulded letters that stand up from the surface by `high`. width: how wide the whole line is, which squeezes or stretches it. */
