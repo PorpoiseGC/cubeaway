@@ -38,12 +38,13 @@ All keep their full history from when they were separate projects.
 
 ## How this was made
 
-The code, model and text were made by Claude, an AI model, directed by Luke Towers. Measurements come from photographs, published dimensions and design files, listed in [`web/references/SOURCES.md`](web/references/SOURCES.md). Some sizes are estimates, and the data says which. The music was made with Suno.
+The code, model and text were made by Claude, an AI model, directed by Luke Towers. Measurements come from 3D scans, photographs, published dimensions and design files, listed in [`web/references/SOURCES.md`](web/references/SOURCES.md). Some sizes are estimates, and the data says which. The music was made with Suno.
 
 ## Licence and credits
 
 Cubeaway is under the [GNU General Public License, version 2](LICENSE) only.
 
+- **3D scans** by Wesk of BitBuilt, public domain. The web version follows Wesk's scans of a real [GameCube](https://bitbuilt.net/forums/threads/gamecube-console-scan.4136/), [controller](https://bitbuilt.net/forums/threads/gamecube-oem-controller-scan.3844/), [WaveBird and receiver](https://bitbuilt.net/forums/threads/gamecube-wavebird-controller-scan.4003/) and [Game Boy Player](https://bitbuilt.net/forums/threads/gamecube-gba-player-scan.5148/). The originals are far more detailed. If you need the exact shapes, [get them all here](https://bitbuilt.net/wesk/3D%20Scans/). You can [support that work on Ko-fi](https://ko-fi.com/weskmods).
 - **PicoLoader** by [makeo](https://github.com/makeo/PicoLoader), GPL-2.0. The shapes of its boards and mounts come from its design files, converted by [`web/tools/import-picoloader.py`](web/tools/import-picoloader.py).
 - **Laser Bear Industries** designs and sells the PicoLoaderLB kit, the SD2SP2 V2.0 ACE and the ETH2SP1. We drew our own models of them by looking at photographs, so they are approximate. If you want one, [buy it from them](https://www.laserbear.net). They have not reviewed or endorsed this project.
 - **Everything else** is listed in [`console/THIRD-PARTY.txt`](console/THIRD-PARTY.txt), [`web/README.md`](web/README.md) and [`web/references/SOURCES.md`](web/references/SOURCES.md). The music is under the GPL too.

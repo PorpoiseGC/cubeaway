@@ -49,10 +49,10 @@ export const circle = (x, y, r, n = 28) => Array.from({ length: n }, (_, i) => [
 export const arcPts = (x, y, r, a, b, n = 16) => Array.from({ length: n + 1 }, (_, i) => { const t = (a + (b - a) * i / n) * DEG; return [x + r * cos(t), y + r * sin(t)]; });
 
 /** Push an outline through space. plane 'y': outline is [x, z], from y=a to b. 'z': [x, y], from z=a to b. 'x': [z, y], from x=a to b. */
-export function ext(plane, pts, a, b, { holes = [], bevel = 0, crease = 32 } = {}) {
+export function ext(plane, pts, a, b, { holes = [], bevel = 0, crease = 32, seg = 2 } = {}) {
   const f = plane === 'y' ? (p) => [p[0], -p[1]] : plane === 'x' ? (p) => [-p[0], p[1]] : (p) => p, sh = new THREE.Shape(pts.map(p => new THREE.Vector2(...f(p))));
   sh.holes = holes.map(h => new THREE.Path(h.map(p => new THREE.Vector2(...f(p)))));
-  const g = new THREE.ExtrudeGeometry(sh, { depth: b - a - 2 * bevel, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 2, curveSegments: 1 });
+  const g = new THREE.ExtrudeGeometry(sh, { depth: b - a - 2 * bevel, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: seg, curveSegments: 1 });
   g.translate(0, 0, a + bevel); if (plane === 'y') g.rotateX(-PI / 2); else if (plane === 'x') g.rotateY(PI / 2);
   const o = toCreasedNormals(clean(g), crease * DEG); if (bevel > 0) square(o, 'xyz'.indexOf(plane), a, b, bevel); return o;
 }
@@ -103,11 +103,6 @@ export const LETTERS = { roundEnds: true };
 export const text = (str, size, o) => { const s = strokes(str, size, o); if (!LETTERS.roundEnds) return lines(s.length ? s : [[0, 0, 0, 0, 0]]); const g = lines(s.length ? s.map(([a, b, c, d, w]) => { const l = hypot(c - a, d - b), k = l ? w / 2 / l : 0; return [a + (c - a) * k, b + (d - b) * k, c - (c - a) * k, d - (d - b) * k, w]; }) : [[0, 0, 0, 0, 0]]), P = [];
   for (const [a, b, c, d, w] of s) { const t = Math.atan2(d - b, c - a); for (const [x, y, from] of [[c, d, t - PI / 2], [a, b, t + PI / 2]]) for (let i = 0; i < 4; i++) { const u = from + PI * i / 4, v = u + PI / 4, h = w / 2; P.push(x, y, 0, x + cos(u) * h, y + sin(u) * h, 0, x + cos(v) * h, y + sin(v) * h, 0); } } // a round end on every stroke
   if (!P.length) return g; const r = new THREE.BufferGeometry(); r.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); r.setAttribute('normal', new THREE.Float32BufferAttribute(P.map((_, i) => i % 3 === 2 ? 1 : 0), 3)); return merge([g, r]); };
-/** Moulded letters that stand up from the surface by `high`. width: how wide the whole line is, which squeezes or stretches it. */
-export function raised(str, size, width, high = 0.4, weight = 0.2) {
-  const s = strokes(str, size, { weight }), x0 = min(...s.map(q => min(q[0], q[2]))), x1 = max(...s.map(q => max(q[0], q[2]))), k = (width - weight * size) / (x1 - x0), m = (x0 + x1) / 2;
-  return merge(s.map(([a, b, c, d, w]) => { const p = [(a - m) * k, b], q = [(c - m) * k, d], t = Math.atan2(q[1] - p[1], q[0] - p[0]), end = (o, from) => Array.from({ length: 7 }, (_, i) => { const e = from + PI * i / 6; return [o[0] + cos(e) * w / 2, o[1] + sin(e) * w / 2]; }); return ext('z', [...end(q, t - PI / 2), ...end(p, t + PI / 2)], 0, high); }));
-}
 /** A solid through a stack of outlines, each a list of the same number of points. They must be roughly round, because the ends are closed from their middles. */
 export function loft(rows) {
   const P = [], n = rows[0].length, mid = (r) => [0, 1, 2].map(k => r.reduce((s, p) => s + p[k], 0) / n); for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < n; j++) { const [a, b, c, d] = [rows[i][j], rows[i][(j + 1) % n], rows[i + 1][(j + 1) % n], rows[i + 1][j]]; P.push([a, b, c], [a, c, d]); }

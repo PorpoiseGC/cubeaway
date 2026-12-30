@@ -9,7 +9,7 @@ import { buildDrive, buildDisc } from './drive.js';
 import { buildFront } from './front.js';
 import { buildPicoLoader, cables } from './picoloader.js'; import { createFlex } from './flex.js';
 import { buildAdapters, ADAPTERS } from './adapters.js'; import { buildGameBoyPlayer } from './gbplayer.js'; export { ADAPTERS };
-import { buildControllers, cordPath, PADS } from './controller.js'; import { buildCards, CARDS } from './memcard.js'; export { CARDS };
+import { buildControllers, cordPath, PADS, LOW } from './controller.js'; import { CORD } from './padinside.js'; import { buildCards, CARDS } from './memcard.js'; export { CARDS };
 import { assemble, band, wire } from './kit.js'; import { LID } from './lid.js'; export { LID, swing, pressed } from './lid.js';
 export { CASES, KITS };
 export { createProcedure, PACE } from './procedure.js';
@@ -43,7 +43,7 @@ export function createGameCube({ console: D, picoloader: P, parts: info, colour 
   let whole = false, padEnd = null, apart = 0; const more = (function* () {
     let late = made?.late; if (!late) { const list = yield* seldom(D, front); late = {}; for (const [id, p] of Object.entries(list)) { late[id] = p.shape(); yield; } }
     const objects = Object.values(late).map(p => assemble(p, M));
-    if (front) { const o = objects.find(o => o.name === 'controller'); o.updateMatrixWorld(true); padEnd = o.getObjectByName('controller-board').worldToLocal(new THREE.Vector3(PADS.controller[0], 42.6, PADS.controller[1] - 40)); }
+    if (front) { const o = objects.find(o => o.name === 'controller'); o.updateMatrixWorld(true); padEnd = o.getObjectByName('controller-board').worldToLocal(new THREE.Vector3(PADS.controller[0], LOW + CORD, PADS.controller[1] - 41)); }
     for (const o of objects) { root.add(o); if (later) o.visible = false; o.traverse(k => { const id = k.userData.part; if (!id || parts.has(id)) return; parts.set(id, k); home.set(id, k.position.clone()); const e = apart && info?.parts?.[id]?.explode; if (e) api.place(id, { move: e.map(q => q * apart) }); }); } whole = true; if (later) api.onWhole?.();
   })(), finish = () => { while (!whole) more.next(); }; if (!later) finish();
   // the ribbon to the front board follows the front panel wherever it goes
@@ -74,7 +74,7 @@ export function createGameCube({ console: D, picoloader: P, parts: info, colour 
   }
   const pin = () => { for (const id of padEnd ? free : []) { const o = parts.get(id), { move, turn } = offsets.get(id) || { move: [0, 0, 0], turn: [0, 0, 0] }; putWorld(o, home.get(id).clone().add(v(...move)), new THREE.Quaternion().setFromEuler(new THREE.Euler(...turn.map(THREE.MathUtils.degToRad)))); } };
   /** A card holds its door open, all the way until it is nearly out. */
-  const doors = () => { if (padEnd) for (const [id, door] of Object.entries(CARDS)) { const o = parts.get(id), d = parts.get(door), far = o.position.distanceTo(home.get(id)); if (!o.visible) { if (d.userData.card) d.rotation.x = 0; d.userData.card = false; continue; } const k = Math.max(0, Math.min(1, (26 - far) / 9)); if (k > 0 || d.userData.card) d.rotation.x = Math.PI / 2 * k; d.userData.card = k > 0; } };
+  const doors = () => { if (padEnd) for (const [id, door] of Object.entries(CARDS)) { const o = parts.get(id), d = parts.get(door), far = o.position.distanceTo(home.get(id)); if (!o.visible) { if (d.userData.card) d.rotation.x = 0; d.userData.card = false; continue; } const k = THREE.MathUtils.smoothstep(30 - far, 0, 10); if (k > 0 || d.userData.card) d.rotation.x = Math.PI / 2 * k; d.userData.card = k > 0; } };
 
   // Things that only some versions of the console have. Taken out of the scene, not hidden, so nothing else can switch them back on.
   const some = []; root.traverse(o => { if (o.userData.rev) some.push([o, o.parent, (r) => o.userData.rev.includes(r)]); }); for (const [id, k] of [['port-av-digital', 'digital'], ['port-serial-2', 'serial2'], ['sd2sp2', 'serial2'], ['microsd', 'serial2']]) some.push([parts.get(id), parts.get(id).parent, (r) => D.revisions[r][k]]);
@@ -117,8 +117,8 @@ export function createGameCube({ console: D, picoloader: P, parts: info, colour 
     light(on) { M.led.emissiveIntensity = on ? 2.4 : 0; M.lamp.emissiveIntensity = on ? 1.1 : 0; M.ledLink.emissiveIntensity = M.ledData.emissiveIntensity = on && has('network-cable').visible ? 2 : 0; }, picoLight(on) { M.ledGreen.emissiveIntensity = on ? 2.6 : 0; },
     /** Which adapters are plugged in underneath, in place of their covers: adapt(['sd2sp2', 'eth2sp1']). bare: without the card and the network cable. */
     adapt(list = [], { bare = false } = {}) { api.adapters = [...list]; for (const [id, a] of Object.entries(ADAPTERS)) { const on = list.includes(id) && api.exists(id); if (on || parts.has(id)) { has(id).visible = on; has(a.extra).visible = on && !bare; } has(a.cover).visible = !on; } api.stand(); },
-    /** Stand the console on the table at the right height. */
-    stand(y = api.lift) { root.position.y = y; pin(); updateCord(); const low = y > 0; root.getObjectByName('lead').visible = !low; root.getObjectByName('lead-low').visible = low; },
+    /** Stand the console on the table at the right height: its feet are at -0.9. */
+    stand(y = api.lift) { root.position.y = y - D.body.feet; pin(); updateCord(); const low = y > 1; root.getObjectByName('lead').visible = !low; root.getObjectByName('lead-low').visible = low; },
     /** Which version of the mod is fitted. */
     fit(kind) { api.mod = kind; api.bend(kind === 'none' ? 0 : 1); for (const id of parts.keys()) { const k = info?.parts?.[id]?.mod; if (k) has(id).visible = k === kind; }
       // the mount spans drive screws 1 and 3 and takes the place of 2, which is stored in the mount, holds the module, or is left over
@@ -132,8 +132,9 @@ export function createGameCube({ console: D, picoloader: P, parts: info, colour 
     revise(name) { if (!D.revisions[name]) throw new Error(`No revision called "${name}"`); api.revision = name; for (const [o, home, on] of some) { if (on(name)) home.add(o); else o.removeFromParent(); } api.adapt(api.adapters); },
     /** Is this part in the current version of the console? */
     exists: (id) => { if (!whole && !parts.has(id) && info?.parts?.[id]) return true; let o = has(id); while (o && o !== root) o = o.parent; return !!o; },
-    /** Fade everything except these parts, so you can see something buried. Pass nothing to clear. */
-    ghost(ids) { for (const [mesh, mat] of faded) { mesh.material = mat; mesh.castShadow = !mat.userData.flat; } faded.clear(); if (!ids?.length) return; const keep = new Set(); for (const id of ids) has(id).traverse(o => keep.add(o)); root.traverse(o => { if (o.isMesh && !keep.has(o)) { faded.set(o, o.material); o.material = GHOST; o.castShadow = false; } }); },
+    /** Fade everything except these parts, so you can see something buried. Pass nothing to clear. haze: how much of the rest is left, from 0 to 1. It can be changed later without starting again. */
+    haze(k = 0.045) { GHOST.opacity = k; },
+    ghost(ids, k) { this.haze(k); for (const [mesh, mat] of faded) { mesh.material = mat; mesh.castShadow = !mat.userData.flat; } faded.clear(); if (!ids?.length) return; const keep = new Set(); for (const id of ids) has(id).traverse(o => keep.add(o)); root.traverse(o => { if (o.isMesh && !keep.has(o)) { faded.set(o, o.material); o.material = GHOST; o.castShadow = false; } }); },
     /** Tint parts so they stand out. Pass nothing to clear. */
     highlight(ids = [], colour = '#2f8cff', strength = 0.55) { for (const [mesh, mat] of tinted) { mesh.material.dispose(); mesh.material = mat; } tinted.clear(); const all = new Set(ids.flatMap(k => k.endsWith('*') ? [...parts.keys()].filter(i => i.startsWith(k.slice(0, -1))) : [k])); for (const id of all) has(id).traverse(o => { if (o.isMesh && !tinted.has(o)) { const c = o.material.clone(); c.emissive.set(colour); c.emissiveIntensity = strength; tinted.set(o, o.material); o.material = c; } }); },
     /** See through the case. */

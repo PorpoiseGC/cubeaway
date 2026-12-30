@@ -22,7 +22,7 @@ export function solid(fields, [x0, x1, y0, y1, z0, z1], h, { keep, inward } = {}
   for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
     let s = 0; for (let c = 0; c < 8; c++) { v[c] = A[id(i + (c & 1), j + (c >> 1 & 1), k + (c >> 2))]; if (v[c] < 0) s |= 1 << c; } if (s === 0 || s === 255) continue;
     let n = 0; const p = [0, 0, 0]; for (const [a, b] of C) if ((v[a] < 0) !== (v[b] < 0)) { const t = v[a] / (v[a] - v[b]); for (let q = 0; q < 3; q++) p[q] += (a >> q & 1) + ((b >> q & 1) - (a >> q & 1)) * t; n++; }
-    const w = [x0 + (i + p[0] / n) * h, y0 + (j + p[1] / n) * h, z0 + (k + p[2] / n) * h], near = fields.map((f, q) => [f(w[0], w[1], w[2]), q]).sort((a, b) => b[0] - a[0]), use = near.filter(([d], q) => !q || d > -h * 0.9).map(([, q]) => fields[q]);
+    const w = [x0 + (i + p[0] / n) * h, y0 + (j + p[1] / n) * h, z0 + (k + p[2] / n) * h], near = fields.map((f, q) => [f(w[0], w[1], w[2]), q]).sort((a, b) => b[0] - a[0]), use = near.filter(([d], q) => !q || d > -h * 1.2).map(([, q]) => fields[q]);
     for (let r = 0; r < (use.length > 1 ? 6 : 2); r++) for (const f of use) pull(f, w); at[id(i, j, k)] = P.length; P.push(w);
   }
   const pos = [], nor = [], known = fields.map(() => new Map()), slope = (q, i) => { let g = known[q].get(i); if (!g) known[q].set(i, g = grad(fields[q], P[i])); return g; }, tri = (a, b, c) => { const p = P[a], q = P[b], r = P[c], u = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], w = [r[0] - p[0], r[1] - p[1], r[2] - p[2]], n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = hypot(n[0], n[1], n[2]); if (l < 1e-7) return;

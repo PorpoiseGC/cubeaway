@@ -4,14 +4,14 @@ import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Part, box, span, cyl, lathe, tube, ext, cut, merge, at, rect, circle, text, lines, fill, FACE, clean } from './kit.js';
 import { screwGeometry } from './shell.js';
 import { chip, smd } from './board.js';
-import { slack } from './flex.js';
+import { behind, slack } from './flex.js';
 import { buildLaserBear, plugInFlex, flexRoute } from './laserbear.js';
 
 /** Printed part from its STL. `axes` says where the file's x, y and z point, as [[x,y,z], ...]. */
 function printed({ v, i }, axes, p) { const g = new THREE.BufferGeometry(), P = new Float32Array(i.length * 3); i.forEach((q, n) => P.set(v.slice(q * 3, q * 3 + 3), n * 3)); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.applyMatrix4(new THREE.Matrix4().makeBasis(...axes.map(a => new THREE.Vector3(...a))).setPosition(...p)); g.computeVertexNormals(); return toCreasedNormals(clean(g), 0.5); }
 
 const SHELF = 35.45, RIGHT = FACE.right; // height of the shield's flange, and "faces right"
-export const PICO_AT = [63.4, 67.35, 11.6], MODULE_AT = [63.2, 54.55, 10.4];
+export const PICO_AT = [63.4, 67.35, 11.6], MODULE_AT = [63.45, 54.55, 10.4];
 
 /** Raspberry Pi Pico, 51 x 21 mm, USB up, chip side toward +z. */
 function pico(k) {
@@ -26,7 +26,7 @@ function pico(k) {
   k.print('silkWhite', text('Raspberry Pi Pico © 2020', 1.15, { gap: 0.18 }), [-6.7, -8.6, 0.54], 'front', Math.PI / 2).print('silkWhite', text('BOOTSEL', 1), [-6.4, 14, 0.54], 'front', Math.PI / 2).print('silkWhite', text('USB', 0.9), [0, 20.2, 0.54], 'front').print('silkWhite', text('DEBUG', 0.9), [0, -21.6, 0.54], 'front').print('silkWhite', text('LED', 0.7), [-5.9, 19.6, 0.54], 'front');
   const berry = []; for (const [x, z, r] of [[0, 0, 1.2], [-1.8, 0.7, 0.9], [1.8, 0.7, 0.9], [-1.3, -1.4, 1], [1.3, -1.4, 1], [0, -2.9, 0.9], [-0.9, 1.9, 0.9], [0.9, 1.9, 0.9]]) berry.push(...circle(x, z, r, 14).map((p, i, a) => [...p, ...a[(i + 1) % 14], 0.32])); k.print('silkWhite', lines(berry), [0, -15.4, 0.54], 'front'); k.print('silkWhite', fill([[-0.1, 0], [-2.4, 1.6], [-1.3, 0.1]]), [-0.1, -12.3, 0.54], 'front').print('silkWhite', fill([[0.1, 0], [1.3, 0.1], [2.4, 1.6]]), [0.1, -12.3, 0.54], 'front');
 }
-const solderPads = () => { const g = []; for (const s of [-1, 1]) for (let i = 0; i < 20; i++) g.push(at(lathe([[0, 0.75], [0.35, 0.7], [0.75, 0.25], [1.0, 0], [0, 0]], 'z', 12), [s * 10.5, 24.13 - i * 2.54, -0.5])); return merge(g); };
+const solderPads = () => { const g = []; for (const s of [-1, 1]) for (let i = 0; i < 20; i++) g.push(at(lathe([[0, 0], [1.0, 0], [0.75, 0.25], [0.35, 0.7], [0, 0.75]], 'z', 12), [s * 10.5, 24.13 - i * 2.54, -0.5])); return merge(g); };
 
 /** Every part, already where it belongs in the console. The cables are apart, in cables(). */
 export function buildPicoLoader(D, P) {
@@ -34,11 +34,11 @@ export function buildPicoLoader(D, P) {
   // ---- soldered version ----
   const turned = (id, make, where, pivot = where) => { const k = new Part('tmp'); make(k); const o = parts[id] = new Part(id, pivot); for (const [m, g] of k.mats) o.add(m, g, where, RIGHT); return o; };
   turned('pico', pico, PICO_AT); turned('pico-solder', k => k.add('solder', solderPads()), PICO_AT);
-  parts.mount = new Part('mount', [62, SHELF, 11]); parts.mount.add('printed', printed(P.printed.mount, [[0, 0, -1], [-1, 0, 0], [0, 1, 0]], [41.5, SHELF, S.right[0] - 20.5]));
+  parts.mount = new Part('mount', [62, SHELF, 11]); parts.mount.add('printed', printed(P.printed.mount, [[0, 0, -1], [-1, 0, 0], [0, 1, 0]], [41.5, SHELF, S.right[0] - 20.4]));
   turned('diode', k => { k.add('plastic', at(cyl(1.3, 4.4, 'y', 24), [0.83, -0.5, -2.2])); k.add('silkWhite', at(cyl(1.33, 0.8, 'y', 24), [0.83, 1.1, -2.2])); for (const s of [-1, 1]) { k.add('tin', at(cyl(0.32, 4.2, 'y', 10), [0.83, -0.5 + s * 4.2, -2])); k.add('solder', at(lathe([[1.1, 0], [0.8, 0.6], [0.3, 1], [0, 1.05]], 'z', 16), [0.83, -0.5 + s * 6.8, -0.75], [0, Math.PI, 0])); } }, PICO_AT);
   [[-5.7, 23.5], [5.7, -23.5]].forEach((q, i) => turned(`screw-pico-${i + 1}`, k => k.add('screwDark', at(screwGeometry({ head: 1.8, headHeight: 1.1, thread: 0.95, length: 3.6 }), [...q, 0.55], [Math.PI / 2, 0, 0])), PICO_AT));
   // ---- solderless version ----
-  parts['mount-solderless'] = new Part('mount-solderless', [62, SHELF, 11]); parts['mount-solderless'].add('printed', printed(P.printed.mountSolderless, [[0, 0, -1], [0, 1, 0], [1, 0, 0]], [59.55, SHELF, S.right[0] + 4.3]));
+  parts['mount-solderless'] = new Part('mount-solderless', [62, SHELF, 11]); parts['mount-solderless'].add('printed', printed(P.printed.mountSolderless, [[0, 0, -1], [0, 1, 0], [1, 0, 0]], [59.8, SHELF, S.right[0] + 4.3]));
   turned('module', k => module(k, P.module), MODULE_AT);
   const bore = [2.9 - 13.23 + 2.1, 17.205 - 14.4]; parts.spacer = new Part('spacer', MODULE_AT); parts.spacer.add('printed', printed(P.printed.spacer, [[0, 0, -1], [0, 1, 0], [1, 0, 0]], [MODULE_AT[0] + 0.7, MODULE_AT[1] + bore[1] - 3, MODULE_AT[2] - bore[0] + 3]));
   turned('screw-module', k => k.add('screw', at(screwGeometry({ head: 3, headHeight: 1.9, thread: 1.45, length: 9 }), [...bore, 5.7], [Math.PI / 2, 0, 0])), MODULE_AT);
@@ -50,7 +50,7 @@ export function buildPicoLoader(D, P) {
 /** The three cables: [id, board, route] for createFlex(). */
 export function cables(D, P) {
   const socket = D.drivePort.at, common = { floor: D.board.y + D.board.t + 1.5, socket, strip: 48.3, foot: 35.1, run: 38.05, leave: 54 };
-  return [['flex', P.flexSolder, { ...common, swing: [34, 72], plane: PICO_AT[0] - 0.62, arrive: 33, end: [85.97, PICO_AT[2]] }], ['flex-solderless', P.flexSolderless, { ...common, foot: 36.4, run: 39.6, plane: MODULE_AT[0] + 1.3, arrive: 23, path: slack(MODULE_AT[0] + 1.3, 23), end: [P.flexSolderless.size[0], MODULE_AT[2] + 13.23 - 3.4] }], ['flex-laserbear', plugInFlex(P.flexSolderless), flexRoute(common)]];
+  return [['flex', P.flexSolder, { ...common, swing: [34, 72], plane: PICO_AT[0] - 0.62, arrive: 33, path: behind(PICO_AT[0] - 0.62), end: [85.97, PICO_AT[2]] }], ['flex-solderless', P.flexSolderless, { ...common, foot: 36.4, run: 39.6, plane: MODULE_AT[0] + 1.3, arrive: 23, path: slack(MODULE_AT[0] + 1.3, 23), end: [P.flexSolderless.size[0], MODULE_AT[2] + 13.23 - 3.4] }], ['flex-laserbear', plugInFlex(P.flexSolderless), flexRoute(common)]];
 }
 
 /** The solderless board, from its KiCad file: outline, pads, tracks and part positions. */

@@ -23,7 +23,7 @@ export function buildBoard(D) {
   const edge = (g) => [[-X + g + C, -Z + g], [X - g - C, -Z + g], [X - g, -Z + g + C], [X - g, Z - g - C], [X - g - C, Z - g], [-X + g + C, Z - g], [-X + g, Z - g - C], [-X + g, -Z + g + C]];
   const hs = [[-49, -21.5], [-5.7, -26.3], [51.5, -26.3], [-49, 18.6], [2.7, 23.6], [51.5, 24]], corners = [[-56, -57], [55.5, -57], [-56, 57.5], [54, 57.5]];
   const holes = [...hs.map(p => circle(...p, 1.8, 20)), ...corners.map((p, i) => circle(...p, i === 3 ? 2.4 : 1.4, 20))];
-  mb.add('pcb', ext('y', edge(0), bot, top, { holes }));
+  mb.add('pcb', cut(ext('y', edge(0), bot, top, { holes }), merge(D.screws.slot.map(s => at(cyl(2.9, 9, 'y', 24), [s[0], bot, s[1]])))));
   const F = top + 0.03, U = bot - 0.03, up = (mat, g, x = 0, z = 0, lift = 0) => mb.print(mat, g, [x, F + lift, z]), dn = (mat, g, x = 0, z = 0, lift = 0) => mb.print(mat, g, [x, U - lift, z], 'down');
   const flip = (pts) => pts.map(([a, b]) => [a, -b]);
   // bare gold ground rim, both sides
@@ -70,20 +70,21 @@ export function buildBoard(D) {
   for (const [x, z] of [[1.5, 31], [1.5, 34.5], [16, -31], [16, -35], [20, -31], [20, -35]]) { mb.add('resistor', at(box(3, 0.6, 1.6), [x, top + 0.35, z])); mb.add('tin', merge([-1.1, -0.37, 0.37, 1.1].flatMap(o => [-1, 1].map(s => at(box(0.4, 0.62, 0.35), [x + o, top + 0.33, z + s * 0.8]))))); }
 
   // ---- video sockets. The back panel's openings sit right behind their mouths ----
-  const z0 = -75.2, zb = -50.5, y0 = top + 0.1; {
+  const z0 = -74.9, zb = -50.5, low = top + 0.1; { const y0 = low + 1.6; // the openings in the scanned back panel set how high each mouth is
     // digital: bright metal box with springs cut into its top, a wide mouth with two clipped corners and one long tongue
     const k = mb.child(new Part('port-av-digital')), x = D.av.digital; let s = cut(span(x - 12.5, x + 12.5, y0, y0 + 13.2, z0, zb, 0.3), ext('z', [[x - 11.7, y0 + 0.9], [x + 11.7, y0 + 0.9], [x + 11.7, y0 + 8.6], [x + 9.2, y0 + 11], [x - 9.2, y0 + 11], [x - 11.7, y0 + 8.6]], z0 - 2, zb - 4));
     const spring = [span(x - 8.4, x - 7.9, y0 + 11.6, y0 + 15, -73, -64), span(x - 5, x - 4.5, y0 + 11.6, y0 + 15, -73, -64), span(x - 8.4, x - 4.5, y0 + 11.6, y0 + 15, -64.4, -63.9)]; s = cut(s, merge([...spring.map(g => g.clone()), ...spring.map(g => at(g, [2 * x, 0, 0], [0, Math.PI, 0]).translate(0, 0, -137))])); s = cut(s, ext('y', [[x - 2, -72.5], [x + 2, -72.5], [x + 1.1, -60], [x - 1.1, -60]], y0 + 11.6, y0 + 15)); k.add('steel', s);
     k.add('plastic', span(x - 11.4, x + 11.4, y0 + 1, y0 + 10.9, -56, zb - 3.9, 0.2), span(x - 10, x + 10, y0 + 4.2, y0 + 5.9, -74, -55.8, 0.2)); for (let i = 0; i < 21; i++) for (const s of [0, 1]) k.add('gold', at(box(0.5, 0.12, 16), [x + (i - 10) * 0.92, y0 + (s ? 5.95 : 4.15), -65.6]));
     k.print('shade', fill([[x - 11.7, y0 + 0.9], [x + 11.7, y0 + 0.9], [x + 11.7, y0 + 8.6], [x + 9.2, y0 + 11], [x - 9.2, y0 + 11], [x - 11.7, y0 + 8.6]].map(([a, b]) => [-a, b])), [0, 0, z0 + 0.3], 'back');
-    for (const s of [-1, 1]) k.add('steel', span(x + s * 13 - 1.1, x + s * 13 + 1.1, y0 - 0.05, y0 + 0.5, -60, -55));
-  } {
+    for (const s of [-1, 1]) k.add('steel', span(x + s * 13 - 1.1, x + s * 13 + 1.1, low - 0.05, low + 0.5, -60, -55));
+    for (const s of [-1, 1]) k.add('steel', span(x + s * 12.1 - 0.4, x + s * 12.1 + 0.4, low, y0 + 0.5, z0 + 2, zb)); // the sides reach down to the board
+  } { const y0 = low + 1.9;
     // analog: black housing with an eight-sided mouth, under a metal cover
     const k = mb.child(new Part('port-av-analog')), x = D.av.analog, mouth = [[-10.1, 4.2], [-8.2, 2.5], [8.2, 2.5], [10.1, 4.2], [10.1, 7.4], [8.2, 9.3], [3, 9.3], [3, 10], [-3, 10], [-3, 9.3], [-8.2, 9.3], [-10.1, 7.4]].map(([a, b]) => [x + a, y0 + b]);
-    k.add('plastic', cut(span(x - 11.95, x + 11.95, y0 + 0.25, y0 + 12.15, z0 - 1.2, -54, 0.3), ext('z', mouth, z0 - 3, -57))); k.add('plastic', span(x - 7.8, x + 7.8, y0 + 5.1, y0 + 6.9, -74.6, -56.8, 0.2)); for (let i = 0; i < 6; i++) for (const s of [0, 1]) k.add('gold', at(box(1.2, 0.12, 15), [x + (i - 2.5) * 2.5, y0 + (s ? 6.95 : 5.05), -65.8]));
-    k.print('shade', fill(mouth.map(([a, b]) => [-a, b])), [0, 0, z0 - 0.9], 'back');
-    let lid = cut(span(x - 12.6, x + 12.6, y0 + 0.1, y0 + 13.2, z0 + 3, zb, 0.6), span(x - 12.15, x + 12.15, y0 - 1, y0 + 12.7, z0, zb - 0.6)); lid = cut(lid, merge([-6.5, 5].flatMap(o => [span(x + o, x + o + 0.6, y0 + 12, y0 + 15, -70, -60), span(x + o + 2.4, x + o + 3, y0 + 12, y0 + 15, -70, -60)]))); k.add('steel', lid);
-    for (const s of [-1, 1]) k.add('steel', span(x + s * 13.2 - 1, x + s * 13.2 + 1, y0 - 0.05, y0 + 0.5, -60, -55));
+    k.add('plastic', cut(span(x - 11.95, x + 11.95, y0 + 0.25, y0 + 12.15, z0, -54, 0.3), ext('z', mouth, z0 - 3, -57))); k.add('plastic', span(x - 7.8, x + 7.8, y0 + 5.1, y0 + 6.9, -74.6, -56.8, 0.2)); for (let i = 0; i < 6; i++) for (const s of [0, 1]) k.add('gold', at(box(1.2, 0.12, 15), [x + (i - 2.5) * 2.5, y0 + (s ? 6.95 : 5.05), -65.8]));
+    k.print('shade', fill(mouth.map(([a, b]) => [-a, b])), [0, 0, z0 + 0.3], 'back');
+    let lid = cut(span(x - 12.6, x + 12.6, low + 0.1, y0 + 13.2, z0 + 3, zb, 0.6), span(x - 12.15, x + 12.15, low - 1, y0 + 12.7, z0, zb - 0.6)); lid = cut(lid, merge([-6.5, 5].flatMap(o => [span(x + o, x + o + 0.6, y0 + 12, y0 + 15, -70, -60), span(x + o + 2.4, x + o + 3, y0 + 12, y0 + 15, -70, -60)]))); k.add('steel', lid);
+    for (const s of [-1, 1]) k.add('steel', span(x + s * 13.2 - 1, x + s * 13.2 + 1, low - 0.05, low + 0.5, -60, -55));
   }
 
   // ---- P9, the disc drive socket that the PicoLoader cable goes into ----
@@ -99,16 +100,16 @@ export function buildBoard(D) {
   D.slots.x.forEach((x, i) => {
     const k = mb.child(new Part(i ? 'slot-b' : 'slot-a')), w = 19.2, yb = top + 0.05, yt = D.levels.slotTop, zc = Z + 0.25, lo = yb; let m = join(span(x - w, x + w, yb, yt, 50.6, 67, 0.3), span(x - w, x + w, lo, yt, zc, 67, 0.3));
     m = cut(m, join(span(x - w + 0.6, x + w - 0.6, yb + 0.6, yt - 0.6, 51.2, 70), span(x - w + 0.6, x + w - 0.6, lo + 0.6, yt - 0.6, zc + 0.6, 70)));
-    m = cut(m, merge([...D.screws.slot.filter(s => Math.abs(s[0] - x) < w).map(s => at(cyl(1.15, 6, 'y', 18), [s[0], yt, s[1]])), ...[-6, 4].map(o => span(x + o * (i ? 1 : -1) - 2.5, x + o * (i ? 1 : -1) + 2.5, yt - 2, yt + 2, 52, 66))])); k.add('steel', m);
+    m = cut(m, merge([...D.screws.slot.filter(s => Math.abs(s[0] - x) < w).map(s => at(cyl(1.15, 6, 'y', 18), [s[0], yt, s[1]])), ...[-6, 4].map(o => span(x + o * (i ? 1 : -1) - 2.5, x + o * (i ? 1 : -1) + 2.5, yt - 2, yt + 2, 52, 66))])); const posts = merge(D.screws.slot.map(s => at(cyl(2.9, 4, 'y', 24), [s[0], 31.4, s[1]]))); k.add('steel', cut(m, posts));
     for (const o of [-6, 4]) k.add('plastic', span(x + o * (i ? 1 : -1) - 2.4, x + o * (i ? 1 : -1) + 2.4, yt - 0.55, yt - 0.02, 52.1, 65.9)); // plastic showing through two slots in the metal
-    k.add('plastic', cut(span(x - 20.6, x + 20.6, 33, yt + 0.6, 67.05, 72.7, 0.4), span(x - 18.7, x + 18.7, D.slots.y - 4.2, D.slots.y + 4.15, 64, 80))); k.add('plastic', span(x - 20, x + 20, D.slots.y + 4.15, yt + 0.6, 72.6, 74.6, 0.2)); k.add('plastic', span(x - 17, x + 17, yb + 0.7, 39.1, 53.6, 63.8)); for (let j = 0; j < 12; j++) k.add('gold', at(box(1.1, 0.2, 8), [x + (j - 5.5) * 2.6, 39.2, 59.4]));
-    const door = k.child(new Part(i ? 'door-slot-b' : 'door-slot-a', [x, D.slots.y + 3.3, 76.3])); door.add('door', ext('z', slotShape(x, D.slots.y, 18.1, 3.8, 1.2), 75.7, 76.9, { bevel: 0.2 })); door.add('door', at(cyl(0.5, 35.4, 'x', 16), [x, D.slots.y + 3.3, 76.2])); door.add('spring', at(tube(0.58, 0.5, 4, 'x', 16), [x + 6, D.slots.y + 3.3, 76.2]));
+    k.add('plastic', cut(span(x - 19.7, x + 19.7, 33, D.slots.y + 5, 67.05, 72.7, 0.4), span(x - 18.7, x + 18.7, D.slots.y - 4.2, D.slots.y + 4.15, 64, 80))); k.add('plastic', span(x - 20, x + 20, D.slots.y + 4.15, D.slots.y + 5, 72.6, 74.6, 0.2)); k.add('plastic', cut(span(x - 17, x + 17, yb + 0.7, 40.35, 53.6, 63.8), posts, merge(D.screws.slot.map(s => at(cyl(1.3, 20, 'y', 18), [s[0], 40, s[1]]))))); for (let j = 0; j < 12; j++) k.add('gold', at(box(1.1, 0.2, 8), [x + (j - 5.5) * 2.6, 40.45, 59.4]));
+    const door = k.child(new Part(i ? 'door-slot-b' : 'door-slot-a', [x, D.slots.y + 3.3, 76.3])); door.add('door', ext('z', slotShape(x, D.slots.y - 0.1, 17.1, 3.3, 1.2), 75.7, 76.9, { bevel: 0.2 })); door.add('door', at(cyl(0.5, 35.4, 'x', 16), [x, D.slots.y + 3.3, 76.2])); door.add('spring', at(tube(0.58, 0.5, 4, 'x', 16), [x + 6, D.slots.y + 3.3, 76.2]));
   });
 
   // ---- sockets underneath ----
   const below = (id, x, z, w, d, n, turned, h) => { const k = mb.child(new Part(id)), q = new Part('q'); q.add('steel', cut(span(-w / 2, w / 2, bot - h, bot - 0.05, -d / 2, d / 2, 0.4), span(-w / 2 + 0.6, w / 2 - 0.6, bot - h - 2, bot - 2, -d / 2 + 0.6, d / 2 - 0.6)));
     q.add('plastic', cut(span(-w / 2 + 0.7, w / 2 - 0.7, bot - h + 1.4, bot - 1.6, -d / 2 + 0.7, d / 2 - 0.7), span(-w / 2 + 1.7, w / 2 - 1.7, bot - h - 1, bot - 4, -0.85, 0.85))); for (let i = 0; i < n; i++) for (const m of [-1, 1]) q.add('gold', at(box(n > 9 ? 0.6 : 1, h - 6.4, 0.12), [(i - (n - 1) / 2) * (w - 5) / (n - 1), bot - h / 2 - 1.2, m * 0.8])); for (const [m, g] of q.mats) k.add(m, g, [x, 0, z], [0, turned ? Math.PI / 2 : 0, 0]); }; // each takes a tongue or the edge of a circuit board, so they are slots with contacts down both sides
-  below('port-serial-1', -19, 38.5, 18, 6.4, 6, false, 13.4); below('port-serial-2', -47, 36.5, 12.4, 6.4, 4, true, 13.4); below('port-hi-speed', 36, -51.8, 24.6, 6.4, 18, false, 14.4);
+  below('port-serial-1', -18.3, 39.3, 15.2, 6.4, 6, false, 13.4); below('port-serial-2', -46.7, 36.3, 11.6, 6.4, 4, true, 13.4); below('port-hi-speed', 34.4, -52.6, 24.6, 6.4, 18, false, 14.4);
   // P1, the plug that drops onto the power supply board below
   const p1 = mb.child(new Part('port-power')); p1.add('plastic', cut(span(-52.8, -45.2, bot - 8, bot - 0.05, -56, -26.6, 0.3), span(-51.6, -46.4, bot - 10, bot - 2, -54.4, -28.2))); for (let i = 0; i < 11; i++) for (const m of [-1, 1]) p1.add('tin', at(box(0.14, 6, 0.6), [-49 + m * 2.5, bot - 4.6, -53.5 + i * 2.45]));
   // chips underneath

@@ -1,22 +1,24 @@
 {
   "units": "mm",
   "model": "DOL-001",
-  "axes": "x: right as you face the front. y: up, 0 is the table. z: toward you, the front is +z. The origin is under the middle of the case.",
+  "axes": "x: right as you face the front. y: up. The flat underside of the case is at 1.6 and the table, which the feet stand on, is at -0.9. z: toward you, the front is +z. The origin is under the middle of the case.",
   "confidence": {
+    "scanned": "read off 3D scans of the real parts (tools/measure/scan.py). Good to about 0.3 mm on one part, and 0.7 mm between parts",
     "documented": "a published figure or a design file",
     "measured": "solved from photos: tools/measure fits a camera to each picture from known sizes, then reads positions off it. Good to about 1.5 mm",
     "derived": "scaled from straight-down photos. Good to about 2 mm",
     "guess": "judged by eye"
   },
   "body": {
-    "w": 150,
-    "d": 152,
-    "h": 110,
-    "seam": 26,
-    "bulge": 5,
-    "rear": 6,
-    "confidence": "measured",
-    "note": "Width and height are published. The published depth of 161 includes the front panel's bulge and the back panel, which stand out from the 152 mm body."
+    "w": 149.9,
+    "h": 112.1,
+    "seam": 27.2,
+    "front": 76,
+    "rear": -78.5,
+    "back": -85.4,
+    "feet": -0.9,
+    "confidence": "scanned",
+    "note": "The case is 110.5 mm from its underside to its deck, plus 2.5 mm of feet. front and rear are the flat walls. The front panel bulges out to 80.2 and the back leans out to -85.4 at the seam, which gives the published depth of 161 or so. In the scans the back of the top is 1.3 mm further out than the back of the base, so the model splits the difference."
   },
   "board": {
     "w": 119,
@@ -27,61 +29,60 @@
     "confidence": "derived",
     "note": "A builder's measurement of 119 x 126 agrees with scaling from the 27 mm Gekko package. Thickness is a guess. Height measured from the rear sockets."
   },
-  "posts": [[-63, 63], [63, 63], [63, -65], [-63, -65]],
-  "spindle": [0, 9.3],
+  "posts": [[-64.1, 62.75], [64.1, 62.75], [64.1, -68.4], [-64.1, -68.4]],
+  "spindle": [0, 5.7],
   "buttons": [
     {
       "id": "button-open",
-      "at": [58, 53],
-      "r": 8.2
+      "at": [58, 52.7],
+      "r": 8.27
     },
     {
       "id": "button-reset",
-      "at": [-58, 53],
-      "r": 7.6
+      "at": [-58, 52.7],
+      "r": 8.27
     },
     {
       "id": "button-power",
-      "at": [-58.4, -41],
-      "r": 7.4
+      "at": [-58, -41.35],
+      "r": 8.27
     }
   ],
   "screws": {
-    "x": 65.2,
-    "right": [38.6, 16.3, -6, -28.3, -50.6],
-    "left": [40, -50],
-    "leftHidden": [18, -1.5, -20],
-    "back": [-13, 21, 50.5],
-    "backHidden": -46.5,
-    "backZ": -70.5,
-    "slot": [[-43.4, 58.6], [-13.7, 58.6], [13.7, 58.6], [43.4, 58.6]],
-    "confidence": "derived",
-    "note": "22.3 mm apart on the right side, because the holes in the printed PicoLoader mount are 44.6 mm apart and it skips one screw."
+    "x": 65.15,
+    "right": [37.4, 15.1, -7.2, -29.7, -52.2],
+    "left": [37.2, -51.9],
+    "leftHidden": [17.4, -2.2, -22.2],
+    "back": [-13.1, 20.4, 50],
+    "backHidden": -46.2,
+    "backZ": -70.8,
+    "slot": [[-42.6, 54.2], [-13.6, 54.2], [13.5, 54.2], [42.5, 54.2]],
+    "confidence": "scanned",
+    "note": "From the posts they go into. On the right side they are 22.4 mm apart on average, which agrees with the printed PicoLoader mount: its holes are 44.6 mm apart and it skips one screw."
   },
   "slots": {
-    "x": [-28.5, 28.5],
-    "y": 39.75,
+    "x": [-27.8, 27.8],
+    "y": 41,
     "w": 41,
     "open": [36.8, 8.1],
     "confidence": "measured",
     "note": "Height and width averaged from two photos, each solved for its camera position. They agree within 0.5 mm in height and 1.2 mm in width."
   },
   "ports": {
-    "x": [-42.3, -14.1, 14.1, 42.3],
-    "y": 66,
-    "r": 8.6,
-    "confidence": "measured",
-    "note": "Height averaged from the same two photos, which agree within 1.5 mm."
+    "x": [-41.95, -14, 14, 41.95],
+    "y": 66.2,
+    "r": 7.5,
+    "confidence": "scanned"
   },
   "av": {
-    "digital": 5.2,
-    "analog": -30.2,
-    "confidence": "measured",
-    "note": "Read off a straight-on photo of the back. Digital is nearer the middle, analog is under the power inlet. An earlier version had these two the wrong way round."
+    "digital": 5.1,
+    "analog": -29.4,
+    "confidence": "scanned",
+    "note": "Digital is nearer the middle, analog is under the power inlet. An earlier version had these two the wrong way round."
   },
   "dc": {
-    "x": [-55, -41.2],
-    "y": [53.4, 63.9],
+    "x": [-55.4, -40.2],
+    "y": [54.6, 65.2],
     "pins": [-49.9, -45.6],
     "confidence": "measured",
     "note": "D-shaped, round side toward the middle of the console, two pins side by side."
@@ -92,7 +93,7 @@
     "confidence": "derived",
     "note": "Width from the printed drive plug."
   },
-  "covers": {"note": "Traced from a photo of the underside with the covers off, flattened with the four corner holes as fixed points (tools/measure/underside.sh). The clip tabs and side tongues follow photos of SD2SP2 installs and a render of a replacement cover set.", "confidence": "measured", "bays": {"serial": {"outline": [[-62, 15], [59, 15], [68, 24.5], [82, 24.5], [82, 52], [61.5, 52], [53, 60.5], [-55.5, 60.5], [-62, 53.5]]}, "hi-speed": {"outline": [[10, 4], [53, 4], [61, -3], [82, -3], [82, -21.5], [54.5, -21.5], [54.5, -68.5], [10, -68.5]], "recess": [46, -40, 20]}}, "scoops": [[2, 47.7, 21.3, 5], [2, 28, 21.3, 5], [-47.5, 17.2, 10.3, 4], [23.3, -41, 20.8, 9]], "groove": {"z": 25.5, "r": 10.5, "x": [-82, -61]}, "vents": [[-66, 50], [66, 5.5], [-66.3, -37.5]], "parts": {"cover-serial-1": {"label": "SERIAL PORT 1", "at": [20, 38], "outline": [[-30.6, 15.3], [58.9, 15.3], [67.8, 24.8], [74.6, 24.8], [74.6, 51.7], [61.3, 51.7], [52.9, 60.2], [-30.6, 60.2]], "tabs": [[2, 1], [2, -1]]}, "cover-serial-2": {"label": "SERIAL PORT 2", "at": [-46.5, 45], "outline": [[-74.6, 15.3], [-31.2, 15.3], [-31.2, 60.2], [-55.3, 60.2], [-61.7, 53.4], [-61.7, 35.7], [-74.6, 35.7]], "tabs": [[-47.5, -1]]}, "cover-hi-speed": {"label": "HI SPEED PORT", "at": [33, -20], "outline": [[10.3, 3.7], [52.9, 3.7], [60.9, -3.3], [74.6, -3.3], [74.6, -21.2], [54.2, -21.2], [54.2, -68.2], [10.3, -68.2]], "lobe": [23.3, -41, 17.8]}}},
+  "covers": {"note": "The bays and the two serial covers are from scans. The Hi Speed cover follows its bay, because no scan of it exists.", "confidence": "scanned", "bays": {"serial": {"outline": [[-82, 14], [59.7, 14], [68.8, 23.4], [82, 23.4], [82, 51], [64.2, 51], [54.9, 60.4], [-56.8, 60.4], [-63.2, 53.7], [-63.2, 35.4], [-82, 35.4]]}, "hi-speed": {"outline": [[10.5, 2.4], [54.5, 2.4], [62, -5], [82, -5], [82, -23.4], [55.2, -23.4], [55.2, -71.6], [10.5, -71.6]]}}, "scoops": [[1.5, 47.7, 20.7, 5], [1.5, 26.8, 20.7, 5], [-48.3, 17.1, 10.9, 4], [22.8, -42.3, 19.9, 5], [46.5, -42.3, 19.5, 5]], "groove": {"z": 24.7, "r": 10.7, "x": [-82, -63.2]}, "vents": [[-67.1, 49.2], [66.95, 3.7], [-67.1, -40]], "parts": {"cover-serial-1": {"label": "SERIAL PORT 1", "at": [16.9, 37.35], "outline": [[-34.8, 14.2], [59.5, 14.2], [68.6, 23.6], [74.6, 23.6], [74.6, 50.8], [64.1, 50.8], [54.7, 60.2], [-34.8, 60.2]], "tabs": [[1.2, 1], [1.2, -1]]}, "cover-serial-2": {"label": "SERIAL PORT 2", "at": [-49.5, 37.35], "outline": [[-74.7, 14.2], [-35.6, 14.2], [-35.6, 60.2], [-56.7, 60.2], [-63, 53.6], [-63, 35.2], [-74.7, 35.2]], "tabs": [[-48.5, -1]]}, "cover-hi-speed": {"label": "HI SPEED PORT", "at": [33, -20], "outline": [[10.7, 2.2], [54.4, 2.2], [61.9, -5.2], [74.6, -5.2], [74.6, -23.2], [55, -23.2], [55, -71.4], [10.7, -71.4]], "lobe": [22.8, -42.3, 17.6]}}},
   "levels": {
     "flange": 35.3,
     "shieldTop": 56.6,
@@ -105,16 +106,16 @@
     "switches": 65.5,
     "power": 66.2,
     "confidence": "measured",
-    "note": "Heights above the table. Flange is the top face of the upper shield's edge. Cover is the dust cover under the disc."
+    "note": "Flange is the top face of the upper shield's edge. Cover is the dust cover under the disc."
   },
-  "jewel": [0, -1.3, 39.2],
+  "jewel": [0, -1.85, 39.4],
   "grille": {
-    "y": [38.2, 6.72, 8],
-    "z": [-26.7, 6.72, 8],
-    "hole": 5.3,
-    "confidence": "measured"
+    "y": [39.05, 6.8, 8],
+    "z": [-27.9, 6.8, 8],
+    "hole": 5.65,
+    "confidence": "scanned"
   },
-  "mounts": [[-37.3, 37.9], [39.8, 35.8], [39.6, -26], [-21.2, -53.7]],
+  "mounts": [[-39, 36.2], [41.4, 33.7], [42.3, -31.1], [-22.8, -59]],
   "regulator": {
     "x": [-54, -6],
     "z": [-56, 2],

@@ -1852,7 +1852,7 @@
   "wavebird-wheel": {
    "name": "Controller channel wheel",
    "group": "front-plugs",
-   "text": "Sixteen channels. It pulls off the switch on the back of the board. Set it to the same number as the receiver.",
+   "text": "Sixteen channels. It pulls off the switch on the back of the board. It has to show the same number as the receiver, so here the two turn together.",
    "explode": [
     0,
     -10,
@@ -1978,7 +1978,7 @@
   "wavebird-channel": {
    "name": "Channel wheel",
    "group": "front-plugs",
-   "text": "Sixteen channels. The wheel on the bottom edge of the controller has to match.",
+   "text": "Sixteen channels. The wheel on the bottom edge of the controller has to match, so here the two turn together.",
    "explode": [
     0,
     0,

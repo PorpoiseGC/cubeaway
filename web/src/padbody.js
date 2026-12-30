@@ -1,51 +1,39 @@
-// The outside of the two official controllers. Traced from a photo that shows the DOL-003 square-on from four sides, scaled by the spacing of its buttons (references/SOURCES.md). x is right and y is up as you look at the front, z comes toward you, and the origin is level with the control stick, midway between the grips.
-import { blendIn, slab, egg } from './solid.js'; import { rounded, arcPts, DEG } from './kit.js';
-const { max, min, abs } = Math; const hypot = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c); // much faster than Math.hypot
-/** Where the controls are. From the PhobGCC board, which has to fit an original case. */
-export const SPOTS = { stick: [-41.2, 0], a: [41.25, 0], b: [26.05, -7.6], x: [55.55, 3.5], y: [37.25, 14.2], start: [0, 0], dpad: [-22.3, -29.95], c: [22.3, -29.95], slider: [25, 15.05] };
+// The outside of the two official controllers, from Wesk's 3D scans of a DOL-003 and a DOL-004 (references/SOURCES.md). x is right and y is up as you look at the front, z comes toward you, and the origin is level with the control stick, midway between the grips.
+import { rounded } from './kit.js'; import { GRID, PAD, WAVE, SEAM, PAD_SEAM, WAVE_SEAM } from './padtraced.js';
+const { max, min, abs } = Math;
+/** Where the controls are, from the openings in the scan. The PhobGCC board, which has to fit an original case, agrees to 0.2 mm. */
+export const SPOTS = { stick: [-41.1, 0], a: [41.25, 0], b: [26.05, -7.6], x: [55.45, 3.5], y: [37.2, 14.2], start: [0, 0], dpad: [-22.2, -29.85], c: [22.15, -29.9], slider: [25, 15.05] };
 /** The six screws: across, up, and how deep the head sits. */
-export const PAD_SCREWS = [[25.8, 24, -22.4], [36.4, -19.7, -13.4], [59.6, -55.2, -33.5]];
-// the grips, as slices from top to bottom: height, middle, half width, middle in depth, half depth
-const GRIP = [[24, 45, 12, -21, 15], [5, 49.5, 14.2, -22.5, 19.5], [-9, 51.5, 14.2, -23.6, 21.4], [-21, 53, 13.3, -25.7, 23.2], [-34, 54.3, 12.3, -29, 23], [-47, 55.5, 11.5, -32.3, 21], [-70, 57, 11, -36, 19]];
-const slice = (y) => { let i = 0; while (i < GRIP.length - 2 && y < GRIP[i + 1][0]) i++; const a = GRIP[i], b = GRIP[i + 1], p = GRIP[max(i - 1, 0)], n = GRIP[min(i + 2, GRIP.length - 1)], t = max(0, min(1, (a[0] - y) / (a[0] - b[0]))), L = a[0] - b[0]; return [1, 2, 3, 4].map(k => { const m0 = (b[k] - p[k]) / (p[0] - b[0] || 1) * L, m1 = (n[k] - a[k]) / (a[0] - n[0] || 1) * L, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * a[k] + (t3 - 2 * t2 + t) * m0 + (3 * t2 - 2 * t3) * b[k] + (t3 - t2) * m1; }); };
-const SLICES = new Float64Array(Array.from({ length: 482 }, (_, i) => slice(-80 + i * 0.25)).flat()); // worked out once, because they are used half a million times
-export const TRIGGER = { at: [44, 15.5], r: 16.2, z: [-39.2, -18.8] };
+export const PAD_SCREWS = [[25.95, 25.15, -18], [36.95, -19.75, -22.6], [58.85, -53.45, -38.6]];
+export const TRIGGER = { at: [44, 15.5], r: 16.2, z: [-37, -19.2] };
+/** The slot in the top edge that a trigger comes out of, seen from above: across, and how deep. less: how much smaller to make it, which is the room around a trigger. s: -1 for the left. */
+export const slot = (s, less = 0) => { const p = [[33.6, -36.8], [43, -36.8], [48, -35.6], [55, -33.4], [57.4, -30.5], [57.4, -20.2], [56.2, -19], [52, -18.2], [44, -18.2], [38, -18.9], [34.4, -18.9], [33.6, -19.7]].map(([x, z]) => [s * (x + (x < 45 ? less : -less)), z + (z < -28 ? less : -less)]); return s > 0 ? p : p.reverse(); };
 
-/** The outline of the raised part around the controls, seen from the front. */
-export const lobes = (ax, y) => blendIn(hypot(ax - 40.7, y - 0.6) - 23.7, hypot(ax - 21.6, y + 29) - 16.8, 13);
-export const bridge = (ax, y) => max(hypot(ax, y + 72) - 106, 72 - hypot(ax, y + 81), ax - 44);
-/** Joins two limits with a rounded outside corner about k wide. */
-const within = (a, b, k) => -blendIn(-a, -b, k);
-/** The WaveBird's middle, seen from the front: straight sides that lean in, round corners and a bowed bottom edge. lean, sides: how far in the bottom edge and the sides are there. */
-const apron = (ax, y, lean = 0, sides = lean) => within(hypot(ax, y - 17.5) - 78 + lean, (ax - 35.4) * 0.932 - (y + 41.4) * 0.363 + sides, 7.5);
-/** Distance to the outside of a controller. wave: the WaveBird, which has shorter grips and a battery box under a deeper middle. Its depths are solved from a photo (tools/measure/wavebird.mjs). */
+// ---- the outside, from the scans ----
+const unpack = (s, row) => { const b = atob(s), out = []; for (let i = 0, slope = 0, v = 0; i < b.length;) { let n = 0, shift = 0, c; do { c = b.charCodeAt(i++); n |= (c & 127) << shift; shift += 7; } while (c > 127); if (out.length % row === 0) slope = v = 0; slope += n & 1 ? -(n + 1) / 2 : n / 2; out.push(v += slope); } return out; };
+const [NX, NY, NZ] = GRID.n, [, Y0, Z0] = GRID.from, H = GRID.every, wired = unpack(PAD, NX), change = unpack(WAVE, NX), FIELD = [new Float64Array(wired.length), new Float64Array(wired.length)]; wired.forEach((v, i) => { FIELD[0][i] = v * GRID.step; FIELD[1][i] = (v + change[i]) * GRID.step; });
+/** Distance to the outside of a controller, negative inside, without the openings and the collar around the stick. It reads a smooth curve through a grid of measured distances. wave: the WaveBird. */
 export function body(x, y, z, wave = false) {
-  const ax = abs(x), gy = wave && y < 0 ? y * 1.05 : y, u = max(0, min(480, (gy + 80) * 4)), i = 4 * (u | 0), t = u - (u | 0), S = SLICES, cx = S[i] + (S[i + 4] - S[i]) * t, rx = S[i + 1] + (S[i + 5] - S[i + 1]) * t, cz = S[i + 2] + (S[i + 6] - S[i + 2]) * t, rz = S[i + 3] + (S[i + 7] - S[i + 3]) * t, dx = ax - cx, dz = z - cz, over = gy < -47 ? (gy + 47) / 20 : gy > 10 ? (gy - 10) / 17 : 0;
-  const g = over ? egg(dx, over * 12, dz, rx, 12, rz) : egg(dx, 0, dz, rx, 12, rz);
-  const arc = 12 - ax * ax / 190, deep = 30.5 + (wave ? 6 : 10.5) * (1 - (min(ax, 40) / 40) ** 2), side = max(ax - 34, 0), back = egg(side, y - arc, z + 12, 14, 22, z < -12 ? deep : 8.2);
-  let d = blendIn(back, g, 9);
-  if (wave && y < 34) {
-    // the box: smaller toward the back, with sides that lean in more higher up, and a scoop out of its end that leaves two feet
-    const h = max(0, min(1, (y + 46) / 34)), low = max(0, -14 - z), lean = low * 0.12 + max(0, -20 - z) * 0.45 * h * h * (3 - 2 * h), box = slab(within(within(apron(ax, y, low * 0.07, lean), ax + lean - 37, 6), y - 12, 9), z, -46 - max(0, min(1, (y + 46) / 56)) * 3, -14, 4), scoop = egg(ax, y + 60.5, z + 49.5, 12, 6.5, 10);
-    d = blendIn(d, within(box, -scoop, 1.2), z < -22 ? 9 : 4); d = min(d, slab(max(apron(ax, y, max(0, -z) * 0.03), y + 4, ax - 37), z, -21, -2.4, 2.2));
-  }
-  if (z < -20) { const h = 11.3 - hypot(ax - (wave ? 27 : 31), y - 31, max(z + 29, 0) * 1.7); d = wave ? within(d, h, 2.5) : max(d, h); } // a hollow around each upper screw
-  const mid = wave ? min(bridge(ax, y), max(apron(ax, y, max(0, -3 - z) * 0.1), y - 26, ax - 37)) : bridge(ax, y);
-  // the raised part drops to the middle over a short slope, further down near the bottom of the WaveBird
-  const low = wave ? 1.5 + 0.8 * max(0, min(1, (-20 - y) / 14)) : 1.5, L = lobes(ax, y), r = max(0, min(1, 0.5 - (L + 1.2) / 2.8)), m = max(0, min(1, -mid / 4)), top = -low * (1 - r * r * (3 - 2 * r)) * m * m * (3 - 2 * m) * max(0, min(1, (z + 13) / 9));
-  return blendIn(d, slab(min(L, mid), z - top, -16, 0, 1.6), 1.4);
+  const F = FIELD[wave ? 1 : 0], u = abs(x) / H, v = max(1, min(NY - 2, (y - Y0) / H)), w = max(1, min(NZ - 2, (z - Z0) / H)), i = min(NX - 2, Math.round(u)), j = min(NY - 2, Math.round(v)), k = min(NZ - 2, Math.round(w)), a = min(u - i, 0.5), b = v - j, c = w - k;
+  const a0 = 0.5 * (0.5 - a) ** 2, a1 = 0.75 - a * a, a2 = 0.5 * (0.5 + a) ** 2, b0 = 0.5 * (0.5 - b) ** 2, b1 = 0.75 - b * b, b2 = 0.5 * (0.5 + b) ** 2, l = i ? i - 1 : 1, row = (q) => a0 * F[q + l] + a1 * F[q + i] + a2 * F[q + i + 1], flat = (q) => b0 * row(q - NX) + b1 * row(q) + b2 * row(q + NX), q = NX * (j + NY * k);
+  return 0.5 * (0.5 - c) ** 2 * flat(q - NX * NY) + (0.75 - c * c) * flat(q) + 0.5 * (0.5 + c) ** 2 * flat(q + NX * NY);
 }
 /** How far forward the surface is at a point on the face. */
-export const face = (x, y, wave) => { let z = 3; while (z > -50 && body(x, y, z, wave) > 0) z -= 0.05; return z; };
+export const face = (x, y, wave) => { let z = 3, d; while (z > -50 && (d = body(x, y, z, wave)) > 0) z -= max(0.02, d * 0.6); return z; };
 /** The same from behind: how far back the surface is. */
-export const rear = (x, y, wave) => { let z = -60; while (z < 0 && body(x, y, z, wave) > 0) z += 0.05; return z; };
-/** The WaveBird's halves meet lower down in the middle, just above its channel wheel. */
-export const waveSeam = (x, y) => { const k = max(0, min(1, (abs(x) - 40) / 6)), c = max(0, min(1, (-14 - y) / 26)), s = k * k * (3 - 2 * k); return (-11 - 10 * c * c * (3 - 2 * c)) * (1 - s) + seam(x, y) * s; };
-/** Where the front and back halves meet, as a depth. It runs level across the middle and slopes back along the grips. */
-export const seam = (x, y) => { const k = max(0, min(1, (abs(x) - 36) / 9)), s = k * k * (3 - 2 * k), q = y > 12 ? 0 : 12 - y; return -11 - s * (q * 0.14 + q * q * 0.0025); };
+export const rear = (x, y, wave) => { let z = -60, d; while (z < 0 && (d = body(x, y, z, wave)) > 0) z += max(0.02, d * 0.6); return z; };
+const SEAMS = [PAD_SEAM, WAVE_SEAM].map(s => Float64Array.from(unpack(s, SEAM.n[0]), v => v * SEAM.step));
+const meet = (S) => (x, y) => { const [n, m] = SEAM.n, u = min(n - 1.001, abs(x) / SEAM.every), v = max(0, min(m - 1.001, (y - SEAM.from[1]) / SEAM.every)), i = u | 0, j = v | 0, a = u - i, b = v - j, q = i + n * j; return (S[q] * (1 - a) + S[q + 1] * a) * (1 - b) + (S[q + n] * (1 - a) + S[q + n + 1] * a) * b; };
+/** Where the front and back halves meet, as a depth: level across the middle, and deeper along the grips. */
+export const seam = meet(SEAMS[0]);
+/** The same for the WaveBird, which dips in the middle, just above its channel wheel. */
+export const waveSeam = meet(SEAMS[1]);
+/** The face around a control, as a flat plane: how far forward it is at a point. The raised parts lean a little, each its own way. */
+export const plane = ([cx, cy], r, wave) => { const f = (dx, dy) => face(cx + dx * r, cy + dy * r, wave), e = f(1, 0), w = f(-1, 0), n = f(0, 1), s = f(0, -1), m = (e + w + n + s) / 4; return (x, y) => m + (e - w) / (2 * r) * (x - cx) + (n - s) / (2 * r) * (y - cy); };
 
 // ---- outlines of the controls ----
 export const moved = (pts, [x, y]) => pts.map(([a, b]) => [a + x, b + y]);
 export const cross = (l, w) => rounded([[-w, -l], [w, -l], [w, -w], [l, -w], [l, w], [w, w], [w, l], [-w, l], [-w, w], [-l, w], [-l, -w], [-w, -w]], [0.9, 0.9, 0.3, 0.9, 0.9, 0.3, 0.9, 0.9, 0.3, 0.9, 0.9, 0.3], 4);
-/** The X and Y buttons bend around A. a: direction from A in degrees. */
-export const bean = ([cx, cy], a, w = 3.35, r = 14.7, half = 16.5) => { const end = (t) => [cx + r * Math.cos(t * DEG), cy + r * Math.sin(t * DEG)]; return [...arcPts(cx, cy, r + w, a - half, a + half, 12), ...arcPts(...end(a + half), w, a + half, a + half + 180, 10).slice(1, -1), ...arcPts(cx, cy, r - w, a + half, a - half, 12), ...arcPts(...end(a - half), w, a - half + 180, a - half + 360, 10).slice(1, -1)]; };
+const OVALS = { x: [[59.24, 7.21], [58.02, 9.07], [56.38, 10.53], [54.28, 11.01], [52.3, 10.19], [51.07, 8.4], [50.52, 6.24], [50.45, 4.02], [50.84, 1.83], [51.65, -0.25], [52.88, -2.09], [54.54, -3.55], [56.65, -4.02], [58.64, -3.22], [59.87, -1.43], [60.39, 0.73], [60.46, 2.95], [60.07, 5.14]], y: [[41.41, 10.68], [43.1, 12.13], [44.31, 13.95], [44.47, 16.1], [43.44, 17.98], [41.54, 19.02], [39.35, 19.38], [37.13, 19.27], [34.99, 18.72], [33.01, 17.71], [31.29, 16.31], [30.07, 14.5], [29.92, 12.36], [31.0, 10.5], [32.92, 9.46], [35.09, 9.03], [37.31, 9.12], [39.46, 9.65]] };
+/** The openings for X and Y, which bend around A, from the scan. grow: how much bigger all round. */
+export const bean = (k, grow = 0) => OVALS[k].map(([x, y], i, o) => { const p = o.at(i - 1), n = o[(i + 1) % o.length], dx = n[0] - p[0], dy = n[1] - p[1], l = Math.sqrt(dx * dx + dy * dy); return [x + dy / l * grow, y - dx / l * grow]; });
