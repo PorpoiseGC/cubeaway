@@ -49,38 +49,40 @@ It is built with [libogc2](https://github.com/extremscorner/libogc2) and [gcdev]
 
 ## How the model fits
 
-With everything plugged in, the web viewer has 806,000 triangles, far too many. `bake.mjs` makes five versions of every part, and `source/view.c` picks one by distance:
+With everything plugged in, the web viewer has 1.1 million triangles, far too many. `bake.mjs` makes five versions of every part, and `source/view.c` picks one by distance:
 
 | Version | Triangles, all parts | Used |
 |---|---|---|
-| near | 229,875 | a part held up close |
-| close | 74,240 | the whole console from close by: only what can be seen from outside |
-| far | 111,974 | partly pulled apart, or seen through the case |
-| outside | 46,738 | the whole console from further away: only what can be seen from outside |
-| coarse | 61,388 | far away, and the see-through case |
+| near | 260,765 | a part held up close |
+| close | 89,650 | the whole console from close by: only what can be seen from outside |
+| far | 125,915 | partly pulled apart, or seen through the case |
+| outside | 55,933 | the whole console from further away: only what can be seen from outside |
+| coarse | 74,687 | far away, and the see-through case |
 
 Each version is cut into groups of triangles that face about the same way and lie together. Before drawing, the program leaves out every group that faces away or is off the screen. `make count` shows what is left from 32 directions for each view, and `make unit` checks that nothing visible is ever left out.
 
 To find what can be seen from outside, `tools/sky.c` draws the console from 1,500 directions and keeps every triangle that shows. An earlier version sent a few rays from each triangle instead and left out too much, which showed as holes in the case. `make holes` guards against that. It also found that making shapes simpler could lose a face while all its corners stayed close to the surface. `tools/mesh.mjs` now follows points inside every face too.
 
+The case follows 3D scans, so it is built from slabs that overlap a little, and chips stand on a board. The bake draws each part by itself with the same tool and leaves out what never shows, about 9 % of all triangles. The case is one solid in two colours, outside and inside. Both are made simpler together, because apart they drift away from each other and dots show along the line between them.
+
 Drawn in one picture, counted by the program in Dolphin. The first two columns are from before this was done:
 
 | View | Triangles before | Pixels before | Triangles now | Pixels now |
 |---|---|---|---|---|
-| Whole | 19,519 | 658,476 | 17,316 | 1,021,680 |
-| Whole, as close as you can go | 136,464 | 994,668 | 29,941 | 824,248 |
-| Pulled apart | 47,133 | 471,940 | 23,710 | 889,328 |
-| See-through | 80,339 | 909,408 | 40,787 | 1,371,288 |
-| See-through, close | 154,106 | 1,757,160 | 48,911 | 1,588,856 |
-| Motherboard held up | 7,531 | 556,004 | 4,389 | 813,088 |
-| Motherboard, close | 44,105 | 1,042,328 | 27,820 | 1,048,572 |
-| Both controllers and both cards | | | 37,027 | 1,017,420 |
+| Whole | 19,519 | 658,476 | 19,201 | 1,038,880 |
+| Whole, as close as you can go | 136,464 | 994,668 | 34,890 | 901,712 |
+| Pulled apart | 47,133 | 471,940 | 26,592 | 893,152 |
+| See-through | 80,339 | 909,408 | 41,535 | 1,417,296 |
+| See-through, close | 154,106 | 1,757,160 | 51,572 | 1,677,260 |
+| Motherboard held up | 7,531 | 556,004 | 4,602 | 809,888 |
+| Motherboard, close | 44,105 | 1,042,328 | 26,284 | 1,022,084 |
+| Both controllers and both cards | | | 42,663 | 1,022,924 |
 
 About 307,000 of the pixels in the last column are one more full screen, for smooth edges. They are only drawn while something moves.
 
 The background is a soft glow in the colour of the case, which costs no more than a plain one, and a floor of tiles. The floor adds about 200,000 pixels to the normal view.
 
-Swiss can start a program of about 16.7 MB at most, and needs it in main memory in one piece first. This one is 15.1 MB, so new shapes must make room for themselves. What can be seen from outside is stored only once: the fuller version begins with it and goes on with what is hidden, which saves about 2 MB.
+Swiss can start a program of about 16.7 MB at most, and needs it in main memory in one piece first. This one is 15.4 MB, so new shapes must make room for themselves. What can be seen from outside is stored only once: the fuller version begins with it and goes on with what is hidden, which saves about 2 MB.
 
 ## If it cannot start
 
