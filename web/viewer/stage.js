@@ -5,13 +5,14 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 export function createStage(box) {
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.98; box.append(r.domElement);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 5, 4000), pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromScene(new RoomEnvironment(), 0.03).texture; scene.environmentIntensity = 0.62;
-  const key = new THREE.DirectionalLight('#fff4e6', 2.0); key.position.set(160, 420, 260); key.castShadow = true; key.shadow.mapSize.set(4096, 4096); Object.assign(key.shadow.camera, { left: -400, right: 400, top: 380, bottom: -380, near: 10, far: 1100 }); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.35; key.shadow.radius = 4; scene.add(key, key.target); const rim = new THREE.DirectionalLight('#cfe0ff', 0.8); rim.position.set(-300, 180, -260); scene.add(rim);
+  const key = new THREE.DirectionalLight('#fff4e6', 2.0); key.position.set(160, 420, 260); key.castShadow = true; key.shadow.mapSize.set(4096, 4096); Object.assign(key.shadow.camera, { left: -400, right: 400, top: 380, bottom: -380, near: 10, far: 1100 }); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.35; key.shadow.radius = 4; scene.add(key, key.target); const rim = new THREE.DirectionalLight('#cfe0ff', 0.8); const RIM = [-300, 180, -260]; rim.position.set(...RIM); scene.add(rim);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShadowMaterial({ opacity: 0.2 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
   const ctl = new OrbitControls(cam, r.domElement); ctl.enableDamping = true; ctl.dampingFactor = 0.09; ctl.minDistance = 25; ctl.maxDistance = 1500; ctl.target.set(0, 50, 0);
   let dirty = 2, stale = true, wide = null; const tasks = new Set(), still = new WeakSet(); /* the tasks that only move the camera */
   /** draw(): the model has changed. look(): only the camera has. The first and the last picture of a movement always get fresh shadows. */
   const look = () => { if (!dirty) stale = true; dirty = Math.max(dirty, 2); }, draw = () => { look(); stale = true; }; ctl.addEventListener('change', look);
-  const render = () => { r.shadowMap.needsUpdate = stale; stale = false; r.render(scene, cam); };
+  let held = null; const over = new THREE.Vector3(); /* the part on its own, and the way from it to a light over your left shoulder, so that no side of it is dark */
+  const render = () => { if (held) rim.position.copy(cam.position).sub(ctl.target).normalize().add(over.set(-0.35, 0.45, 0).applyQuaternion(cam.quaternion)); r.shadowMap.needsUpdate = stale; stale = false; r.render(scene, cam); };
   // ---- sharpness: full whenever the picture is at rest. A computer that cannot keep up gets fewer pixels while something moves ----
   const full = Math.min(devicePixelRatio, 2), least = Math.min(full, 0.75); let pace = full, slow = 0, fast = 0, seen = 0, rest = 0, late = false; const sharp = (k) => { if (r.getPixelRatio() !== k) { r.setPixelRatio(k); if (wide) spread(); } };
   const keepUp = (gap) => {
@@ -41,5 +42,9 @@ export function createStage(box) {
   const upload = async (root, size = 3e6) => { const list = []; root.traverse(o => { if (o.isMesh && o.geometry.attributes.position?.count && !o.geometry.userData.sent) list.push(o); }); while (list.length) { await frame(); r.setRenderTarget(tiny); for (let n = 0; list.length && n < size;) { const o = list.pop(), g = o.geometry, was = [o.material, o.visible, o.frustumCulled]; g.userData.sent = true; o.material = plain; o.visible = true; o.frustumCulled = false; r.render(o, cam); [o.material, o.visible, o.frustumCulled] = was; for (const k in g.attributes) n += g.attributes[k].array.byteLength; } r.setRenderTarget(null); } };
   /** Gets a model ready before it joins the scene: its materials are compiled in the background, then its shapes are sent. */
   const prepare = async (root) => { await r.compileAsync(root, cam, scene).catch(() => {}); await upload(root); };
-  return { open, upload, prepare, look, ease, renderer: r, scene, camera: cam, controls: ctl, draw, animate, wait, fly, steer, floor, key, tasks };
+  // ---- one part on its own: the camera and the lights see a layer that only its shapes are on. The floor and everything else stay where they are, but are not drawn ----
+  const far = [ctl.minDistance, ctl.maxDistance];
+  /** Draws only this object, about r mm in size. Pass nothing to draw everything again. */
+  const only = (o, r) => { held?.traverse(q => q.layers.disable(1)); held = o || null; o?.traverse(q => q.layers.enable(1)); cam.layers.set(o ? 1 : 0); rim.intensity = o ? 2.4 : 0.8; if (!o) rim.position.set(...RIM); for (const l of [key, rim]) l.layers.enable(1); cam.near = o ? Math.min(5, Math.max(0.5, r * 0.2)) : 5; [ctl.minDistance, ctl.maxDistance] = o ? [r * 1.25 + 2, r * 14 + 60] : far; cam.updateProjectionMatrix(); draw(); };
+  return { open, only, upload, prepare, look, ease, renderer: r, scene, camera: cam, controls: ctl, draw, animate, wait, fly, steer, floor, key, tasks };
 }

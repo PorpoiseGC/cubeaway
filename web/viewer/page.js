@@ -83,9 +83,9 @@
 
   // ---- the panel: each group says what is chosen in it ----
   for (const d of document.querySelectorAll('.group')) d.querySelector('summary').onclick = () => setTimeout(() => { if (d.open) d.scrollIntoView({ block: small.matches ? 'start' : 'nearest' }); }, 30);
-  const look = $('group-console'), mods = $('group-mods'), front = $('group-front'), kit = $('group-kit'), all = $('group-steps');
+  const setup = $('group-setup'), kit = $('group-kit'), all = $('group-steps');
   const tell = (d, text) => { d.querySelector('small').textContent = text; }, chosen = (id) => ($(id).selectedOptions[0]?.textContent || '').replace(/ *\(.*\)/, ''), ticked = (ids) => ids.filter(id => $(id)?.checked).map(id => $(id).closest('label').textContent.trim());
-  const sums = () => { tell(look, [chosen('colour'), chosen('revision').split(/[ ,]/)[0]].filter(Boolean).join(', ')); tell(mods, [$('mod').value !== 'none' && chosen('mod'), ...ticked(['sd2sp2', 'eth2sp1', 'gbplayer'])].filter(Boolean).join(', ') || 'None'); tell(front, ticked(['controller', 'wavebird', 'memory-card-a', 'memory-card-b']).join(', ') || 'None'); tell(kit, [chosen('version'), ...ticked(['g-sd2sp2', 'g-eth2sp1', 'g-gbplayer'])].filter(Boolean).join(', ')); };
+  const sums = () => { const more = [$('mod').value !== 'none', ...['sd2sp2', 'eth2sp1', 'gbplayer', 'controller', 'wavebird', 'memory-card-a', 'memory-card-b'].map(id => $(id).checked)].filter(Boolean).length; tell(setup, [chosen('colour'), chosen('revision').split(/[ ,]/)[0]].filter(Boolean).join(', ') + (more ? ` + ${more}` : '')); tell(kit, [chosen('version'), ...ticked(['g-sd2sp2', 'g-eth2sp1', 'g-gbplayer'])].filter(Boolean).join(', ')); const fx = $('effects').checked, tune = $('music').checked; tell($('sound'), !fx && !tune ? 'Off' : +$('volume').value === 0 ? 'Volume at zero' : `Effects ${fx ? 'on' : 'off'}, music ${tune ? 'on' : 'off'}`); };
   // The viewer also changes these boxes itself, for example after an adapter is plugged in.
   document.addEventListener('change', () => setTimeout(sums)); document.addEventListener('click', () => setTimeout(sums)); setInterval(sums, 1000);
   $('more').onclick = () => { $('how').hidden = !(site && apple && !app); $('about').showModal(); }; $('close').onclick = () => $('about').close(); $('about').onclick = (e) => { if (e.target === $('about')) $('about').close(); };
