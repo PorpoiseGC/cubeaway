@@ -3,7 +3,7 @@ use crate::{
     PARTS,
     explorer::*,
     parts::{FIRST_CARD, PLUGS},
-    sound::Effect,
+    sound::{Effect, TAP},
 };
 use porpoise::prelude::*;
 
@@ -71,12 +71,12 @@ impl Explorer {
             Some(Deed::Power) => {
                 self.machine.switch_power(&mut self.signals);
                 self.machine.pushed[1] = 1.0;
-                self.signals.shake = 2;
+                self.signals.shake = TAP;
             }
             Some(Deed::Reset) => {
                 self.play(Effect::Reset);
                 self.machine.blink = 0.3;
-                self.signals.shake = 2;
+                self.signals.shake = TAP;
             }
             Some(Deed::Disc) => self.flip_disc(),
             Some(Deed::Plug(plug)) => self.machine.plug(plug, &mut self.signals),

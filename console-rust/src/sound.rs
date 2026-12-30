@@ -28,6 +28,11 @@ pub enum Effect {
     Solid,
 }
 
+/// How long the controller shakes, in updates. Under 12, a hand hardly feels it.
+pub const TAP: u16 = 12;
+pub const BUMP: u16 = 20;
+pub const TRY_RUMBLE: u16 = 40;
+
 /// Collected during an update.
 #[derive(Default)]
 pub struct Signals {

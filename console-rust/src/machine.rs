@@ -3,7 +3,7 @@ use crate::{
     BEND_AT, GROUPS, PARTS, SCHEMES, STEP,
     behaviour::controls::Controls,
     parts::*,
-    sound::{Effect, Signals},
+    sound::{BUMP, Effect, Signals, TAP},
 };
 use porpoise::{bend::Bend, math::Matrix, model::Colours, prelude::*};
 
@@ -251,7 +251,7 @@ impl Machine {
             if lid.time >= 1.0 {
                 lid.at = goal;
                 if !lid.open {
-                    signals.shake = 3;
+                    signals.shake = BUMP;
                     signals.play(Effect::LidShut);
                 }
             }
@@ -299,7 +299,7 @@ impl Machine {
             self.plugged[plug] = if still { wanted as u8 as f32 } else { was.towards(wanted as u8, STEP * 1.5) };
             if was < 1.0 && self.plugged[plug] == 1.0 && !still {
                 signals.play(Effect::DiscIn);
-                signals.shake = 2;
+                signals.shake = TAP;
             }
             if !wanted && self.plugged[plug] == 0.0 && self.config & bit != 0 {
                 self.configure(self.config & !bit);

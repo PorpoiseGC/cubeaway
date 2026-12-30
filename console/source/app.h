@@ -7,6 +7,8 @@
 enum { BTN_A = 1, BTN_B = 2, BTN_X = 4, BTN_Y = 8, BTN_Z = 16, BTN_START = 32, BTN_UP = 64, BTN_DOWN = 128, BTN_LEFT = 256, BTN_RIGHT = 512 };
 typedef struct { float x, y, cx, cy, l, r; int held, pressed; } Input;     /* sticks -1 to 1, triggers 0 to 1 */
 enum { MODE_VIEW, MODE_LOOK, MODE_MENU, MODE_HELP, MODE_INTRO, MODE_TREE };/* TREE: the list of parts beside the console. LOOK: one part held up on its own. INTRO: the rolling cube */
+/* How long the controller shakes, in updates. Under 12, a hand hardly feels it. */
+enum { TAP = 12, BUMP = 20, TRY_RUMBLE = 40 };
 enum { ROW_COLOUR, ROW_POWER, ROW_DISC, ROW_WIRED, ROW_WAVEBIRD, ROW_CARDS, ROW_PICO, ROW_ADAPTERS, ROW_RESET, /* the second page */ ROW_TURN, ROW_MUSIC, ROW_EFFECTS, ROW_RUMBLE, ROW_SMOOTH, ROW_WIDE, ROW_HELP, ROW_EXIT, ROWS };
 #define PAGE_2 ROW_TURN
 enum { PAD_A, PAD_B, PAD_X, PAD_Y, PAD_START, PAD_Z, PAD_L, PAD_R, PAD_CROSS, PAD_STICK, PAD_C, PAD_PARTS };   /* what moves on a controller */

@@ -162,8 +162,8 @@ static void switch_power(App *a) { a->power = !a->power; PLAY(a->power ? S_POWER
 static void act(App *a) {
 	switch (deed(a)) {
 		case DO_LID: swing_lid(a); break;
-		case DO_POWER: switch_power(a); a->press[1] = 1; a->buzz = 2; break;
-		case DO_RESET: PLAY(S_RESET); a->blink = .3f; a->buzz = 2; break;
+		case DO_POWER: switch_power(a); a->press[1] = 1; a->buzz = TAP; break;
+		case DO_RESET: PLAY(S_RESET); a->blink = .3f; a->buzz = TAP; break;
 		case DO_DISC: flip_disc(a); break;
 		case DO_PLUG: plug(a, plug_of(a)); break;
 		case DO_LOOK: look(a); break;
@@ -210,7 +210,7 @@ static void menu(App *a, const Input *in, int way) {
 		case ROW_TURN: a->turntable = !a->turntable; break;
 		case ROW_MUSIC: a->music = (a->music + way + VOLUMES + 1) % (VOLUMES + 1); break;
 		case ROW_EFFECTS: a->effects = (a->effects + way + VOLUMES + 1) % (VOLUMES + 1); break;
-		case ROW_RUMBLE: a->rumble_on = !a->rumble_on; a->buzz = 6; break;
+		case ROW_RUMBLE: a->rumble_on = !a->rumble_on; a->buzz = TRY_RUMBLE; break;
 		case ROW_SMOOTH: a->rough = !a->rough; break;
 		case ROW_WIDE: a->wide = !a->wide; break;
 		case ROW_HELP: a->mode = MODE_HELP; PLAY(S_OPEN); break;
@@ -243,7 +243,7 @@ static void intro(App *a, const Input *in, float dt) {
 	if (skip && t < REVEAL) a->brief = 1;
 	else if (skip && t < SHUTS) { a->ending = SHUTS + (CLAP - SHUTS) * powf(1 - a->apart / .3f, 1 / 2.2f); if (a->ending > CLAP) a->ending = CLAP; }   /* shuts from as far as it was open */
 	else if (skip && t >= CLAP) a->ending = ENDS;
-	a->ending += dt; if (!a->brief && t < CLAP && a->ending >= CLAP) { PLAY(S_END); a->buzz = 3; }
+	a->ending += dt; if (!a->brief && t < CLAP && a->ending >= CLAP) { PLAY(S_END); a->buzz = BUMP; }
 	if (a->ending >= (a->brief ? REVEAL : ENDS)) { a->mode = MODE_VIEW; a->apart = a->squash = 0; a->notch = 0; }
 }
 Levels app_levels(const App *a) {
@@ -272,7 +272,7 @@ void app_step(App *a, const Input *in, float dt) {
 		} else { a->goal.yaw += in->cx * dt * 2.8f; a->goal.pitch = clampf(a->goal.pitch + in->cy * dt * 2.2f, -1.45f, 1.45f); }   /* the eye goes round the way you push. Luke chose these directions in Dolphin, where SDL read the C-stick backwards on an old Mayflash adapter: try them on a console before turning them round */
 
 		float before = a->apart; a->apart = clampf(a->apart + (in->r * in->r - in->l * in->l) * dt * .75f, 0, 1);              /* squeeze harder, move faster */
-		if (before != a->apart && (a->apart == 0 || a->apart == 1)) { a->buzz = 3; PLAY(S_END); }
+		if (before != a->apart && (a->apart == 0 || a->apart == 1)) { a->buzz = BUMP; PLAY(S_END); }
 		int notch = a->apart * 28; if (notch != a->notch && a->apart > 0 && a->apart < 1) PLAY(notch & 1 ? S_RATCHET1 : S_RATCHET2);   /* clicks as it moves, so a harder squeeze clicks faster */
 		a->notch = notch;
 
@@ -295,7 +295,7 @@ void app_step(App *a, const Input *in, float dt) {
 
 	/* everything that moves by itself */
 	if (a->turntable && !a->still && a->since > 30 && free) a->goal.yaw += dt * .3f;
-	bool swinging = a->lid != a->lid_on; if (swinging) { a->lid_time += dt / (a->lid_on ? 1.9f : 1.3f); a->lid = lid_curve(a->lid_from, a->lid_time); if (a->lid_time >= 1) { a->lid = a->lid_on; if (!a->lid_on) { a->buzz = 3; PLAY(S_LIDSHUT); } } }
+	bool swinging = a->lid != a->lid_on; if (swinging) { a->lid_time += dt / (a->lid_on ? 1.9f : 1.3f); a->lid = lid_curve(a->lid_from, a->lid_time); if (a->lid_time >= 1) { a->lid = a->lid_on; if (!a->lid_on) { a->buzz = BUMP; PLAY(S_LIDSHUT); } } }
 	bool looking = a->mode == MODE_LOOK || ((a->mode == MODE_MENU || a->mode == MODE_HELP) && a->old_mode == MODE_LOOK), beside = a->mode == MODE_TREE || ((a->mode == MODE_MENU || a->mode == MODE_HELP) && a->old_mode == MODE_TREE);
 	a->alone = toward(a->alone, looking, dt * 3.5f); a->panel = follow(a->panel, a->selected >= 0 && free, 9, dt); a->side = follow(a->side, beside, 9, dt); a->glow = toward(a->glow, 0, dt * 1.2f); a->blink = toward(a->blink, 0, dt); float was = a->disc_in; a->disc_in = toward(a->disc_in, a->disc, dt * 1.4f); if (was < 1 && a->disc_in == 1) PLAY(S_DISCIN);
 	if (a->mode != MODE_INTRO) a->veil = toward(a->veil, 0, dt / .45f);
@@ -307,7 +307,7 @@ void app_step(App *a, const Input *in, float dt) {
 	/* what plugs in slides in and out; it stays part of the console until it is all the way out */
 	for (int i = 0; i < PLUGS; i++) {
 		int bit = WITH_WIRED << i; bool on = a->extras & bit; if (on && !(a->config & bit)) app_configure(a, a->config | bit);
-		float k = a->in[i]; a->in[i] = a->still ? on : toward(k, on, dt * 1.5f); if (k < 1 && a->in[i] == 1 && !a->still) { PLAY(S_DISCIN); a->buzz = 2; } if (!on && a->in[i] == 0 && a->config & bit) app_configure(a, a->config & ~bit);
+		float k = a->in[i]; a->in[i] = a->still ? on : toward(k, on, dt * 1.5f); if (k < 1 && a->in[i] == 1 && !a->still) { PLAY(S_DISCIN); a->buzz = TAP; } if (!on && a->in[i] == 0 && a->config & bit) app_configure(a, a->config & ~bit);
 		float away = 1 - smooth(a->in[i]); SET(a->plug[i], shift.z) = (i == 0 ? 190 : 60) * away; if (i < 2) SET(a->body[i], shift.z) = 190 * away; if (i == 0) SET(a->cable, shift.z) = 190 * away;
 		if (i > 1) { float far = 60 * away + 44 * a->apart, open = a->config & bit ? clampf((26 - far) / 9, 0, 1) : 0; SET(a->door[i - 2], spin_x) = open * PI / 2; }   /* a card holds its door open until it is nearly out */
 	}

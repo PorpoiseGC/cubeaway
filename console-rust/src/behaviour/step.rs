@@ -7,7 +7,7 @@ use crate::{
     },
     explorer::*,
     parts::COARSE,
-    sound::{Effect, Signals},
+    sound::{BUMP, Effect, Signals},
 };
 use porpoise::{camera::Ray, prelude::*};
 
@@ -128,7 +128,7 @@ impl Explorer {
         self.machine.apart = apart;
         let inside = apart > 0.0 && apart < 1.0;
         if before != apart && !inside {
-            self.signals.shake = 3;
+            self.signals.shake = BUMP;
             self.play(Effect::End);
         }
         let notch = (apart * NOTCHES) as i32;

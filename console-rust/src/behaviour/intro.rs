@@ -1,5 +1,9 @@
 //! The intro: a cube rolls around a square and lights the tiles it lands on, then a big one grows out of the middle. Its sides come away and show the console, which opens for a moment and claps shut.
-use crate::{STEP, explorer::*, sound::Effect};
+use crate::{
+    STEP,
+    explorer::*,
+    sound::{BUMP, Effect},
+};
 use porpoise::{input::player, prelude::*};
 
 /// How often the cube rolls over, once around the square, and how many seconds that takes each time.
@@ -112,7 +116,7 @@ impl Explorer {
         let is_over = intro.ending >= ends;
         if claps {
             self.play(Effect::End);
-            self.signals.shake = 3;
+            self.signals.shake = BUMP;
         }
         if is_over {
             self.mode = Mode::View;

@@ -1,5 +1,11 @@
 //! The menu, on two pages: what is on the table, and how the program behaves.
-use crate::{SCHEMES, behaviour::controls::Controls, explorer::*, parts::*, sound::Effect};
+use crate::{
+    SCHEMES,
+    behaviour::controls::Controls,
+    explorer::*,
+    parts::*,
+    sound::{Effect, TRY_RUMBLE},
+};
 use porpoise::prelude::*;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -192,7 +198,7 @@ impl Explorer {
             Row::Effects => self.settings.effects = louder(self.settings.effects),
             Row::Rumble => {
                 self.settings.rumble = !self.settings.rumble;
-                self.signals.shake = 6;
+                self.signals.shake = TRY_RUMBLE;
             }
             Row::Smooth => self.settings.smooth = !self.settings.smooth,
             Row::Wide => self.settings.wide = !self.settings.wide,
