@@ -7,7 +7,7 @@ Inter, Copyright (c) 2016 The Inter Project Authors, https://github.com/rsms/int
 SIL Open Font License, version 1.1. data/font.bin holds pictures of its letters in two sizes.
 
 Music, made with Suno, https://suno.com
-The two pieces in music/ and data/sound.bin were made for this program. They are not covered by the GNU licence: they may be shared as part of Cubeaway, and not on their own.
+The two pieces in music/ and data/sound.bin were made for this program. They are under the same licence as Cubeaway, the GNU General Public License, version 2.0.
 
 libogc2, https://github.com/extremscorner/libogc2
 Linked into the program. See the licence texts of that project.

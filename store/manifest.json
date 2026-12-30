@@ -13,8 +13,7 @@
     ],
     "license": {
         "spdx": "GPL-2.0-only",
-        "url": "https://github.com/PorpoiseGC/cubeaway/blob/main/LICENSE",
-        "notes": "The music is not under the GPL. It may be shared as part of Cubeaway, and not on its own."
+        "url": "https://github.com/PorpoiseGC/cubeaway/blob/main/LICENSE"
     },
     "source": {
         "type": "github_release",

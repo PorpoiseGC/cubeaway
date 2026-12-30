@@ -46,7 +46,7 @@ Cubeaway is under the [GNU General Public License, version 2](LICENSE) only.
 
 - **PicoLoader** by [makeo](https://github.com/makeo/PicoLoader), GPL-2.0. The shapes of its boards and mounts come from its design files, converted by [`web/tools/import-picoloader.py`](web/tools/import-picoloader.py).
 - **Laser Bear Industries** designs and sells the PicoLoaderLB kit, the SD2SP2 V2.0 ACE and the ETH2SP1. We drew our own models of them by looking at photographs, so they are approximate. If you want one, [buy it from them](https://www.laserbear.net). They have not reviewed or endorsed this project.
-- **Everything else** is listed in [`console/THIRD-PARTY.txt`](console/THIRD-PARTY.txt), [`web/README.md`](web/README.md) and [`web/references/SOURCES.md`](web/references/SOURCES.md). The music is not under the GPL: it may be shared as part of Cubeaway, and not on its own.
+- **Everything else** is listed in [`console/THIRD-PARTY.txt`](console/THIRD-PARTY.txt), [`web/README.md`](web/README.md) and [`web/references/SOURCES.md`](web/references/SOURCES.md). The music is under the GPL too.
 
 If something here is yours and you want it changed or removed, please [open an issue](https://github.com/PorpoiseGC/cubeaway/issues).
 
