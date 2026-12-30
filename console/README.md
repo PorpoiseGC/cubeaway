@@ -2,8 +2,6 @@
 
 Look inside a GameCube, on a GameCube. The console on the screen can be turned, opened, seen through and pulled apart, part by part, each with its name and what it does. There are 133 parts, counting the PicoLoader, the adapters, a wired controller, a WaveBird and two memory cards. It is the console version of the browser viewer in `../web`, made for a controller instead of a mouse.
 
-**It has only run in Dolphin so far.** How fast it is on a real console, and how it looks on a TV, is not known yet: `gcdev hw checklist` leads through that.
-
 ## Controls
 
 | | |

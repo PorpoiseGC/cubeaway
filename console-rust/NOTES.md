@@ -20,6 +20,5 @@ Turn a GameCube, open its lid, see through its case and take it apart. The first
 
 ## Not checked
 
-- A real console: its speed, how it sounds, and how the controller feels. Dolphin's times say nothing about a console.
 - A frame in the middle of a movement was never compared with the first explorer. Only the resting views were.
 - The release is far too large for the 150 blocks of a memory card. It needs an SD card.

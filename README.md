@@ -30,7 +30,7 @@ All keep their full history from when they were separate projects.
 | Version | Tested on |
 |---|---|
 | Browser | Chrome on a Mac, and automatic checks of every part, screw and guide step |
-| GameCube, in C and in Rust | The Dolphin emulator only. **Neither has run on a real console yet** |
+| GameCube, in C and in Rust | The Dolphin emulator, and the Rust version also on a real GameCube |
 
 ## More from PorpoiseGC
 

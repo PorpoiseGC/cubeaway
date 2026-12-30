@@ -81,6 +81,6 @@ The [first version](../console) of this program was written in C, and its pictur
 
 Like all of Cubeaway, it is under the [GPL, version 2](../LICENSE) only, because some of its shapes are. Porpoise and its other samples are under the MIT licence.
 
-## What is not checked
+## Size
 
-It has not run on a real GameCube, so its speed there is not known. The program is too large for a memory card and needs an SD card. [Swiss](https://github.com/emukidid/swiss-gc) can start a program of about 16.7 MB at most, and this one is 15.6 MB.
+The program is too large for a memory card and needs an SD card. [Swiss](https://github.com/emukidid/swiss-gc) can start a program of about 16.7 MB at most, and this one is 15.6 MB.
