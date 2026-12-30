@@ -154,7 +154,7 @@ dependencies = [
 [[package]]
 name = "porpoise"
 version = "0.1.0"
-source = "git+https://github.com/PorpoiseGC/framework?rev=db8174b2c738ad6f3f22b602a430837a24eae3d3#db8174b2c738ad6f3f22b602a430837a24eae3d3"
+source = "git+https://github.com/PorpoiseGC/framework?rev=6654ac15e7fa2795460fbe935fd65d154619cb0a#6654ac15e7fa2795460fbe935fd65d154619cb0a"
 dependencies = [
  "porpoise-build",
  "porpoise-macros",
@@ -163,7 +163,7 @@ dependencies = [
 [[package]]
 name = "porpoise-build"
 version = "0.1.0"
-source = "git+https://github.com/PorpoiseGC/framework?rev=db8174b2c738ad6f3f22b602a430837a24eae3d3#db8174b2c738ad6f3f22b602a430837a24eae3d3"
+source = "git+https://github.com/PorpoiseGC/framework?rev=6654ac15e7fa2795460fbe935fd65d154619cb0a#6654ac15e7fa2795460fbe935fd65d154619cb0a"
 dependencies = [
  "fontdue",
  "png",
@@ -172,7 +172,7 @@ dependencies = [
 [[package]]
 name = "porpoise-macros"
 version = "0.1.0"
-source = "git+https://github.com/PorpoiseGC/framework?rev=db8174b2c738ad6f3f22b602a430837a24eae3d3#db8174b2c738ad6f3f22b602a430837a24eae3d3"
+source = "git+https://github.com/PorpoiseGC/framework?rev=6654ac15e7fa2795460fbe935fd65d154619cb0a#6654ac15e7fa2795460fbe935fd65d154619cb0a"
 
 [[package]]
 name = "simd-adler32"

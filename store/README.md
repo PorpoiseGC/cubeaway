@@ -1,10 +1,3 @@
-# Dolphin Depot submission
+# Dolphin Depot
 
-A draft. **Nothing has been submitted.** `manifest.json` goes to `registry/cubeaway/manifest.json` in the Dolphin Depot registry.
-
-Before sending it:
-
-- [ ] Run it on a real GameCube, and say which model and adapter
-- [ ] Publish a release whose ZIP holds `apps/cubeaway/default.dol` and `opening.bnr`
-- [ ] Try the ZIP in the registry's own check
-- [ ] Say in the pull request how it was made, including the AI
+`manifest.json` is the copy of `registry/cubeaway/manifest.json` in the [Dolphin Depot registry](https://github.com/DolphinDepot/registry). Change both together. The store takes the newest release here whose ZIP is named `cubeaway-VERSION-sd.zip` and holds `apps/cubeaway/default.dol`.
