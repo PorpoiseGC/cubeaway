@@ -10,7 +10,7 @@
 <body>
 <main id="view" aria-label="3D model of the GameCube. Drag to turn it, scroll to zoom, click a part to use it or see what it is."><p id="wait">Building the console…</p><div id="tip" hidden></div><button id="share" type="button">Copy link</button><div id="stagebar"><button id="over">Turn it over</button><button id="tidy" disabled>Put everything back</button><button id="skip" hidden>Skip to the end</button><span id="say" role="status"></span></div><div id="holdbar" role="group" aria-label="One part on its own" hidden><button id="putdown">Put it down</button><button id="before" aria-label="Previous part">Previous</button><button id="after" aria-label="Next part">Next</button><span id="which" role="status"></span></div></main>
 <aside>
-  <div class="tabs" role="tablist" aria-label="Mode"><button role="tab" id="tab-explore" aria-controls="explore" aria-selected="true">Explore</button><button role="tab" id="tab-guide" aria-controls="guide" aria-selected="false">Install guide</button></div>
+  <div class="tabs" role="tablist" aria-label="Mode"><button role="tab" id="tab-explore" aria-controls="explore" aria-selected="true">Explore</button><button role="tab" id="tab-mods" aria-controls="mods guide kit" aria-selected="false">Mods</button></div>
   <section id="explore" role="tabpanel" aria-labelledby="tab-explore">
     <label class="slide">Take apart<input id="explode" type="range" min="0" max="1" step="0.005" value="0"></label>
     <div class="chips" role="group" aria-label="How the console looks"><label><input type="checkbox" id="lid"> Lid open</label><label><input type="checkbox" id="disc"> Game disc</label><label><input type="checkbox" id="power"> Power on</label><label><input type="checkbox" id="clear"> See through lid</label><label><input type="checkbox" id="xray"> See through case</label></div>
@@ -29,26 +29,30 @@
       <div id="list" aria-label="Parts"></div>
     </div></details>
   </section>
-  <section id="guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+  <section id="guide" role="tabpanel" aria-labelledby="tab-mods" hidden>
+    <div id="pick-guide"><button type="button" id="all-mods">All mods</button><strong id="which-guide"></strong></div>
+    <div id="guide-colours"></div>
     <div id="step" aria-live="polite"></div>
-    <details class="group" id="group-kit"><summary><span>Your kit</span><small></small></summary><div class="inside">
-      <div class="row two"><label class="field">Version<select id="version"></select></label><label class="field">Speed<select id="speed"><option value="0.5">Slow</option><option value="1" selected>Normal</option><option value="2">Fast</option></select></label></div>
-      <fieldset><legend>Also fit</legend><div class="chips"><label><input type="checkbox" id="g-sd2sp2" checked> SD2SP2 ACE</label><label><input type="checkbox" id="g-eth2sp1" checked> ETH2SP1</label><label><input type="checkbox" id="g-gbplayer"> Game Boy Player</label></div></fieldset>
+    <details class="group" id="group-kit"><summary><span>Options</span><small></small></summary><div class="inside">
+      <fieldset><legend>Fit these too</legend><div class="chips"><label><input type="checkbox" id="g-sd2sp2"> SD2SP2 ACE</label><label><input type="checkbox" id="g-eth2sp1"> ETH2SP1</label><label><input type="checkbox" id="g-gbplayer"> Game Boy Player</label></div></fieldset>
+      <label class="field">Speed<select id="speed"><option value="0.5">Slow</option><option value="1" selected>Normal</option><option value="2">Fast</option></select></label>
     </div></details>
     <details class="group" id="group-steps"><summary><span>All steps</span><small></small></summary><div class="inside">
       <ol id="steps"></ol>
     </div></details>
     <div class="nav"><button id="prev">Back</button><button id="replay">Replay</button><button id="next" class="main">Next</button></div>
   </section>
-  <details id="sound"><summary><span>Sound</span><small></small></summary><div class="inside"><div class="chips"><label><input type="checkbox" id="effects"> Sound effects</label><label><input type="checkbox" id="music"> Music</label></div><label class="slide">Volume<input id="volume" type="range" min="0" max="1" step="0.01"></label>
-    <details><summary>Use your own recordings</summary><p class="hint">These sounds were made for this page. If you have recordings from your own GameCube, choose them here. They stay in this browser and are not uploaded.</p><div id="own"></div></details></div></details>
-  <footer id="foot"><p><strong>Cubeaway</strong> by <a href="https://luketowers.ca">Luke Towers</a></p><button type="button" id="install" hidden>Install</button><button type="button" id="more">About</button></footer>
+  <section id="kit" role="tabpanel" aria-labelledby="tab-mods" hidden></section>
+  <section id="mods" role="tabpanel" aria-labelledby="tab-mods" hidden></section>
+  <div id="sound" popover aria-label="Sound"><div class="inside"><div class="chips"><label><input type="checkbox" id="effects"> Sound effects</label><label><input type="checkbox" id="music"> Music</label></div><label class="slide">Volume<input id="volume" type="range" min="0" max="1" step="0.01"></label>
+    <details><summary>Use your own recordings</summary><p class="hint">These sounds were made for this page. If you have recordings from your own GameCube, choose them here. They stay in this browser and are not uploaded.</p><div id="own"></div></details></div></div>
+  <footer id="foot"><p><strong>Cubeaway</strong> by <a href="https://luketowers.ca">Luke Towers</a></p><button type="button" id="install" hidden>Install</button><button type="button" id="hear" popovertarget="sound" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3.5 9.5v5H7l5 4.5V5L7 9.5zM15.3 8.6a4.8 4.8 0 0 1 0 6.8M17.9 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></button><button type="button" id="more">About</button></footer>
 </aside>
 <dialog id="about" aria-labelledby="about-title">
     <h1 id="about-title">Cubeaway</h1>
-    <p>Take a GameCube apart in your browser, then follow a PicoLoader install step by step. Made by <a href="https://luketowers.ca">Luke Towers</a>.</p>
+    <p>Take a GameCube apart in your browser, then follow the steps to fit a mod. Made by <a href="https://luketowers.ca">Luke Towers</a>.</p>
     <p id="how" hidden>To install it, tap the Share button in Safari, then Add to Home Screen. It works offline after that.</p>
-    <p>This is an unofficial fan project. It is not made, approved or supported by Nintendo or Laser Bear. <a href="https://gamecube.guide/credits">Credits, licences and privacy</a></p>
+    <p>This is an unofficial fan project. It is not made or supported by Nintendo or Laser Bear. Luke Towers earns a commission when you buy from Laser Bear through the links here. <a href="https://gamecube.guide/credits">Credits, licences and privacy</a></p>
     <div class="links"><button type="button" id="intro">Replay the intro</button><button type="button" class="main" id="close">Close</button></div>
 </dialog>
 <script type="module" src="page.js"></script>

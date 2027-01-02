@@ -1,5 +1,5 @@
 {
- "about": "PicoLoader install guide, one entry per step. Written in our own words from the PicoLoader wiki and Laser Bear's product page and video. Read by src/procedure.js. do: what changes in this step. from: where a part flies in from or out to, relative to its place. version: only in that version of the mod. adapter and without: only when that adapter is, or is not, being fitted.",
+ "about": "PicoLoader install guide, one entry per step. Written in our own words from the PicoLoader wiki and Laser Bear's product page and video. Read by src/procedure.js. do: what changes in this step. from: where a part flies in from or out to, relative to its place. version: only in that version of the mod. adapter and without: only when that adapter is, or is not, being fitted. mod: only when a PicoLoader is being fitted. The version none is for an adapter on its own.",
  "source": "https://github.com/makeo/PicoLoader/wiki",
  "versions": {
   "laserbear": {
@@ -10,6 +10,204 @@
   },
   "solderless": {
    "name": "Open-source module (no soldering)"
+  }
+ },
+ "guides": {
+  "picoloader": {
+   "name": "PicoLoaderLB kit",
+   "maker": "Laser Bear",
+   "text": "Starts Swiss when you turn the console on. No soldering.",
+   "version": "laserbear",
+   "adapters": [],
+   "kit": [
+    {
+     "parts": [
+      "board-laserbear",
+      "mount-laserbear",
+      "screw-laserbear"
+     ],
+     "at": [
+      86,
+      -20
+     ]
+    },
+    {
+     "parts": [
+      "flex-laserbear"
+     ],
+     "at": [
+      50,
+      -30
+     ]
+    },
+    {
+     "parts": [
+      "drive-plug"
+     ],
+     "at": [
+      18,
+      18
+     ],
+     "turn": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "parts": [
+      "fold-key"
+     ],
+     "at": [
+      78,
+      18
+     ],
+     "turn": [
+      90,
+      0,
+      0
+     ]
+    }
+   ],
+   "product": "laserbear"
+  },
+  "sd2sp2": {
+   "name": "SD2SP2 V2.0 ACE",
+   "maker": "Laser Bear",
+   "text": "A microSD card reader that hides under the console. Needs Serial Port 2, which late consoles do not have.",
+   "version": "none",
+   "adapters": [
+    "sd2sp2"
+   ],
+   "product": "sd2sp2"
+  },
+  "eth2sp1": {
+   "name": "ETH2SP1",
+   "maker": "Laser Bear",
+   "text": "A network socket in Serial Port 1, for use with Swiss.",
+   "version": "none",
+   "adapters": [
+    "eth2sp1"
+   ],
+   "product": "eth2sp1"
+  },
+  "solderless": {
+   "name": "PicoLoader, open-source module",
+   "maker": "PicoLoader project",
+   "text": "The project's own board, without soldering.",
+   "version": "solderless",
+   "adapters": [],
+   "kit": [
+    {
+     "parts": [
+      "module",
+      "mount-solderless",
+      "spacer"
+     ],
+     "at": [
+      86,
+      -18
+     ]
+    },
+    {
+     "parts": [
+      "flex-solderless"
+     ],
+     "at": [
+      45,
+      -30
+     ]
+    },
+    {
+     "parts": [
+      "drive-plug"
+     ],
+     "at": [
+      18,
+      18
+     ],
+     "turn": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "parts": [
+      "fold-key"
+     ],
+     "at": [
+      78,
+      18
+     ],
+     "turn": [
+      90,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "solder": {
+   "name": "PicoLoader, soldered Pico",
+   "maker": "PicoLoader project",
+   "text": "A Raspberry Pi Pico that you solder in yourself.",
+   "version": "solder",
+   "adapters": [],
+   "kit": [
+    {
+     "parts": [
+      "pico",
+      "pico-solder",
+      "mount",
+      "screw-pico-1",
+      "screw-pico-2",
+      "flex",
+      "diode"
+     ],
+     "at": [
+      50,
+      -26
+     ]
+    },
+    {
+     "parts": [
+      "drive-plug"
+     ],
+     "at": [
+      18,
+      18
+     ],
+     "turn": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "parts": [
+      "fold-key"
+     ],
+     "at": [
+      78,
+      18
+     ],
+     "turn": [
+      90,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "gbplayer": {
+   "name": "Game Boy Player",
+   "maker": "Nintendo",
+   "text": "Plays Game Boy cartridges. It fits under the console.",
+   "version": "none",
+   "adapters": [
+    "gbplayer"
+   ]
   }
  },
  "tools": {
@@ -54,7 +252,8 @@
     ]
    },
    "tools": [],
-   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation"
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation",
+   "mod": true
   },
   {
    "id": "case-screws",
@@ -104,7 +303,8 @@
    "highlight": [
     "screw-case-*"
    ],
-   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation"
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation",
+   "mod": true
   },
   {
    "id": "lift-top",
@@ -137,7 +337,8 @@
     ]
    },
    "tools": [],
-   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation"
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation",
+   "mod": true
   },
   {
    "id": "panels",
@@ -209,7 +410,8 @@
    },
    "tools": [],
    "caution": "Do not pull on the ribbon. If it comes out, the clock resets.",
-   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation"
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation",
+   "mod": true
   },
   {
    "id": "drive-screws",
@@ -239,7 +441,8 @@
    "highlight": [
     "screw-drive-*"
    ],
-   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation"
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation",
+   "mod": true
   },
   {
    "id": "fan-aside",
@@ -303,7 +506,8 @@
    "highlight": [
     "screw-hidden-*"
    ],
-   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation"
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation",
+   "mod": true
   },
   {
    "id": "ground-strips",
@@ -348,7 +552,8 @@
     "ground-strip-a",
     "ground-strip-b"
    ],
-   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation"
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation",
+   "mod": true
   },
   {
    "id": "drive-out",
@@ -385,7 +590,8 @@
    "highlight": [
     "port-drive"
    ],
-   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation"
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation",
+   "mod": true
   },
   {
    "id": "fold",
@@ -1776,7 +1982,8 @@
     "ph2",
     "ph1"
    ],
-   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation"
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation",
+   "mod": true
   },
   {
    "id": "firmware",
@@ -1950,7 +2157,8 @@
    },
    "tools": [],
    "source": "https://github.com/makeo/PicoLoader/wiki/3.-Software-Installation",
-   "note": "Nothing on screen? Press down on the drive, check its screws, then check the cable."
+   "note": "Nothing on screen? Press down on the drive, check its screws, then check the cable.",
+   "mod": true
   },
   {
    "id": "close",
@@ -1989,7 +2197,8 @@
    "highlight": [
     "lid-switches"
    ],
-   "source": "https://github.com/makeo/PicoLoader/wiki/3.-Software-Installation"
+   "source": "https://github.com/makeo/PicoLoader/wiki/3.-Software-Installation",
+   "mod": true
   },
   {
    "id": "screws-in",
@@ -2041,7 +2250,8 @@
    "highlight": [
     "screw-case-*"
    ],
-   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation"
+   "source": "https://github.com/makeo/PicoLoader/wiki/2.1.-Normal-Installation",
+   "mod": true
   },
   {
    "id": "sd",
@@ -2077,7 +2287,52 @@
     "port-serial-2"
    ],
    "source": "https://github.com/makeo/PicoLoader/wiki/3.-Software-Installation",
-   "without": "sd2sp2"
+   "without": "sd2sp2",
+   "mod": true
+  },
+  {
+   "id": "turn-over",
+   "title": "Unplug everything and turn the console over",
+   "text": "Unplug the power, the video cable and the controllers, and take out any memory cards. Turn the console upside down on something soft.",
+   "do": [
+    {
+     "root": {
+      "turn": [
+       0,
+       0,
+       180
+      ],
+      "move": [
+       0,
+       112.5,
+       0
+      ]
+     }
+    }
+   ],
+   "camera": {
+    "eye": [
+     90,
+     400,
+     360
+    ],
+    "at": [
+     0,
+     62,
+     0
+    ]
+   },
+   "tools": [],
+   "source": "https://github.com/emukidid/swiss-gc",
+   "sourceName": "Swiss project page",
+   "version": "none",
+   "note": "This add-on works with Swiss, so you need a way to start Swiss first, such as a PicoLoader or a game save.",
+   "links": [
+    {
+     "text": "Ways to start Swiss",
+     "url": "https://gamecube.guide/guide/ways-in/"
+    }
+   ]
   },
   {
    "id": "fit-sd2sp2",
@@ -2124,6 +2379,7 @@
    "source": "https://www.laserbear.net/products/gamecube-sd2sp2-v2-0-sd-card-adapter-for-serial-port-2",
    "sourceName": "Laser Bear product page",
    "adapter": "sd2sp2",
+   "note": "Late DOL-001 consoles and every DOL-101 have no Serial Port 2, so it does not fit those.",
    "caution": "Fit it with the console unplugged. If it stops early, take it out and look for a crooked start. Do not force it."
   },
   {
@@ -2416,7 +2672,37 @@
     ]
    },
    "tools": [],
-   "source": "https://github.com/makeo/PicoLoader/wiki/3.-Software-Installation"
+   "source": "https://github.com/makeo/PicoLoader/wiki/3.-Software-Installation",
+   "mod": true
+  },
+  {
+   "id": "done",
+   "title": "Turn it on",
+   "text": "Plug the console back in, turn it on and start Swiss the way you usually do.",
+   "do": [
+    {
+     "root": {}
+    },
+    {
+     "light": 1
+    }
+   ],
+   "camera": {
+    "eye": [
+     230,
+     250,
+     430
+    ],
+    "at": [
+     0,
+     48,
+     0
+    ]
+   },
+   "tools": [],
+   "source": "https://github.com/emukidid/swiss-gc",
+   "sourceName": "Swiss project page",
+   "version": "none"
   },
   {
    "id": "set-sd2sp2",

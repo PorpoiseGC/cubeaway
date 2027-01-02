@@ -11,8 +11,8 @@ export function createStage(box) {
   let dirty = 2, stale = true, wide = null; const tasks = new Set(), still = new WeakSet(); /* the tasks that only move the camera */
   /** draw(): the model has changed. look(): only the camera has. The first and the last picture of a movement always get fresh shadows. */
   const look = () => { if (!dirty) stale = true; dirty = Math.max(dirty, 2); }, draw = () => { look(); stale = true; }; ctl.addEventListener('change', look);
-  let held = null; const over = new THREE.Vector3(); /* the part on its own, and the way from it to a light over your left shoulder, so that no side of it is dark */
-  const render = () => { if (held) rim.position.copy(cam.position).sub(ctl.target).normalize().add(over.set(-0.35, 0.45, 0).applyQuaternion(cam.quaternion)); r.shadowMap.needsUpdate = stale; stale = false; r.render(scene, cam); };
+  let held = []; const over = new THREE.Vector3(); /* the part on its own, and the way from it to a light over your left shoulder, so that no side of it is dark */
+  const render = () => { if (held.length) rim.position.copy(cam.position).sub(ctl.target).normalize().add(over.set(-0.35, 0.45, 0).applyQuaternion(cam.quaternion)); r.shadowMap.needsUpdate = stale; stale = false; r.render(scene, cam); };
   // ---- sharpness: full whenever the picture is at rest. A computer that cannot keep up gets fewer pixels while something moves ----
   const full = Math.min(devicePixelRatio, 2), least = Math.min(full, 0.75); let pace = full, slow = 0, fast = 0, seen = 0, rest = 0, late = false; const sharp = (k) => { if (r.getPixelRatio() !== k) { r.setPixelRatio(k); if (wide) spread(); } };
   const keepUp = (gap) => {
@@ -44,7 +44,7 @@ export function createStage(box) {
   const prepare = async (root) => { await r.compileAsync(root, cam, scene).catch(() => {}); await upload(root); };
   // ---- one part on its own: the camera and the lights see a layer that only its shapes are on. The floor and everything else stay where they are, but are not drawn ----
   const far = [ctl.minDistance, ctl.maxDistance];
-  /** Draws only this object, about r mm in size. Pass nothing to draw everything again. */
-  const only = (o, r) => { held?.traverse(q => q.layers.disable(1)); held = o || null; o?.traverse(q => q.layers.enable(1)); cam.layers.set(o ? 1 : 0); rim.intensity = o ? 2.4 : 0.8; if (!o) rim.position.set(...RIM); for (const l of [key, rim]) l.layers.enable(1); cam.near = o ? Math.min(5, Math.max(0.5, r * 0.2)) : 5; [ctl.minDistance, ctl.maxDistance] = o ? [r * 1.25 + 2, r * 14 + 60] : far; cam.updateProjectionMatrix(); draw(); };
+  /** Draws only this object, or these, about r mm in size. Pass nothing to draw everything again. */
+  const only = (o, r) => { for (const h of held) h.traverse(q => q.layers.disable(1)); held = o ? [o].flat() : []; for (const h of held) h.traverse(q => q.layers.enable(1)); cam.layers.set(o ? 1 : 0); rim.intensity = o ? 2.4 : 0.8; if (!o) rim.position.set(...RIM); for (const l of [key, rim]) l.layers.enable(1); cam.near = o ? Math.min(5, Math.max(0.5, r * 0.2)) : 5; [ctl.minDistance, ctl.maxDistance] = o ? [r * 1.25 + 2, r * 14 + 60] : far; cam.updateProjectionMatrix(); draw(); };
   return { open, only, upload, prepare, look, ease, renderer: r, scene, camera: cam, controls: ctl, draw, animate, wait, fly, steer, floor, key, tasks };
 }

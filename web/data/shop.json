@@ -1,0 +1,21 @@
+{
+ "about": "Where to buy the mods in the model. A maker's link puts the code on the basket and opens the product. If an offer ends, change it here. A new maker needs an entry in makers, under the name its mods have in data/install.json. more: mods without a model here. One with a page is sold by a maker above, and one with a link goes to its maker's own site and pays nobody.",
+ "makers": {
+  "Laser Bear": { "code": "LUKETOWERS", "offer": "5% off", "link": "https://www.laserbear.net/discount/LUKETOWERS?dt_id=3888474&redirect=/products/" }
+ },
+ "products": {
+  "laserbear": { "maker": "Laser Bear", "name": "PicoLoaderLB kit", "page": "picoloader-rev-1-4" },
+  "sd2sp2": { "maker": "Laser Bear", "name": "SD2SP2 V2.0 ACE", "page": "gamecube-sd2sp2-v2-0-sd-card-adapter-for-serial-port-2" },
+  "eth2sp1": { "maker": "Laser Bear", "name": "ETH2SP1", "page": "gamecube-eth2sp1-ethernet-adapter-for-swiss-bba-alternative" }
+ },
+ "more": [
+  { "maker": "Laser Bear", "name": "USB-C Power Module", "text": "Runs the console from a USB-C charger of 45 W or more. Not every charger works.", "page": "gamecube-usb-c-power-module" },
+  { "maker": "Laser Bear", "name": "Blue Retro Internal Adapter", "text": "Takes the place of the controller board and adds Bluetooth controllers.", "page": "gamecube-blue-retro-internal-adapter" },
+  { "maker": "Laser Bear", "name": "SD2SP1", "text": "An SD card reader for Serial Port 1, for consoles without Serial Port 2.", "page": "gamecube-sd2sp1-sd-card-adapter-for-serial-port-1" },
+  { "maker": "Laser Bear", "name": "WavePhoenix", "text": "A new receiver for a WaveBird controller.", "page": "wavephoenix-replacement-wavebird-gamecube-receiver" },
+  { "maker": "Team OffBroadway", "name": "FlippyDrive", "text": "Loads games from a microSD card and keeps the disc drive. No soldering.", "link": "https://www.crowdsupply.com/team-offbroadway/flippydrive" },
+  { "maker": "GC Loader", "name": "GC Loader", "text": "Takes the place of the disc drive and loads games from an SD card. No soldering.", "link": "https://gc-loader.com/" },
+  { "maker": "webhdx", "name": "PicoBoot", "text": "Starts Swiss from a Raspberry Pi Pico that you solder in.", "link": "https://github.com/webhdx/PicoBoot" },
+  { "maker": "Insurrection Industries", "name": "Carby", "text": "HDMI from the Digital AV Out port, which late consoles do not have.", "link": "https://insurrectionindustries.com/carby/" }
+ ]
+}

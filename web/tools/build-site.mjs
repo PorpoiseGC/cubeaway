@@ -51,7 +51,7 @@ write('source/LICENSE-PicoLoader.txt', readFileSync(join(ROOT, 'assets/picoloade
 let page = lift(read(join(ROOT, 'viewer/index.html')));
 /** Replaces something that must be on the page exactly once. */
 const swap = (what, pattern, text) => { const n = [...page.matchAll(new RegExp(pattern, 'g'))].length; if (n !== 1) fail(`expected one ${what} in viewer/index.html, found ${n}`); page = page.replace(pattern, () => text); };
-const map = JSON.stringify({ imports: Object.fromEntries(Object.entries(IMPORTS).map(([k, v]) => { const p = PACKAGES.find(p => v.startsWith(`${p}/`)); return [k, `./${libs[p]}${v.slice(p.length)}`]; })) });
+const map = JSON.stringify({ imports: Object.fromEntries(Object.entries(IMPORTS).map(([k, v]) => { const p = PACKAGES.find(p => v.startsWith(`${p}/`)); return [k, `${BASE}${libs[p]}${v.slice(p.length)}`]; })) });
 const esc = (s) => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
 const PERSON = { '@type': 'Person', name: 'Luke Towers', url: 'https://luketowers.ca', sameAs: ['https://github.com/LukeTowers'] };
 const LD = { '@context': 'https://schema.org', '@type': 'WebApplication', name: NAME, url: `${SITE}${BASE}`, description: ABOUT, applicationCategory: 'EducationalApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript and WebGL', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'CAD' }, inLanguage: 'en', image: `${SITE}${BASE}share.jpg`, author: PERSON, creator: PERSON };
@@ -59,12 +59,15 @@ const meta = (o) => Object.entries(o).map(([k, v]) => `<meta ${k.startsWith('og:
 swap('title', /<title>[^<]*<\/title>/, `<title>${TITLE}</title>\n<link rel="canonical" href="${SITE}${BASE}">\n${meta({ description: ABOUT, author: 'Luke Towers', 'application-name': NAME, robots: 'index, follow, max-image-preview:large', 'mobile-web-app-capable': 'yes', 'apple-mobile-web-app-capable': 'yes', 'apple-mobile-web-app-title': SHORT, 'apple-mobile-web-app-status-bar-style': 'default', 'og:type': 'website', 'og:site_name': NAME, 'og:locale': 'en_CA', 'og:url': `${SITE}${BASE}`, 'og:title': TITLE, 'og:description': ABOUT, ...(pictures || inside ? { 'og:image': CARD, 'og:image:type': 'image/jpeg', 'og:image:width': 1200, 'og:image:height': 630, 'og:image:alt': 'A 3D model of an indigo GameCube, partly taken apart', 'twitter:card': 'summary_large_image', 'twitter:image': CARD } : {}), 'twitter:title': TITLE, 'twitter:description': ABOUT })}\n<script type="application/ld+json">${JSON.stringify(LD).replaceAll('<', '\\u003c')}</script>`);
 swap('icon link', /<link rel="icon"[^>]*>/, ICON);
 swap('import map', /<script type="importmap">[^<]*<\/script>/, `<script type="importmap">${map}</script>`);
-swap('stylesheet', /<link rel="stylesheet" href="viewer\.css">/, `<link rel="stylesheet" href="./${app}/viewer.css">`);
-swap('</head>', /<\/head>/, `${order.map(f => `<link rel="modulepreload" href="./${place(f)}">`).join('\n')}\n${inside ? '' : FATHOM}${FRAME.head}\n</head>`);
-swap('page script', /<script type="module" src="page\.js">/, `<script type="module" src="./${app}/page.js">`);
+swap('stylesheet', /<link rel="stylesheet" href="viewer\.css">/, `<link rel="stylesheet" href="${BASE}${app}/viewer.css">`);
+swap('</head>', /<\/head>/, `${order.map(f => `<link rel="modulepreload" href="${BASE}${place(f)}">`).join('\n')}\n${inside ? '' : FATHOM}${FRAME.head}\n</head>`);
+swap('page script', /<script type="module" src="page\.js">/, `<script type="module" src="${BASE}${app}/page.js">`);
 swap('credits link', /<a href="https:\/\/gamecube\.guide\/credits">/, `<a href="${CREDITS}">`);
 if (FRAME.top) swap('body', /<body>/, `<body>\n${FRAME.top}`);
 write('index.html', page);
+// Every product has an address of its own that opens its guide, for its maker to link to: install/<name>/. It is the same page with another title, so the addresses in it start at the root.
+const guides = Object.entries(JSON.parse(read(join(ROOT, 'data/install.json'))).guides).filter(([, g]) => g.product).map(([id, g]) => ({ id, path: `${BASE}install/${id}/`, title: `Install the ${g.name} in 3D: ${NAME}`, about: `An interactive 3D guide to fitting the ${g.name} to a GameCube. Watch each step, turn the console to see it from any side, and go at your own pace. Unofficial.` }));
+for (const g of guides) write(`install/${g.id}/index.html`, page.replace('<html lang="en">', `<html lang="en" data-guide="${g.id}">`).replace(/<script type="application\/ld\+json">.*?<\/script>\n?/, '').replaceAll(`"${SITE}${BASE}"`, `"${SITE}${g.path}"`).replaceAll(TITLE, esc(g.title)).replaceAll(ABOUT, esc(g.about)));
 
 // ---- headers ----
 // Library folders carry their version in the name and ours a hash, so they can be kept forever. Everything else is checked with the server each visit, which costs little and means a new version shows up at once.
@@ -93,7 +96,7 @@ ${pictures ? ['share.jpg', 'favicon-96.png', 'icon-192.png', 'icon-512.png', 'ap
 const pic = (src, sizes, purpose) => ({ src, sizes, type: 'image/png', purpose });
 write('site.webmanifest', JSON.stringify({ id: BASE, name: NAME, short_name: SHORT, description: ABOUT, start_url: BASE, scope: BASE, display: 'standalone', lang: 'en', categories: ['education', 'utilities'], theme_color: '#0f0d1c', background_color: '#0f0d1c',
   icons: pictures || inside ? ['any', 'maskable'].flatMap(use => [pic(`${BASE}icon-192.png`, '192x192', use), pic(`${BASE}icon-512.png`, '512x512', use)]) : [],
-  shortcuts: [{ name: 'Install guide', url: `${BASE}#guide/laserbear/1` }, { name: 'Explore the console', url: `${BASE}#explore/` }],
+  shortcuts: [{ name: 'Mods', url: `${BASE}#mods` }, { name: 'Explore the console', url: `${BASE}#explore/` }],
   ...(pictures ? { screenshots: [{ src: '/screen-wide.jpg', sizes: '1280x800', type: 'image/jpeg', form_factor: 'wide', label: 'The console partly taken apart' }, { src: '/screen-phone.jpg', sizes: '780x1688', type: 'image/jpeg', form_factor: 'narrow', label: 'The install guide on a phone' }] } : {}) }, null, 2));
 if (!inside) write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 if (!inside) write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', '/credits'].map(p => `  <url><loc>${SITE}${p}</loc></url>`).join('\n')}\n</urlset>\n`);
@@ -114,13 +117,13 @@ if (pictures) {
     for (const [file, size, back, far] of [['icon-512.png', 512, '#0f0d1c', 1.3], ['icon-192.png', 192, '#0f0d1c', 1.3], ['apple-touch-icon.png', 180, '#0f0d1c', 1.15], ['favicon-96.png', 96, 'transparent', 0.93]]) { await p.setViewportSize({ width: size, height: size }); await p.evaluate(([back, far]) => { document.documentElement.style.setProperty('--icon', back); stage.controls.target.set(0, 51, 0); stage.camera.position.set(230 * far, 51 + 184 * far, 400 * far); stage.controls.update(); stage.draw(); }, [back, far]); await p.waitForTimeout(400); await p.screenshot({ path: join(OUT, file), omitBackground: true }); }
     // The pictures browsers show when they offer to install the app.
     const screen = async (file, size, scale, hash, act) => { const c = await b.newContext({ viewport: size, deviceScaleFactor: scale, colorScheme: 'light' }), q = await c.newPage(); await c.route(/usefathom\.com/, r => r.fulfill({ body: '' })); await q.goto(`http://127.0.0.1:${server.address().port}/${hash}`); await q.waitForFunction(() => window.ready && !document.getElementById('boot'), null, { timeout: 30000 }); await act(q); await q.waitForTimeout(1300); await q.screenshot({ path: join(OUT, file), type: 'jpeg', quality: 82 }); };
-    await Promise.all([screen('screen-wide.jpg', { width: 1280, height: 800 }, 1, '#explore/', q => q.locator('#explode').fill('0.5')), screen('screen-phone.jpg', { width: 390, height: 844 }, 2, '#guide/laserbear/12', async () => {})]);
+    await Promise.all([screen('screen-wide.jpg', { width: 1280, height: 800 }, 1, '#explore/', q => q.locator('#explode').fill('0.5')), screen('screen-phone.jpg', { width: 390, height: 844 }, 2, '#guide/picoloader/12', async () => {})]);
   } finally { await b?.close(); server.close(); }
 }
 
 // ---- offline copy ----
-const keep = [...list(OUT).map(f => relative(OUT, f)).filter(f => !/^(_headers|viewer\.json|404\.html|robots\.txt|sitemap\.xml|share\.jpg|screen-|source\/)|LICENSE$/.test(f)).map(f => BASE + f.replace(/^index\.html$/, '').replace(/^credits\.html$/, 'credits').replace(/^credits\/index\.html$/, 'credits/')), ...FRAME.keep], sw = read(join(ROOT, 'site/sw.js'));
-write('sw.js', `self.SITE = ${JSON.stringify({ version: createHash('sha256').update(digest(list(OUT)) + sw).digest('hex').slice(0, 10), files: keep, pages: [BASE, CREDITS], name: inside ? 'cubeaway' : 'site' })};\n${sw}`);
+const keep = [...list(OUT).map(f => relative(OUT, f)).filter(f => !/^(_headers|viewer\.json|404\.html|robots\.txt|sitemap\.xml|share\.jpg|screen-|source\/)|LICENSE$/.test(f)).map(f => BASE + f.replace(/^(install\/[\w-]+\/)?index\.html$/, '$1').replace(/^credits\.html$/, 'credits').replace(/^credits\/index\.html$/, 'credits/')), ...FRAME.keep], sw = read(join(ROOT, 'site/sw.js'));
+write('sw.js', `self.SITE = ${JSON.stringify({ version: createHash('sha256').update(digest(list(OUT)) + sw).digest('hex').slice(0, 10), files: keep, pages: [BASE, CREDITS, ...guides.map(g => g.path)], name: inside ? 'cubeaway' : 'site' })};\n${sw}`);
 
 // ---- check and report ----
 let total = 0, count = 0; const PRIVATE = /\/Users\/|\/home\/[a-z]|[\w.+-]+@[\w-]+\.[a-z]{2,}|references\/raw|BEGIN [A-Z ]*PRIVATE KEY/i;
