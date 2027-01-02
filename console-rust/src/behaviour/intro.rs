@@ -45,12 +45,12 @@ impl Intro {
     fn apart(&self) -> f32 {
         let part = |from: f32, to: f32| ((self.ending - from) / (to - from)).clamp(0.0, 1.0);
         let shut = part(SHUTS, CLAP);
-        WIDEST * if self.ending < SHUTS { glide(part(OPENS, OPENED)) } else { 1.0 - shut * shut }
+        WIDEST * if self.ending < SHUTS { smoothstep(part(OPENS, OPENED)) } else { 1.0 - shut * shut }
     }
 
     fn give(&self) -> f32 {
         let part = ((self.ending - CLAP) / (ENDS - CLAP)).clamp(0.0, 1.0);
-        (part * 360.0).sine() * (1.0 - part) * GIVE
+        (part * 360.0).sin_degrees() * (1.0 - part) * GIVE
     }
 
     /// Whatever is going on ends soon, and nothing jumps.
@@ -59,7 +59,7 @@ impl Intro {
             self.is_brief = true;
         } else if self.ending < SHUTS {
             // It shuts from as far as it was open.
-            self.ending = SHUTS + (CLAP - SHUTS) * (1.0 - self.apart() / WIDEST).max(0.0).root();
+            self.ending = SHUTS + (CLAP - SHUTS) * (1.0 - self.apart() / WIDEST).max(0.0).sqrt();
         } else if self.ending >= CLAP {
             self.ending = ENDS;
         }
@@ -127,7 +127,7 @@ impl Explorer {
 
     pub fn lift_veil(&mut self) {
         if self.mode != Mode::Intro {
-            self.intro.veil = self.intro.veil.towards(0, STEP / LIFT);
+            self.intro.veil = self.intro.veil.move_towards(0, STEP / LIFT);
         }
     }
 }

@@ -173,7 +173,7 @@ impl Explorer {
         self.tree.node = Some(node);
         self.tree.grow(&self.machine);
         self.mode = Mode::Tree;
-        self.pan = place(0, 0, 0);
+        self.pan = vec3(0, 0, 0);
         self.glow = 1.0;
         self.play(Effect::Open);
     }
@@ -182,12 +182,12 @@ impl Explorer {
     pub fn step_tree(&mut self, way: i32) {
         self.tree.grow(&self.machine);
         let &Line { node, under, has_more, is_open, .. } = self.tree.line();
-        if pressed(B) {
+        if just_pressed(B) {
             self.mode = Mode::View;
             self.choose(self.tree.first.filter(|first| self.machine.has(*first)));
             return self.play(Effect::Back);
         }
-        if pressed(A) && node.part().is_some() {
+        if just_pressed(A) && node.part().is_some() {
             self.mode = Mode::View;
             self.zoom = 1.0;
             return self.play(Effect::Change);
@@ -197,14 +197,14 @@ impl Explorer {
             if (0..self.tree.lines.len() as i32).contains(&next) {
                 self.go_to_line(next as usize);
             }
-        } else if pressed(RIGHT) || pressed(A) && !is_open {
+        } else if just_pressed(RIGHT) || just_pressed(A) && !is_open {
             if has_more && !is_open {
                 self.tree.set_open(node, true);
                 self.play(Effect::Group);
             } else if has_more {
                 self.go_to_line(self.tree.at + 1);
             }
-        } else if pressed(LEFT) || pressed(A) {
+        } else if just_pressed(LEFT) || just_pressed(A) {
             if is_open {
                 self.tree.set_open(node, false);
                 self.play(Effect::Group);

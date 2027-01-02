@@ -10,8 +10,8 @@ const SQUEEZE: f32 = 160.0;
 /// Here up is positive.
 #[derive(Default)]
 pub struct Controls {
-    pub stick: Point,
-    pub c_stick: Point,
+    pub stick: Vec2,
+    pub c_stick: Vec2,
     pub left: f32,
     pub right: f32,
 }
@@ -20,15 +20,15 @@ impl Controls {
     pub fn read() -> Controls {
         let raw = &player(1).raw;
         Controls {
-            stick: point(curve(raw.x), curve(raw.y)),
-            c_stick: point(curve(raw.cx), curve(raw.cy)),
+            stick: vec2(curve(raw.x), curve(raw.y)),
+            c_stick: vec2(curve(raw.cx), curve(raw.cy)),
             left: squeeze(raw.l),
             right: squeeze(raw.r),
         }
     }
 
     pub fn is_busy(&self) -> bool {
-        let resting = point(0, 0);
+        let resting = vec2(0, 0);
         player(1).held != 0 || self.stick != resting || self.c_stick != resting || self.left + self.right > 0.0
     }
 

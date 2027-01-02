@@ -10,7 +10,7 @@ use porpoise::prelude::*;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Row {
-    Colour,
+    Color,
     Power,
     Disc,
     Controller,
@@ -33,7 +33,7 @@ pub const PAGES: [(&str, &[Row]); 2] = [
     (
         "Console",
         &[
-            Row::Colour,
+            Row::Color,
             Row::Power,
             Row::Disc,
             Row::Controller,
@@ -60,7 +60,7 @@ impl Row {
 
     pub fn name(self) -> &'static str {
         match self {
-            Row::Colour => "Colour",
+            Row::Color => "Colour",
             Row::Power => "Power",
             Row::Disc => "Game disc",
             Row::Controller => "Controller",
@@ -92,7 +92,7 @@ impl Explorer {
         let (machine, settings) = (&self.machine, &self.settings);
         let either = |on: bool, yes, no| Some(if on { yes } else { no });
         match row {
-            Row::Colour => Some(SCHEMES[machine.scheme].name),
+            Row::Color => Some(SCHEMES[machine.scheme].name),
             Row::Power => either(machine.power, "On", "Off"),
             Row::Disc => either(machine.disc, "In", "Out"),
             Row::Controller => either(machine.is_wanted(0), "Plugged in", "None"),
@@ -124,7 +124,7 @@ impl Explorer {
     }
 
     pub fn step_help(&mut self) {
-        if pressed(A) || pressed(B) || pressed(START) {
+        if just_pressed(A) || just_pressed(B) || just_pressed(START) {
             self.mode = Mode::Menu;
             self.play(Effect::Back);
         }
@@ -135,14 +135,14 @@ impl Explorer {
             return;
         }
         self.move_cursor();
-        if pressed(B) || pressed(START) {
+        if just_pressed(B) || just_pressed(START) {
             self.mode = self.before_menu;
             return self.play(Effect::Back);
         }
-        if pressed(A) && way == 0 {
+        if just_pressed(A) && way == 0 {
             way = 1;
         }
-        if way != 0 && (pressed(A) || !self.row.is_button()) {
+        if way != 0 && (just_pressed(A) || !self.row.is_button()) {
             self.change(way);
         }
     }
@@ -162,7 +162,7 @@ impl Explorer {
     }
 
     fn move_cursor(&mut self) {
-        let way = pressed(DOWN) as i32 - pressed(UP) as i32;
+        let way = just_pressed(DOWN) as i32 - just_pressed(UP) as i32;
         if way == 0 {
             return;
         }
@@ -178,7 +178,7 @@ impl Explorer {
             self.play(Effect::Change);
         }
         match self.row {
-            Row::Colour => {
+            Row::Color => {
                 self.machine.scheme = (self.machine.scheme as i32 + way).rem_euclid(SCHEMES.len() as i32) as usize
             }
             Row::Power => self.machine.switch_power(&mut self.signals),

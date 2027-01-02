@@ -18,9 +18,9 @@ pub fn read(file: &[u8]) -> Vec<Sound> {
 fn sound(file: &[u8], tracks: &[usize]) -> Sound {
     let head = HEAD + tracks[0] * TRACK_HEAD;
     let length = number(file, head + 4) as usize;
-    let repeat_from = usize::try_from(number(file, head + 8)).ok();
-    let tracks = tracks.iter().map(|track| read_track(file, HEAD + track * TRACK_HEAD, length)).collect();
-    Sound { length, rate: RATE, repeat_from, tracks }
+    let loop_start = usize::try_from(number(file, head + 8)).ok();
+    let channels = tracks.iter().map(|track| read_track(file, HEAD + track * TRACK_HEAD, length)).collect();
+    Sound { length, rate: RATE, loop_start, channels }
 }
 
 fn read_track(file: &[u8], head: usize, length: usize) -> Packed {

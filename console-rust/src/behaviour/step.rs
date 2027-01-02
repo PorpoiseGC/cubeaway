@@ -9,7 +9,7 @@ use crate::{
     parts::COARSE,
     sound::{BUMP, Effect, Signals},
 };
-use porpoise::{camera::Ray, prelude::*};
+use porpoise::{camera::Ray, math::exp, prelude::*};
 
 const NOTCHES: f32 = 28.0; // clicks while the console comes apart
 
@@ -23,7 +23,7 @@ impl Explorer {
             Mode::Intro => self.step_intro(),
             Mode::Menu => self.step_menu(controls, way),
             Mode::Help => self.step_help(),
-            _ if pressed(START) => self.open_menu(),
+            _ if just_pressed(START) => self.open_menu(),
             _ => self.explore(controls, way),
         }
         if self.mode == Mode::InHand && self.chosen.is_none() {
@@ -33,7 +33,7 @@ impl Explorer {
         self.machine.update(controls, self.still, &mut self.signals);
         self.keep_up_with_machine();
         self.fade();
-        self.move_camera(controls.c_stick != point(0, 0));
+        self.move_camera(controls.c_stick != vec2(0, 0));
         if self.pointing && self.pointer_moved {
             self.choose(self.part_under(self.camera().ray_through(self.pointer_on_page())));
         }
@@ -47,14 +47,14 @@ impl Explorer {
     fn explore(&mut self, controls: &Controls, way: i32) {
         self.steer(controls);
         self.pull_apart(controls);
-        if pressed(X) {
+        if just_pressed(X) {
             self.see_through = !self.see_through;
             self.play(if self.see_through { Effect::XRay } else { Effect::Solid });
         }
         if self.mode == Mode::Tree {
             return self.step_tree(way);
         }
-        if self.mode == Mode::View && [UP, DOWN, LEFT, RIGHT].into_iter().any(pressed) {
+        if self.mode == Mode::View && [UP, DOWN, LEFT, RIGHT].into_iter().any(just_pressed) {
             self.open_tree();
             // The press that opens the list does not move its cursor too.
             self.repeat = Repeat { way: held(DOWN) as i32 - held(UP) as i32, wait: Repeat::PAUSE };
@@ -63,13 +63,13 @@ impl Explorer {
         if self.mode == Mode::InHand {
             self.step_through_parts(way);
         }
-        if pressed(A) {
+        if just_pressed(A) {
             self.act();
         }
-        if pressed(Y) {
+        if just_pressed(Y) {
             self.pick_up_or_drop();
         }
-        if pressed(B) {
+        if just_pressed(B) {
             self.go_back();
         }
     }
@@ -78,12 +78,12 @@ impl Explorer {
     fn steer(&mut self, controls: &Controls) {
         let points = held(Z) && self.mode == Mode::View;
         if points && !self.pointing {
-            self.pointer = point(0, self.lifted());
+            self.pointer = vec2(0, self.lifted());
             self.pointer_moved = false;
         }
         self.pointing = points;
         let stick = controls.stick;
-        if stick != point(0, 0) {
+        if stick != vec2(0, 0) {
             self.pointer_moved = true;
         }
         if points {
@@ -93,7 +93,7 @@ impl Explorer {
             self.pointer.y = (self.pointer.y + stick.y * SPEED * shape).clamp(-0.92, 0.92);
         } else {
             // Pulling the stick down brings it closer.
-            self.zoom = (self.zoom * (stick.y * STEP * 1.6).growth()).clamp(0.3, 1.8);
+            self.zoom = (self.zoom * exp(stick.y * STEP * 1.6)).clamp(0.3, 1.8);
         }
         if held(Z) {
             self.slide_view(controls.c_stick);
@@ -105,7 +105,7 @@ impl Explorer {
     }
 
     /// Always by the same share of the picture, near or far. The eye follows the stick, so the console goes the other way.
-    fn slide_view(&mut self, push: Point) {
+    fn slide_view(&mut self, push: Vec2) {
         let far = self.eye.distance * STEP * 0.55;
         let most = if self.mode == Mode::InHand {
             self.eye.distance * 0.3
@@ -141,18 +141,18 @@ impl Explorer {
     fn step_through_parts(&mut self, way: i32) {
         if way != 0 {
             self.step_part(way);
-            self.pan = place(0, 0, 0);
+            self.pan = vec3(0, 0, 0);
         }
         let before = self.chosen;
-        if pressed(DOWN) {
+        if just_pressed(DOWN) {
             self.step_group(1);
         }
-        if pressed(UP) {
+        if just_pressed(UP) {
             self.step_group(-1);
         }
         if self.chosen != before {
             self.play(Effect::Group);
-            self.pan = place(0, 0, 0);
+            self.pan = vec3(0, 0, 0);
         }
     }
 
@@ -164,7 +164,7 @@ impl Explorer {
             self.play(Effect::Back);
         } else {
             self.zoom = 1.0;
-            self.pan = place(0, 0, 0);
+            self.pan = vec3(0, 0, 0);
         }
     }
 
@@ -184,10 +184,10 @@ impl Explorer {
 
     fn fade(&mut self) {
         let below = self.mode_below();
-        self.alone = self.alone.towards((below == Mode::InHand) as u8, STEP * 3.5);
+        self.alone = self.alone.move_towards((below == Mode::InHand) as u8, STEP * 3.5);
         self.panel = self.panel.follow((self.chosen.is_some() && self.is_free()) as u8, 9.0);
         self.side = self.side.follow((below == Mode::Tree) as u8, 9.0);
-        self.glow = self.glow.towards(0, STEP * 1.2);
+        self.glow = self.glow.move_towards(0, STEP * 1.2);
         self.lift_veil();
     }
 

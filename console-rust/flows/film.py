@@ -5,25 +5,25 @@ LIMIT = 150
 def flow(gc):
     def turn(x, y, seconds):
         gc.stick(x, y, 'C')
-        gc.play_for(seconds)
+        gc.wait_seconds(seconds)
         gc.stick(0, 0, 'C')
 
     def zoom(y, seconds):
         gc.stick(0, y)
-        gc.play_for(seconds)
+        gc.wait_seconds(seconds)
         gc.stick(0, 0)
 
     def squeeze(which, seconds):
         gc.trigger(which, 1)
-        gc.play_for(seconds)
+        gc.wait_seconds(seconds)
         gc.trigger(which, 0)
 
     def tap(button, times=1, pause=.3):
         for _ in range(times):
             gc.press(button)
-            gc.play_for(pause)
+            gc.wait_seconds(pause)
 
-    gc.play_for(7)
+    gc.wait_seconds(7)
     turn(.6, 0, 1.2)
     tap('A', pause=1.8)
     tap('A', pause=1.2)
@@ -44,7 +44,7 @@ def flow(gc):
     zoom(-1, .5)
     turn(.6, .3, 2)
     turn(0, -1, 2)
-    gc.play_for(1.2)
+    gc.wait_seconds(1.2)
     turn(0, 1, 1.5)
     tap('D_RIGHT', 2, 1.3)
     tap('B', pause=1)
@@ -64,7 +64,7 @@ def flow(gc):
     # The controller on the screen moves with this one.
     for x, y in ((1, 0), (-1, 0)):
         gc.stick(x, y)
-        gc.play_for(.4)
+        gc.wait_seconds(.4)
     gc.stick(0, 0)
     tap('B', 2, .25)
     turn(.6, .1, 2.2)
@@ -72,7 +72,7 @@ def flow(gc):
     # A wide screen.
     tap('START', pause=.5)
     squeeze('R', .2)
-    gc.play_for(.3)
+    gc.wait_seconds(.3)
     tap('D_DOWN', 5, .2)
     tap('A', pause=1)
     tap('START', pause=1.2)
@@ -80,4 +80,4 @@ def flow(gc):
     squeeze('R', 1.7)
     turn(-.6, 0, 3)
     squeeze('L', 1.7)
-    gc.play_for(1.5)
+    gc.wait_seconds(1.5)

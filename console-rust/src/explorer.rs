@@ -66,11 +66,11 @@ pub struct Explorer {
     pub goal_before: Orbit,
     pub zoom: f32,
     /// How far the view has been moved, in millimetres.
-    pub pan: Place,
+    pub pan: Vec3,
 
     /// The pointer is there while Z is held. -1 to 1, and up is positive.
     pub pointing: bool,
-    pub pointer: Point,
+    pub pointer: Vec2,
     pub pointer_moved: bool,
 
     /// How far away everything but the part in the hand is, 0 to 1.
@@ -97,7 +97,7 @@ impl Default for Explorer {
         Explorer {
             mode: Mode::View,
             before_menu: Mode::View,
-            row: Row::Colour,
+            row: Row::Color,
             settings: Settings { turns_when_idle: true, music: 3, effects: 3, rumble: true, smooth: true, wide: false },
             machine: Machine::default(),
             chosen: None,
@@ -108,13 +108,13 @@ impl Default for Explorer {
             signals: Signals::default(),
             background: None,
             // It swings in from the side.
-            eye: Orbit { yaw: goal.yaw - 51.566, distance: 900.0, at: place(0, 52, 0), ..goal },
+            eye: Orbit { yaw: goal.yaw - 51.566, distance: 900.0, at: vec3(0, 52, 0), ..goal },
             goal,
             goal_before: goal,
             zoom: 1.0,
-            pan: place(0, 0, 0),
+            pan: vec3(0, 0, 0),
             pointing: false,
-            pointer: point(0, 0),
+            pointer: vec2(0, 0),
             pointer_moved: false,
             alone: 0.0,
             panel: 0.0,
@@ -132,7 +132,7 @@ impl Default for Explorer {
 
 impl Scene for Explorer {
     fn enter(&mut self) {
-        porpoise::input::controller_trouble_is_mine();
+        porpoise::input::hide_controller_message();
         match porpoise::sys::argument("scene").as_str() {
             "" => self.start_intro(),
             name => scenes::set(self, name),
@@ -207,7 +207,7 @@ impl Explorer {
         self.chosen = None;
         self.last = None;
         self.see_through = false;
-        self.pan = place(0, 0, 0);
+        self.pan = vec3(0, 0, 0);
         self.goal = Orbit::START;
         self.zoom = 1.0;
         self.machine.apart = 0.0;

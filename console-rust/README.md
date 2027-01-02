@@ -22,6 +22,8 @@ cd cubeaway/console-rust
 porpoise dev
 ```
 
+This plays it in a window. `porpoise release` makes the files for players: `out/cubeaway.iso`, for Swiss and Dolphin, and `out/cubeaway-release.dol`, for loaders that start only a `.dol`. Dolphin plays the sound only with Config > Audio > **LLE Recompiler**.
+
 ## Controls
 
 | | |
@@ -44,7 +46,7 @@ This is the largest sample. The same console can also be explored [in your brows
 **Every part knows two places.** One is where it belongs, and the other is where it goes when the console is apart. `apart` runs from 0 to 1, and the part is somewhere between the two. A part can be fixed to another one, and then it moves with it.
 
 ```rust
-let at = place_of(part.home).mix(place_of(part.apart), self.apart) + moved.shift;
+let at = place_of(part.home).lerp(place_of(part.apart), self.apart) + moved.shift;
 let mut own = Matrix::from_quaternion(part.turn, at);
 ```
 
@@ -69,7 +71,7 @@ seen.sort_by(|a, b| a.distance.total_cmp(&b.distance));
 
 ## How it is tested
 
-The [first version](../console) of this program was written in C, and its pictures are the ones this version must match: 17 views and 4 screens. Tests go through every part, and check that the camera never ends up inside the console. Eleven views have a limit for how much the chip may have to draw. One of them, with everything plugged in, is over its limit by 4 to 7 % since the shapes got more detail.
+The [first version](../console) of this program was written in C, and its pictures are the ones this version must match: 17 views and 4 screens. Tests go through every part, and check that the camera never ends up inside the console. Eleven views have a limit for how much the chip may have to draw. Four of them are over their limit since the shapes follow 3D scans of a real console: three by 1 to 5 %, and the one with everything plugged in by 16 %.
 
 ## Try this
 
@@ -83,4 +85,4 @@ Like all of Cubeaway, it is under the [GPL, version 2](../LICENSE) only, because
 
 ## Size
 
-The program is too large for a memory card and needs an SD card. [Swiss](https://github.com/emukidid/swiss-gc) can start a program of about 16.7 MB at most, and this one is 15.6 MB.
+Cubeaway is 16.1 MB, so it needs an SD card. It does not fit on a memory card.

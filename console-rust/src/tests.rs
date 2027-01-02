@@ -13,7 +13,7 @@ use crate::{
 use porpoise::{camera::Ray, prelude::*, testing::*};
 
 fn explorer() -> &'static Explorer {
-    the::<Explorer>()
+    current_scene::<Explorer>()
 }
 
 /// The program after its intro, with something changed.
@@ -54,7 +54,7 @@ it!("begins with eight knocks, a chord, and a console that opens and claps shut"
     expect(updates > 260 && updates < 275).to_be(true);
     expect(widest > 0.29 && widest < 0.31).to_be(true);
     expect((explorer().machine.apart, explorer().intro.squash)).to_be((0.0, 0.0));
-    expect(explorer().intro.veil).to_be_above(0.9);
+    expect(explorer().intro.veil).to_be_greater_than(0.9);
     wait(30);
     expect(explorer().intro.veil).to_be(0.0);
 });
@@ -76,7 +76,7 @@ it!("skips the end of the intro at any moment, and nothing jumps", {
         for _ in 0..47 {
             let open = explorer().machine.apart;
             wait(1);
-            expect((explorer().machine.apart - open).abs()).to_be_below(0.04);
+            expect((explorer().machine.apart - open).abs()).to_be_less_than(0.04);
         }
         release(A);
         expect(explorer().mode).to_be(Mode::View);
@@ -104,13 +104,13 @@ it!("turns with the C-stick, and zooms with the stick", {
     let yaw = explorer().goal.yaw;
     push_c_stick(1, 0);
     wait(60);
-    expect(explorer().goal.yaw).to_be_above(yaw + 100.0);
+    expect(explorer().goal.yaw).to_be_greater_than(yaw + 100.0);
 
     push_c_stick(0, 0);
     let yaw = explorer().goal.yaw;
     push_stick(0, 1);
     wait(60);
-    expect(explorer().zoom).to_be_below(0.5);
+    expect(explorer().zoom).to_be_less_than(0.5);
     expect(explorer().goal.yaw).to_be(yaw);
 });
 
@@ -118,11 +118,11 @@ it!("comes apart faster when R is squeezed harder", {
     start_with(|_| {});
     squeeze(0.0, 0.45, 30);
     let slow = explorer().machine.apart;
-    expect(slow).to_be_above(0);
+    expect(slow).to_be_greater_than(0);
 
     start_with(|_| {});
     squeeze(0.0, 1.0, 30);
-    expect(explorer().machine.apart).to_be_above(slow * 3.0);
+    expect(explorer().machine.apart).to_be_greater_than(slow * 3.0);
     squeeze(0.0, 1.0, 90);
     expect(explorer().machine.apart).to_be(1.0);
     squeeze(1.0, 0.0, 120);
@@ -181,10 +181,10 @@ it!("chooses nothing with the pointer until it moves", {
 
 it!("finds the lid from above, and what is under it when the case is glass", {
     start_with(|_| {});
-    let down = Ray { from: place(0, 400, 20), way: place(0, -1, 0) };
+    let down = Ray { origin: vec3(0, 400, 20), direction: vec3(0, -1, 0) };
     let on_top = |part: Option<usize>| part.is_some_and(|part| ["jewel", "disc-lid"].contains(&PARTS[part].id));
     expect(on_top(explorer().part_under(down))).to_be(true);
-    expect(explorer().part_under(Ray { way: place(0, 1, 0), ..down })).to_be(None);
+    expect(explorer().part_under(Ray { direction: vec3(0, 1, 0), ..down })).to_be(None);
 
     start_with(|explorer| explorer.see_through = true);
     expect(explorer().part_under(down).is_some()).to_be(true);
@@ -217,7 +217,7 @@ it!("goes back to the console with everything plugged in", {
     expect(explorer().mode).to_be(Mode::View);
     let machine = &explorer().machine;
     expect(machine.plugged).to_be([1.0; PLUGS]);
-    expect(machine.order.len()).to_be_above((before + 30) as f32);
+    expect(machine.order.len()).to_be_greater_than((before + 30) as f32);
 });
 
 it!("takes a card out by its door", {
@@ -254,7 +254,7 @@ it!("turns the pages of the menu with L and R, and nothing comes apart", {
     press(UP);
     expect(explorer().row).to_be(Row::Exit);
     squeeze(1.0, 0.0, 5);
-    expect(explorer().row).to_be(Row::Colour);
+    expect(explorer().row).to_be(Row::Color);
     expect(explorer().machine.apart).to_be(0.0);
 });
 
@@ -275,7 +275,7 @@ it!("lists every part once, under the right line", {
         for (i, line) in lines.iter().enumerate() {
             expect(lines.iter().filter(|other| other.node == line.node).count()).to_be(1);
             if let Some(under) = line.under {
-                expect(under).to_be_below(i as f32);
+                expect(under).to_be_less_than(i as f32);
                 expect(lines[under].depth + 1).to_be(line.depth);
             }
         }
@@ -311,13 +311,13 @@ it!("slides the view as far as it may, and B brings it back", {
     hold(Z);
     push_c_stick(0, -1);
     wait(1200);
-    expect(explorer().pan.length()).to_be_near(120);
+    expect(explorer().pan.length()).to_be_close_to(120);
     expect(chosen()).to_be("");
     release(Z);
     push_c_stick(0, 0);
     wait(2);
     press(B);
-    expect(explorer().pan).to_be(place(0, 0, 0));
+    expect(explorer().pan).to_be(vec3(0, 0, 0));
 });
 
 it!("keeps the eye out of the console", {
@@ -325,10 +325,10 @@ it!("keeps the eye out of the console", {
         start_with(|explorer| {
             explorer.zoom = 0.3;
             explorer.goal.yaw = turn as f32 * 137.0;
-            explorer.goal.pitch = 80.0 * (turn as f32 * 21.0).sine();
-            explorer.pan = place(60, -50, 40);
+            explorer.goal.pitch = 80.0 * (turn as f32 * 21.0).sin_degrees();
+            explorer.pan = vec3(60, -50, 40);
         });
-        expect((explorer().eye.eye() - place(0, 46, 0)).length()).to_be_above(130);
+        expect((explorer().eye.eye() - vec3(0, 46, 0)).length()).to_be_greater_than(130);
     }
 });
 
@@ -342,11 +342,11 @@ it!("keeps every chosen part clear of the panel", {
         }
         program.choose(Some(number));
         (0..3).for_each(|_| program.step(&Controls::default()));
-        let at = program.camera().on_screen(program.machine.middle(number)).expect("it is behind the eye");
-        expect(at.x).to_be_above(16);
-        expect(at.x).to_be_below(624);
-        expect(at.y).to_be_above(7);
-        expect(at.y).to_be_below(312);
+        let at = program.camera().world_to_screen(program.machine.middle(number)).expect("it is behind the eye");
+        expect(at.x).to_be_greater_than(16);
+        expect(at.x).to_be_less_than(624);
+        expect(at.y).to_be_greater_than(7);
+        expect(at.y).to_be_less_than(312);
     }
 });
 
@@ -362,8 +362,8 @@ it!("makes a sound for what happens, once", {
 it!("has room for all words", {
     start_with(|_| {});
     for part in PARTS {
-        expect(crate::NAMES.width(format_args!("{}", part.name))).to_be_below(540);
-        expect(crate::WORDS.lines(part.about, 544.0).count()).to_be_below(4);
+        expect(crate::NAMES.width(format_args!("{}", part.name))).to_be_less_than(540);
+        expect(crate::WORDS.lines(part.about, 544.0).count()).to_be_less_than(4);
         expect(part.about.chars().all(|c| c == ' ' || crate::WORDS.letter(c).size.0 > 0)).to_be(true);
     }
 });

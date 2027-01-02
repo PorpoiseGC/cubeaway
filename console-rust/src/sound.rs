@@ -56,22 +56,22 @@ impl Signals {
 
 /// What goes on all the time. The two pieces of music stay in step, and one fades into the other as the console comes apart.
 pub struct Background {
-    music: [Voice; 2],
-    fan: Voice,
+    music: [LoopingSound; 2],
+    fan: LoopingSound,
 }
 
 impl Background {
     fn start() -> Background {
-        Background { music: Voice::start_together([CALM, BUSY], 0.0), fan: Voice::start(FAN, 0.0) }
+        Background { music: LoopingSound::start_together([CALM, BUSY], 0.0), fan: LoopingSound::start(FAN, 0.0) }
     }
 
     fn mix(&self, explorer: &Explorer) {
         let machine = &explorer.machine;
-        let turn = glide((machine.apart * 1.6).min(1.0)) * 90.0;
+        let turn = smoothstep((machine.apart * 1.6).min(1.0)) * 90.0;
         let music = loudness(explorer.settings.music) * 0.62;
         let [calm, busy] = &self.music;
-        calm.volume(music * turn.cosine());
-        busy.volume(music * turn.sine());
+        calm.volume(music * turn.cos_degrees());
+        busy.volume(music * turn.sin_degrees());
         self.fan.volume(if machine.power { loudness(explorer.settings.effects) * 0.5 } else { 0.0 });
     }
 }

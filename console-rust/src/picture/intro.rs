@@ -10,10 +10,10 @@ const CUBE: f32 = 54.0;
 const WAYS: [(f32, f32); ROLLS] =
     [(1.0, 0.0), (1.0, 0.0), (0.0, 1.0), (0.0, 1.0), (-1.0, 0.0), (-1.0, 0.0), (0.0, -1.0), (0.0, -1.0)];
 const AWAY: f32 = 0.48; // how many seconds the sides take to come off
-const NIGHT: Colour = rgb(15, 13, 28);
-const EDGE: Colour = rgb(179, 171, 255);
-const SIDE: Colour = rgb(106, 95, 208);
-const TOP: Colour = rgb(143, 134, 238);
+const NIGHT: Color = rgb(15, 13, 28);
+const EDGE: Color = rgb(179, 171, 255);
+const SIDE: Color = rgb(106, 95, 208);
+const TOP: Color = rgb(143, 134, 238);
 
 /// The dark ground and its tiles: in front of nothing, or behind the console.
 pub fn ground(explorer: &Explorer) {
@@ -47,7 +47,7 @@ pub fn front(explorer: &Explorer) {
     let solid = intro.veil * (1.0 - off * off);
     if intro.ending > 0.0 && solid > 0.0 {
         let grown = curve(intro.ending / 0.42, (0.2, 1.3), (0.4, 1.0));
-        let middle = place(0, CUBE * (0.15 + 1.35 * grown), 0);
+        let middle = vec3(0, CUBE * (0.15 + 1.35 * grown), 0);
         let left = 1.0 - off;
         let away = CUBE * 2.4 * (1.0 - left * left * left);
         cube(middle, CUBE * 3.0 * (0.1 + 0.9 * grown), Roll::NONE, away, solid);
@@ -66,47 +66,47 @@ fn rolling_cube(intro: &Intro) {
     let (x, z) = WAYS[..done].iter().fold((-CUBE, -CUBE), rolled);
     let way = WAYS[done % ROLLS];
     let part = if done < ROLLS { time - done as f32 } else { 0.0 };
-    let roll = Roll { way: place(way.0, 0, way.1), angle: curve(part, (0.5, 0.0), (0.8, 0.6)) * 90.0 };
-    cube(place(x, CUBE / 2.0, z), CUBE, roll, 0.0, intro.veil);
+    let roll = Roll { way: vec3(way.0, 0, way.1), angle: curve(part, (0.5, 0.0), (0.8, 0.6)) * 90.0 };
+    cube(vec3(x, CUBE / 2.0, z), CUBE, roll, 0.0, intro.veil);
 }
 
 /// Where a place is on the page, seen from above and from a corner.
-fn spot(at: Place) -> Point {
+fn spot(at: Vec3) -> Vec2 {
     const DIAGONAL: f32 = core::f32::consts::FRAC_1_SQRT_2;
     let (side, near) = ((at.x - at.z) * DIAGONAL, (at.x + at.z) * DIAGONAL);
-    point(page_width() / 2.0 + side, 258.0 - at.y * 0.84805 + near * 0.52992)
+    vec2(page_width() / 2.0 + side, 258.0 - at.y * 0.84805 + near * 0.52992)
 }
 
 fn draw_tile((x, z): (f32, f32), solid: f32) {
     let half = CUBE / 2.0 - 2.0;
     let corners = [(-half, -half), (half, -half), (half, half), (-half, half)];
-    face(corners.map(|(a, b)| place(x + a, 0, z + b)), 0.06, EDGE.fade(solid), SIDE.fade(solid));
+    face(corners.map(|(a, b)| vec3(x + a, 0, z + b)), 0.06, EDGE.fade(solid), SIDE.fade(solid));
 }
 
 /// Four corners, clockwise as seen. It is left out if it faces away.
-fn face(corners: [Place; 4], inset: f32, edge: Colour, fill: Colour) {
+fn face(corners: [Vec3; 4], inset: f32, edge: Color, fill: Color) {
     let outer = corners.map(spot);
     let (a, b) = (outer[1] - outer[0], outer[2] - outer[0]);
     if a.x * b.y - a.y * b.x <= 0.0 {
         return;
     }
-    shape(outer, edge);
+    quad(outer, edge);
     let middle = (corners[0] + corners[2]) * 0.5;
-    shape(corners.map(|corner| spot(corner.mix(middle, inset))), fill);
+    quad(corners.map(|corner| spot(corner.lerp(middle, inset))), fill);
 }
 
 /// Which way a cube tips over, around the edge it stands on, and how far.
 struct Roll {
-    way: Place,
+    way: Vec3,
     angle: f32,
 }
 
 impl Roll {
-    const NONE: Roll = Roll { way: Place { x: 1.0, y: 0.0, z: 0.0 }, angle: 0.0 };
+    const NONE: Roll = Roll { way: Vec3 { x: 1.0, y: 0.0, z: 0.0 }, angle: 0.0 };
 }
 
 /// `away` is how far its sides have come off.
-fn cube(middle: Place, size: f32, roll: Roll, away: f32, solid: f32) {
+fn cube(middle: Vec3, size: f32, roll: Roll, away: f32, solid: f32) {
     const FACES: [[(i8, i8, i8); 4]; 6] = [
         [(-1, 1, -1), (1, 1, -1), (1, 1, 1), (-1, 1, 1)],
         [(-1, 1, 1), (1, 1, 1), (1, -1, 1), (-1, -1, 1)],
@@ -118,19 +118,19 @@ fn cube(middle: Place, size: f32, roll: Roll, away: f32, solid: f32) {
     const OUTWARDS: [(i8, i8, i8); 6] = [(0, 1, 0), (0, 0, 1), (1, 0, 0), (0, -1, 0), (0, 0, -1), (-1, 0, 0)];
     let half = size / 2.0;
     let Roll { way: roll, angle } = roll;
-    let (sine, cosine) = (angle.sine(), angle.cosine());
+    let (sine, cosine) = (angle.sin_degrees(), angle.cos_degrees());
     let turned = |(x, y, z)| {
-        let corner = place(x, y, z) * half;
+        let corner = vec3(x, y, z) * half;
         let (along, high) = (corner.dot(roll) - half, corner.y + half);
-        let side = corner - roll * (along + half) - place(0, corner.y, 0);
+        let side = corner - roll * (along + half) - vec3(0, corner.y, 0);
         let turned = roll * (half + along * cosine + high * sine);
-        middle + side + turned + place(0, high * cosine - along * sine - half, 0)
+        middle + side + turned + vec3(0, high * cosine - along * sine - half, 0)
     };
     for (i, corners) in FACES.into_iter().enumerate() {
         let fill = if i == 0 { TOP } else { SIDE };
         let (x, y, z) = OUTWARDS[i];
         // The top flies a little further.
-        let off = place(x, y, z) * (away * if i == 0 { 1.08 } else { 1.0 });
+        let off = vec3(x, y, z) * (away * if i == 0 { 1.08 } else { 1.0 });
         face(corners.map(|corner| turned(corner) + off), 3.2 / size, EDGE.fade(solid), fill.fade(solid));
     }
 }

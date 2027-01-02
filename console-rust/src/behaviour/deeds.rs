@@ -100,7 +100,7 @@ impl Explorer {
     }
 
     pub fn pick_up_or_drop(&mut self) {
-        self.pan = place(0, 0, 0);
+        self.pan = vec3(0, 0, 0);
         if self.mode == Mode::InHand {
             self.mode = Mode::View;
             self.goal = self.goal_before;

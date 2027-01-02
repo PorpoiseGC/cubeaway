@@ -52,9 +52,9 @@ fn ask_for_controller() {
     small(middle - wide / 2.0, 48.0, LIGHT, words);
 }
 
-fn pointer(at: Point) {
-    let ring = crate::RING.corner().size(28.0, 28.0);
-    draw_at(ring.tint(BLACK.fade(0.59)), at - point(13, 13));
-    draw_at(ring.tint(LIGHT), at - point(14, 14));
+fn pointer(at: Vec2) {
+    let ring = crate::RING.anchor_top_left().size(28.0, 28.0);
+    draw_at(ring.tint(BLACK.fade(0.59)), at - vec2(13, 13));
+    draw_at(ring.tint(LIGHT), at - vec2(14, 14));
     rectangle(at.x - 1.0, at.y - 1.0, 3, 3, LIGHT);
 }
