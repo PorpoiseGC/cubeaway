@@ -3,7 +3,10 @@ Cubeaway contains work by others.
 PicoLoader, by makeo, https://github.com/makeo/PicoLoader
 GNU General Public License, version 2.0. The shapes of the PicoLoader boards in data/model.bin were made from its board files, by way of the web version in web/.
 
-3D scans, by Wesk of BitBuilt, https://bitbuilt.net/forums/threads/gamecube-console-scan.4136/
+3D scans, by Wesk of BitBuilt, https://bitbuilt.net/wesk/3D%20Scans/
+Console: https://bitbuilt.net/forums/threads/gamecube-console-scan.4136/
+Controller: https://bitbuilt.net/forums/threads/gamecube-oem-controller-scan.3844/
+WaveBird: https://bitbuilt.net/forums/threads/gamecube-wavebird-controller-scan.4003/
 Public domain. The shapes of the console, the controllers and the WaveBird's receiver in data/model.bin follow these scans of real ones, by way of the web version in web/.
 
 Inter, Copyright (c) 2016 The Inter Project Authors, https://github.com/rsms/inter
