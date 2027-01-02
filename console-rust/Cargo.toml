@@ -1,10 +1,15 @@
 [package]
 name = "cubeaway"
 description = "Turn a GameCube, open its lid, see through it and take it apart."
-version = "0.1.0"
+version = "1.1.0"
+authors = ["Luke Towers"]
 edition = "2024"
 license = "GPL-2.0-only" # because of the shapes it is built with
 publish = false
+
+[package.metadata]
+title = "Cubeaway"
+id = "ZCAEPP"
 
 [dependencies]
 porpoise = { git = "https://github.com/PorpoiseGC/framework", rev = "98813cb71d2023b0fc2ca88e9bf2abfe3d7d10ad" }
