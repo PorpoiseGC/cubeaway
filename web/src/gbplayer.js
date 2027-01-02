@@ -7,7 +7,7 @@ import { words, ink, label, nintendo } from './letters.js';
 const { PI } = Math;
 /** Heights: the top of its deck, which touches the console, the underside, and the bottom of its feet. */
 export const DECK = 1.5, UNDER = -24.6, FEET = -30;
-/** Where the two attachment screws go up into the console. */
+/** Where the two attachment screws go up into the console. The holes are closed 5 mm up, so the screws end just below that. */
 export const FIXINGS = [[-67.05, 49.2], [66.92, 3.6]];
 
 /** Builds in short slices, like the controllers. */
@@ -28,7 +28,7 @@ export function* buildGameBoyPlayer(D) {
   const sign = (shapes, x, y) => k.print('playerInk', ink(shapes), [x, y, 76.32], 'front'); sign(label('GAME BOY', 3.4, { weight: 0.21, wide: 1.25, slant: 0.2, width: 19.9 }), -59.4, -5.7); sign(label('PLAYER', 1.5, { weight: 0.2, wide: 1.4, width: 20 }), -59.5, -8.5); sign(label('EXT.', 2.3, { width: 4.9 }), 0.7, -4.3); k.print('playerInk', words('EJECT', 2.5, { width: 7.9 }), [75.12, -3.95, 36.55], 'right').print('playerInk', fill([[0, 0], [3.3, 0], [3.3, 2.5]]), [75.12, -5.2, 44.7], 'right');
   k.print('label', fill(rect(-31, 31, -24, 24, 2)), [0, UNDER - 0.02, -27], 'down').print('ink', words('GAME BOY PLAYER', 3.2), [0, UNDER - 0.05, -44], 'down', PI).print('ink', words('MODEL NO. DOL-017', 2), [0, UNDER - 0.05, -36], 'down', PI);
   // the two attachment screws, turned with a coin. They stay in the Player when it comes off
-  FIXINGS.forEach(([x, z], i) => { const s = k.child(new Part(`gbplayer-screw-${i + 1}`, [x, -20, z])), head = cut(lathe([[0, -22.2], [4.3, -22.2], [5, -21.6], [5, -18.2], [0, -18.2]], 'y', 36), span(-6, 6, -24, -20.6, -0.7, 0.7)); s.add('steel', at(merge([head, at(cyl(1.75, 25.6, 'y', 20), [0, -5.5, 0]), at(cyl(1.75, 0.9, 'y', 20, 1.1), [0, 7.7, 0]), ...Array.from({ length: 9 }, (_, n) => at(lathe([[1.7, -0.38], [2.25, 0], [1.7, 0.38]], 'y', 20), [0, 0.6 + n * 0.8, 0]))]), [x, 0, z])); });
+  FIXINGS.forEach(([x, z], i) => { const s = k.child(new Part(`gbplayer-screw-${i + 1}`, [x, -20, z])), head = cut(lathe([[0, -22.2], [4.3, -22.2], [5, -21.6], [5, -18.2], [0, -18.2]], 'y', 36), span(-6, 6, -24, -20.6, -0.7, 0.7)); s.add('steel', at(merge([head, at(cyl(1.75, 23.7, 'y', 20), [0, -6.45, 0]), at(cyl(1.75, 0.9, 'y', 20, 1.1), [0, 5.85, 0]), ...Array.from({ length: 7 }, (_, n) => at(lathe([[1.7, -0.38], [2.25, 0], [1.7, 0.38]], 'y', 20), [0, 0.6 + n * 0.8, 0]))]), [x, 0, z])); });
 
   // eight small screws hold the lid down. They are reached through holes in the deck once the Player is off the console
   [...holes, ...D.posts].forEach(([x, z], i) => { const s = k.child(new Part(`screw-player-${i + 1}`, [x, -5.2, z])); for (const [mat, g] of Object.entries(gamebit({ size: 3.6, flange: 2.6, height: 2.1, thread: 1.4, length: 9, pitch: 1.1 }))) s.add(mat, at(g, [x, -5.2, z])); });

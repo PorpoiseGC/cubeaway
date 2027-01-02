@@ -10,13 +10,13 @@ const ETH = { top: 22.85, z: 37.35, jack: [7.2, 20.05] };
 /** Which cover each adapter replaces, and what plugs into it. lift: how much higher the console stands on it. */
 export const ADAPTERS = { sd2sp2: { cover: 'cover-serial-2', extra: 'microsd' }, eth2sp1: { cover: 'cover-serial-1', extra: 'network-cable' }, gbplayer: { cover: 'cover-hi-speed', extra: 'game-pak', lift: -FEET - 0.9 } };
 
-/** A springy clip at x on the front (s = 1) or back (s = -1) edge of a cover. Its pad sticks out past the edge into the finger scoop, and an arm loops up from it and back down behind the edge. Press the pad inward and the hook on the arm lets go of the case.
+/** A springy clip at x on the front (s = 1) or back (s = -1) edge of a cover. Its pad sticks out past the edge into the finger scoop, and an arm loops up from it and back down behind the edge. Press the pad inward and the hook on the arm lets go of the ledge above the edge of the bay.
  * wide: the pad. notch: how wide and how deep the edge is cut away for it. arm: how far in the arm's outside, and its far leg's outside, lie. bend: how high the loop starts. foot: how low the far leg comes. Returns the cut and the clip. */
 function clip(x, s, { wide, notch: [nw, nd], arm: [d0, d1], bend, foot, thick = 1.1 }) {
   const e = s > 0 ? 60.2 : 14.2, z = (d) => e - s * d, turn = (pts) => s > 0 ? pts : pts.reverse(), w = wide / 2, m = (d0 + d1) / 2, R = (d1 - d0) / 2, side = (pts, a = w) => ext('x', turn(pts.map(([d, y]) => [z(d), y])), x - a, x + a, { bevel: 0.15 });
   const half = (r) => Array.from({ length: 17 }, (_, i) => { const a = PI * i / 16; return [m - r * Math.cos(a), bend + r * Math.sin(a)]; });
   const pad = [[-w, d0 + thick + 0.6], [-w, -0.5], ...Array.from({ length: 9 }, (_, i) => { const q = -1 + i / 4; return [q * (w - 0.5), -1.4 + 0.5 * q * q]; }), [w, -0.5], [w, d0 + thick + 0.6]];
-  return { cut: span(x - nw / 2, x + nw / 2, -4, 9, Math.min(z(nd), z(-4)), Math.max(z(nd), z(-4))), clip: [ext('y', turn(pad.map(([a, d]) => [x + a, z(d)])), FLOOR + 0.05, FLOOR + 1.75, { bevel: 0.35 }), side([[d0, FLOOR + 1.2], ...half(R), [d1, foot], [d1 - thick, foot], ...half(R - thick).reverse(), [d0 + thick, FLOOR + 1.2]]), side([[d0 + 0.3, 6.8], [-0.4, 7.05], [-0.4, 7.3], [d0 + 0.3, 8.2]], w - 0.6)] };
+  return { cut: span(x - nw / 2, x + nw / 2, -4, 9, Math.min(z(nd), z(-4)), Math.max(z(nd), z(-4))), clip: [ext('y', turn(pad.map(([a, d]) => [x + a, z(d)])), FLOOR + 0.05, FLOOR + 1.75, { bevel: 0.35 }), side([[d0, FLOOR + 1.2], ...half(R), [d1, foot], [d1 - thick, foot], ...half(R - thick).reverse(), [d0 + thick, FLOOR + 1.2]]), side([[d0 + 0.3, 8.5], [0.5, 8.6], [0.5, 8.85], [d0 + 0.9, 9.7]], w - 0.6)] };
 }
 
 export function buildAdapters(D) {
@@ -24,7 +24,7 @@ export function buildAdapters(D) {
 
   // ---- SD2SP2 ACE: a printed cover that carries the circuit board, with a tower around the plug ----
   { const k = out.sd2sp2 = new Part('sd2sp2'), c = U['cover-serial-2'], o = c.outline, [px, pz] = [-46.7, 36.3], screws = [18.3, pz - 8.2, pz + 8.2], r = D.covers.groove.r - 0.35;
-    const snap = clip(px, -1, { wide: 7.4, notch: [8.4, 1.6], arm: [0.2, 4.8], bend: 8, foot: 7.8, thick: 1 }); let tray = cut(ext('y', shrink(rounded(o, 1.6), 0.2), FLOOR, 2.5, { bevel: 0.2 }), snap.cut); for (const z of screws) tray = cut(tray, hole(px, z, 1.7));
+    const snap = clip(px, -1, { wide: 7.4, notch: [8.4, 1.6], arm: [1.5, 4.8], bend: 8, foot: 7.8, thick: 1 }); let tray = cut(ext('y', shrink(rounded(o, 1.6), 0.2), FLOOR, 2.5, { bevel: 0.2 }), snap.cut); for (const z of screws) tray = cut(tray, hole(px, z, 1.7));
     const notch = span(px - 4.2, px + 4.2, 0, 9, 10, 21.9); k.add('printSd2sp2', tray, ...snap.clip, cut(ext('y', shrink(rounded(o, 1.6), 0.25), 2.4, 3.7, { holes: [shrink(o, 1.5)] }), notch));
     // the half-round end that fills the groove in the side of the case, with the card slot through it
     const end = [...arcPts(z0, FLOOR, r, 0, 180, 40)]; k.add('printSd2sp2', cut(ext('x', end, -74.6, -72.6, { bevel: 0.2 }), span(-80, -70, 4.2, 6.2, z0 - 6.2, z0 + 6.2, 0.3)), span(-72.4, -70, 0.3, 2, z0 - 7, z0 + 7, 0.6));
@@ -49,7 +49,7 @@ export function buildAdapters(D) {
   // ---- ETH2SP1: a printed box that fills the whole bay, with a network socket at the case's right side ----
   { const k = out.eth2sp1 = new Part('eth2sp1'), c = U['cover-serial-1'], [px, pz] = [-18.3, 39.3], JZ = ETH.z, [y0, y1] = ETH.jack, wallT = 1.4, rim = ETH.top - 1.3;
     const body = [[-32.6, 17], [59.1, 17], [66.7, 24.6], [74.6, 24.6], [74.6, 50.1], [61.6, 50.1], [54.1, 57.6], [-32.6, 57.6]], tabX = c.tabs[0][0], bay = (g) => [span(tabX - 6.3 - g, tabX + 6.3 + g, 3.3, 30, 51.4 - g, 70), span(tabX - 6.3 - g, tabX + 6.3 + g, 3.3, 30, 5, 24.1 + g), span(19 - g, 37.4 + g, 3.3, 30, 54.9 - g, 70), span(19 - g, 37.4 + g, 3.3, 30, 5, 19.3 + g)];
-    const snaps = [1, -1].map(s => clip(tabX, s, { wide: 9.1, notch: [12.6, 4.3], arm: [0.5, 6], bend: 9.2, foot: 3 })); k.add('printEth2sp1', cut(ext('y', shrink(rounded(c.outline, 1.6), 0.2), FLOOR, 3.6, { bevel: 0.3 }), ...snaps.map(q => q.cut)), ...snaps.flatMap(q => q.clip));
+    const snaps = [1, -1].map(s => clip(tabX, s, { wide: 9.1, notch: [12.6, 4.3], arm: [1.75, 6], bend: 9.2, foot: 3 })); k.add('printEth2sp1', cut(ext('y', shrink(rounded(c.outline, 1.6), 0.2), FLOOR, 3.6, { bevel: 0.3 }), ...snaps.map(q => q.cut)), ...snaps.flatMap(q => q.clip));
     // the walls step in around the two clips, and around the grounding springs and ribs of the bay
     let walls = cut(ext('y', body, 3.5, rim - 0.05), ...bay(0)); walls = cut(walls, cut(ext('y', shrink(body, wallT), 3.4, 30), ...bay(wallT))); walls = cut(walls, span(70, 80, y0 - 0.05, y1 + 0.05, JZ - 8.05, JZ + 8.05), ...[[-22, 1], [46, 1], [-22, -1], [46, -1]].map(([x, s]) => span(x - 2.2, x + 2.2, 16, 18.4, s > 0 ? 55 : 15, s > 0 ? 60 : 19.5)));
     for (const s of [-1, 1]) { const z = s > 0 ? 54.9 : 19.3; k.add('printEth2sp1', ...[27, 28.6].map(x => span(x, x + 0.8, 4.6, 19, Math.min(z - s * 0.1, z + s * 1.9), Math.max(z - s * 0.1, z + s * 1.9), 0.3))); }

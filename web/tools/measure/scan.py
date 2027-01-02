@@ -110,6 +110,14 @@ T['rear.claws'] = give(smooth(cut('AVCover', 1, 47.6).intersection(box(-80, -78.
 BAY, SIDE = (unary_union([Polygon(q[0], q[1:]).buffer(0) for q in T[k]]).difference(box(-90, 14.05, -59, 35.35)) for k in ('base.floor', 'base.walls')) # but not the round groove, which runs through both
 for n, k in (('BBport', 'serial1'), ('Serial', 'serial2')):
     for j, y in (('plate', 2.6), ('low', 4.2), ('ribs', 6.5), ('high', 14 if n == 'BBport' else 10)): T[f'{k}.{j}'] = give(smooth(cut(n, 1, y), 0.08).difference((SIDE if y > 5 else BAY if y < 4 else BAY.union(SIDE).buffer(0.2)).buffer(0.3)).buffer(-0.2).buffer(0.2), 0.05, 1)
+# the lip around each bay that its cover rests on, the ledges that the serial covers catch behind, and the slope of those catches
+PORTS = unary_union([p for p in parts(CASE.buffer(-2).difference(BAY)) if p.area > 200]); CATCHES = unary_union([box(-6.5, 13.5, 8.2, 16.3), box(-55.5, 13.5, -40.8, 16.3), box(-6.5, 57.5, 8.2, 61), box(-55.5, 57.5, -40.8, 61)]); covers = lambda y: unary_union([cut('BBport', 1, y), cut('Serial', 1, y)]).buffer(0.12)
+T['base.lip'] = give(smooth(cut('Bottom', 1, 5.9).intersection(PORTS.buffer(2.5)).difference(covers(5.9)), 0.1), 0.07, 1.5); T['base.catch'] = give(smooth(cut('Bottom', 1, 7.7).intersection(CATCHES).difference(covers(7.7)), 0.1), 0.07, 1)
+for k, y in (('catchLow', 10.3), ('catchHigh', 13)): T['serial1.' + k] = give(inside(cut('BBport', 1, y), -6.5, 8.2, 14, 19).union(inside(cut('BBport', 1, y), -6.5, 8.2, 56, 60.5)).difference(cut('Bottom', 1, y).buffer(0.2)), 0.05, 1)
+# small floors that would otherwise be holes: where the deep scoop meets its bay, behind and beside the lid, under the Open button, at the foot of the handle and at the sides of the back panel
+some = lambda n, ax, at, *b: give(smooth(cut(n, ax, at).intersection(unary_union([box(*q) for q in b])), 0.1), 0.07, 1)
+T['base.scoop'] = some('Bottom', 1, 11.9, (10, -59, 14.2, -25.5)); T['top.hinge'] = some('top', 1, 104.2, (-43, -59.6, -38, -47), (28, -66.8, 32.8, -65.2)); T['top.sill'] = give(smooth(inside(cut('top', 1, 94), -43, 43, -81, -71.5).difference(box(28, -73.8, 41, -71)), 0.1), 0.07, 1)
+T['top.slope'] = some('top', 1, 101.3, (35.5, -40, 43, -34)); T['top.open'] = give(smooth(cut('top', 1, 103.3).intersection(Point(58, 52.7).buffer(7.5)).difference(box(56.5, 48.6, 59.5, 56.8)), 0.1), 0.07, 1); T['handle.foot'] = some('Handle', 1, 93.6, (51, -84, 58.5, -79.8), (-58.5, -84, -51, -79.8)); T['rear.sides'] = some('AVCover', 2, -79.4, (60, 54, 64.5, 71), (-63.2, 54, -60, 71))
 for k, y in (('tabs', 109.4), ('clips', 107)): T['jewel.' + k] = give(cut('Jewel', 1, y), 0.05)
 for k, y in (('top', 108), ('body', 97), ('feet', 99.6), ('cup', 90.7)): T['guide.' + k] = give(smooth(cut('Lightguide', 1, y), 0.08).difference(lidAt(110.8) if k == 'top' else Point(0, 66).buffer(1.9) if k == 'cup' else Polygon()), 0.05)
 T = {k: v for k, v in T.items() if v}
