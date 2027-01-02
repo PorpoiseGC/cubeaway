@@ -23,7 +23,9 @@ All keep their full history from when they were separate projects.
 
 **In a browser:** `cd web && npm install && npm start`, then open http://localhost:8767/viewer/.
 
-**On a GameCube:** `cd console && make` with devkitPPC and libogc2. This makes `cubeaway.dol`. The [console README](console/README.md) has the controls. The [Rust version](console-rust/README.md) needs Porpoise.
+**On a GameCube, or in Dolphin:** get `cubeaway-VERSION.iso` from the [newest release](https://github.com/PorpoiseGC/cubeaway/releases/latest). Put it on an SD card and start it from [Swiss](https://github.com/emukidid/swiss-gc), or open it in the [Dolphin](https://dolphin-emu.org) emulator. In Dolphin, choose Config > Audio > **LLE Recompiler** first, or it is silent. For a loader that starts only `.dol` files, there is a `.dol` too. The [Rust version's README](console-rust/README.md#controls) has the controls.
+
+**Build it yourself:** `porpoise release` in [`console-rust/`](console-rust) makes the release. It needs [Porpoise](https://github.com/PorpoiseGC/framework). `make` in [`console/`](console) makes the version in C, with devkitPPC and libogc2.
 
 ## What has been tested
 
