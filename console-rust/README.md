@@ -85,4 +85,4 @@ Like all of Cubeaway, it is under the [GPL, version 2](../LICENSE) only, because
 
 ## Size
 
-The program is too large for a memory card and needs an SD card. It is 16.1 MB, as `.iso` and as `.dol`. [Swiss](https://github.com/emukidid/swiss-gc) can start a `.dol` of about 16.7 MB at most.
+Cubeaway is 16.1 MB, so it needs an SD card. It does not fit on a memory card.
