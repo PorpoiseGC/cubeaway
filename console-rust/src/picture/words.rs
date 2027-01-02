@@ -6,15 +6,15 @@ use porpoise::{image::Image, prelude::*};
 
 pub use porpoise::prelude::draw as draw_at;
 
-pub const LIGHT: Colour = rgb(244, 245, 250);
-pub const QUIET: Colour = rgb(182, 187, 206);
-pub const AMBER: Colour = rgb(255, 196, 92);
-pub const CURSOR: Colour = rgb(92, 82, 190);
-pub const PANEL: Colour = Colour(0x12131ED6);
-pub const CLEAR: Colour = Colour(0x12131E00);
-pub const SHADE: Colour = Colour(0x0A0A125A);
-const KEY: Colour = rgb(168, 172, 184);
-const INK: Colour = rgb(24, 25, 34);
+pub const LIGHT: Color = rgb(244, 245, 250);
+pub const QUIET: Color = rgb(182, 187, 206);
+pub const AMBER: Color = rgb(255, 196, 92);
+pub const CURSOR: Color = rgb(92, 82, 190);
+pub const PANEL: Color = Color(0x12131ED6);
+pub const CLEAR: Color = Color(0x12131E00);
+pub const SHADE: Color = Color(0x0A0A125A);
+const KEY: Color = rgb(168, 172, 184);
+const INK: Color = rgb(24, 25, 34);
 
 pub const LINE: f32 = 23.0;
 pub const NAME_LINE: f32 = 35.0;
@@ -26,11 +26,11 @@ pub fn margin() -> f32 {
     if page_width() > 640.0 { 48.0 } else { 36.0 }
 }
 
-pub fn small(x: f32, y: f32, colour: Colour, words: &str) -> f32 {
-    WORDS.write(x, y, colour, words)
+pub fn small(x: f32, y: f32, color: Color, words: &str) -> f32 {
+    WORDS.write(x, y, color, words)
 }
-pub fn large(x: f32, y: f32, colour: Colour, words: &str) -> f32 {
-    NAMES.write(x, y, colour, words)
+pub fn large(x: f32, y: f32, color: Color, words: &str) -> f32 {
+    NAMES.write(x, y, color, words)
 }
 pub fn width(words: &str) -> f32 {
     WORDS.width(format_args!("{words}"))
@@ -40,27 +40,27 @@ pub fn width_of_name(words: &str) -> f32 {
 }
 
 /// A box with round corners.
-pub fn rounded(x: f32, y: f32, wide: f32, high: f32, corner: f32, colour: Colour) {
+pub fn rounded(x: f32, y: f32, wide: f32, high: f32, corner: f32, color: Color) {
     let (right, low) = (x + wide - corner, y + high - corner);
     let corners =
         [(ROUND_TOP_LEFT, x, y), (ROUND_TOP_RIGHT, right, y), (ROUND_LOW_LEFT, x, low), (ROUND_LOW_RIGHT, right, low)];
     for (quarter, x, y) in corners {
-        picture(quarter, x, y, corner, corner, colour);
+        picture(quarter, x, y, corner, corner, color);
     }
-    rectangle(x + corner, y, wide - 2.0 * corner, high, colour);
-    rectangle(x, y + corner, corner, high - 2.0 * corner, colour);
-    rectangle(right, y + corner, corner, high - 2.0 * corner, colour);
+    rectangle(x + corner, y, wide - 2.0 * corner, high, color);
+    rectangle(x, y + corner, corner, high - 2.0 * corner, color);
+    rectangle(right, y + corner, corner, high - 2.0 * corner, color);
 }
 
-fn picture(image: Image, x: f32, y: f32, wide: f32, high: f32, colour: Colour) {
-    draw_at(image.corner().size(wide, high).tint(colour), point(x, y));
+fn picture(image: Image, x: f32, y: f32, wide: f32, high: f32, color: Color) {
+    draw_at(image.anchor_top_left().size(wide, high).tint(color), vec2(x, y));
 }
 
 /// A button as it looks on the controller, in its own colour. Returns where the next thing goes.
 pub fn button(x: f32, y: f32, name: &str, solid: f32) -> f32 {
-    const PALE: Colour = rgb(186, 190, 200);
-    const DARK: Colour = rgb(40, 42, 52);
-    const METAL: Colour = rgb(196, 200, 210);
+    const PALE: Color = rgb(186, 190, 200);
+    const DARK: Color = rgb(40, 42, 52);
+    const METAL: Color = rgb(196, 200, 210);
     let plain = rgb(255, 255, 255);
     let (image, back, front) = match name {
         "A" => (DISC, rgb(46, 178, 140), Some(plain)),

@@ -16,7 +16,7 @@ const FOLDER: &str = "../console/data";
 
 fn main() {
     println!("cargo::rerun-if-changed=build");
-    porpoise_build::assets_and(|assets| {
+    porpoise_build::assets_with(|assets| {
         let folder = Path::new(FOLDER);
         let read = |name: &str| {
             let file = folder.join(name);
@@ -46,8 +46,8 @@ fn write_sounds(file: &[u8], assets: &mut Assets) -> Result<()> {
 fn write_console(baked: &Baked, assets: &mut Assets) -> Result<()> {
     let mut schemes = String::new();
     for (i, name) in baked.schemes.iter().enumerate() {
-        assets.colours(&format!("SCHEME_{i}"), &baked.colours[i])?;
-        assets.colours(&format!("SCHEME_{i}_LIT"), &baked.with_lights_on(i))?;
+        assets.colors(&format!("SCHEME_{i}"), &baked.colors[i])?;
+        assets.colors(&format!("SCHEME_{i}_LIT"), &baked.with_lights_on(i))?;
         write!(schemes, "crate::parts::Scheme {{ name: {name:?}, dark: SCHEME_{i}, lit: SCHEME_{i}_LIT }}, ")?;
     }
     assets.code(&format!("pub static SCHEMES: &[crate::parts::Scheme] = &[{schemes}];\n"));
@@ -68,12 +68,12 @@ fn write_console(baked: &Baked, assets: &mut Assets) -> Result<()> {
 /// A triangle that is only a point, so nobody sees it. With it, all models of a mesh round their corners the same way, and no gap opens where two of them meet.
 fn size_of(mesh: &Mesh) -> Triangle {
     let corner = std::array::from_fn(|i| mesh.middle[i].abs() + mesh.half[i]);
-    Triangle { places: [corner; 3], normals: [[0.0; 3]; 3], uvs: [[0.0; 2]; 3], colour: 0 }
+    Triangle { places: [corner; 3], normals: [[0.0; 3]; 3], uvs: [[0.0; 2]; 3], color: 0 }
 }
 
 /// Writes the models of one mesh, and returns the code that names them.
 fn write_mesh(baked: &Baked, assets: &mut Assets, number: usize, mesh: &Mesh) -> Result<String> {
-    let shape = |triangles| Geometry { triangles, colours: baked.colours[0].clone() };
+    let shape = |triangles| Geometry { triangles, colors: baked.colors[0].clone() };
     let mut code = String::from("crate::parts::Shape { ");
     for (field, batch) in [("body", Batch::Body), ("case", Batch::Case)] {
         write!(code, "{field}: crate::parts::Details([")?;

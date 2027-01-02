@@ -48,7 +48,7 @@ pub struct Baked {
     pub groups: Vec<String>,
     pub schemes: Vec<String>,
     /// For each scheme, all colours: red, green, blue, and how glossy it is.
-    pub colours: Vec<Vec<[u8; 4]>>,
+    pub colors: Vec<Vec<[u8; 4]>>,
     /// How far apart the console is for each shape of a cable.
     pub steps: Vec<f32>,
     lights: [usize; 5],
@@ -85,7 +85,7 @@ impl Baked {
             parts: vec![],
             groups: vec![],
             schemes: vec![],
-            colours: vec![],
+            colors: vec![],
             steps: vec![],
             lights: [0; 5],
         };
@@ -100,7 +100,7 @@ impl Baked {
         baked.groups = (0..header[11]).map(|i| baked.words(baked.offset(groups + 4 * i))).collect();
         for i in 0..scheme_count {
             let start = baked.offset(schemes + 4 * i);
-            let colour = |n: usize| {
+            let color = |n: usize| {
                 [
                     baked.file[start + 4 * n],
                     baked.file[start + 4 * n + 1],
@@ -108,7 +108,7 @@ impl Baked {
                     baked.file[start + 4 * n + 3],
                 ]
             };
-            baked.colours.push((0..colour_count).map(colour).collect());
+            baked.colors.push((0..colour_count).map(color).collect());
             baked.schemes.push(baked.words(baked.offset(schemes + 4 * (scheme_count + i))));
         }
         baked.meshes = (0..header[2]).map(|i| baked.mesh(meshes + i * MESH_BYTES)).collect();
@@ -121,11 +121,11 @@ impl Baked {
         const AMBER: [u8; 4] = [255, 176, 60, 255];
         const GREEN: [u8; 4] = [90, 255, 120, 255];
         const YELLOW: [u8; 4] = [255, 220, 80, 255];
-        let mut colours = self.colours[scheme].clone();
-        for (light, colour) in self.lights.iter().zip([AMBER, AMBER, GREEN, YELLOW, GREEN]) {
-            colours[*light] = colour;
+        let mut colors = self.colors[scheme].clone();
+        for (light, color) in self.lights.iter().zip([AMBER, AMBER, GREEN, YELLOW, GREEN]) {
+            colors[*light] = color;
         }
-        colours
+        colors
     }
 
     fn mesh(&self, at: usize) -> Mesh {
@@ -228,7 +228,7 @@ impl Baked {
         } else {
             std::array::from_fn(|i| self.file[at + 2 + i] as i8 as f32 / 64.0)
         };
-        Corner { place, normal, colour: self.file[at + if mesh.bends { 4 } else { 5 }] }
+        Corner { place, normal, color: self.file[at + if mesh.bends { 4 } else { 5 }] }
     }
 
     fn number(&self, at: usize) -> u32 {
@@ -260,14 +260,14 @@ fn bits(triangle: &Triangle) -> ([[u32; 6]; 3], u8) {
     let mut corners = [corner(0), corner(1), corner(2)];
     let first = (0..3).min_by_key(|i| corners[*i]).expect("it has three");
     corners.rotate_left(first);
-    (corners, triangle.colour)
+    (corners, triangle.color)
 }
 
 #[derive(Clone, Copy)]
 struct Corner {
     place: [f32; 3],
     normal: [f32; 3],
-    colour: u8,
+    color: u8,
 }
 
 fn triangle(a: Corner, b: Corner, c: Corner) -> Triangle {
@@ -276,6 +276,6 @@ fn triangle(a: Corner, b: Corner, c: Corner) -> Triangle {
         places: all.map(|corner| corner.place),
         normals: all.map(|corner| corner.normal),
         uvs: [[0.0; 2]; 3],
-        colour: a.colour,
+        color: a.color,
     }
 }

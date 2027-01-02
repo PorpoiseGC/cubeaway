@@ -11,26 +11,26 @@ pub struct Orbit {
     pub yaw: f32,
     pub pitch: f32,
     pub distance: f32,
-    pub at: Place,
+    pub at: Vec3,
 }
 
 impl Orbit {
     /// The intro sees the console from the corner, like the cube, and from so far that it stands where the cube stood and is as big.
-    const INTRO: Orbit = Orbit { yaw: 45.0, pitch: 32.0, distance: 850.0, at: Place { x: 0.0, y: 20.0, z: 0.0 } };
-    pub const START: Orbit = Orbit { yaw: 28.648, pitch: 29.794, distance: 0.0, at: Place { x: 0.0, y: 0.0, z: 0.0 } };
+    const INTRO: Orbit = Orbit { yaw: 45.0, pitch: 32.0, distance: 850.0, at: Vec3 { x: 0.0, y: 20.0, z: 0.0 } };
+    pub const START: Orbit = Orbit { yaw: 28.648, pitch: 29.794, distance: 0.0, at: Vec3 { x: 0.0, y: 0.0, z: 0.0 } };
 
     /// From what it looks at to the eye.
-    pub fn back(&self) -> Place {
-        let across = self.pitch.cosine();
-        place(self.yaw.sine() * across, self.pitch.sine(), self.yaw.cosine() * across)
+    pub fn back(&self) -> Vec3 {
+        let across = self.pitch.cos_degrees();
+        vec3(self.yaw.sin_degrees() * across, self.pitch.sin_degrees(), self.yaw.cos_degrees() * across)
     }
-    pub fn right(&self) -> Place {
-        place(self.yaw.cosine(), 0, -self.yaw.sine())
+    pub fn right(&self) -> Vec3 {
+        vec3(self.yaw.cos_degrees(), 0, -self.yaw.sin_degrees())
     }
-    pub fn up(&self) -> Place {
+    pub fn up(&self) -> Vec3 {
         self.back().cross(self.right())
     }
-    pub fn eye(&self) -> Place {
+    pub fn eye(&self) -> Vec3 {
         self.at + self.back() * self.distance
     }
 
@@ -39,7 +39,7 @@ impl Orbit {
         self.yaw = self.yaw.follow(goal.yaw, SPEED);
         self.pitch = self.pitch.follow(goal.pitch, SPEED);
         self.distance = self.distance.follow(goal.distance, SPEED);
-        self.at = goal.at.mix(self.at, 1.0 - 0.0f32.follow(1, SPEED));
+        self.at = goal.at.lerp(self.at, 1.0 - 0.0f32.follow(1, SPEED));
     }
 
     /// Keeps the eye out of the console: out of a ball around its middle, which moves up when things are in the air, and out of one around an open lid.
@@ -47,19 +47,19 @@ impl Orbit {
         let height = self.at.y.clamp(46.0 - 120.0 * machine.apart, 46.0 + 240.0 * machine.apart);
         // Twice, because leaving one can lead into the other.
         for _ in 0..2 {
-            self.leave_ball(place(0, height, 0), 138.0);
+            self.leave_ball(vec3(0, height, 0), 138.0);
             if let Some(lid) = machine.known.lid.filter(|_| machine.lid.at > 0.0) {
                 self.leave_ball(machine.middle(lid), (PARTS[lid].radius() + 6.0) * (machine.lid.at * 2.0).min(1.0));
             }
         }
     }
 
-    fn leave_ball(&mut self, middle: Place, radius: f32) {
+    fn leave_ball(&mut self, middle: Vec3, radius: f32) {
         let away = self.at - middle;
         let along = away.dot(self.back());
         let root = along * along - away.dot(away) + radius * radius;
-        if root > 0.0 && (self.distance + along).abs() < root.root() {
-            self.distance = root.root() - along;
+        if root > 0.0 && (self.distance + along).abs() < root.sqrt() {
+            self.distance = root.sqrt() - along;
         }
     }
 }
@@ -68,12 +68,12 @@ impl Explorer {
     pub fn camera(&self) -> Camera {
         let half = page_width() / 2.0;
         Camera::new(self.eye.eye(), self.eye.at)
-            .angle(ANGLE)
+            .fov(ANGLE)
             .range(4.0, 3000.0)
-            .middle(point(half + self.shifted() * half, 240.0 - self.lifted() * 240.0))
-            .dark(rgb(50, 51, 66))
-            .lamp(place(144, 438, 234), rgb(204, 194, 176))
-            .sun(place(-300, 180, -260), rgb(64, 74, 100))
+            .screen_center(vec2(half + self.shifted() * half, 240.0 - self.lifted() * 240.0))
+            .ambient(rgb(50, 51, 66))
+            .lamp(vec3(144, 438, 234), rgb(204, 194, 176))
+            .sun(vec3(-300, 180, -260), rgb(64, 74, 100))
             .headlight(rgb(46, 46, 50))
     }
 
@@ -85,8 +85,8 @@ impl Explorer {
     fn shifted(&self) -> f32 {
         self.side * if self.settings.wide { 0.42 } else { 0.53 }
     }
-    pub fn pointer_on_page(&self) -> Point {
-        point((self.pointer.x + 1.0) * page_width() / 2.0, (1.0 - self.pointer.y) * 240.0)
+    pub fn pointer_on_page(&self) -> Vec2 {
+        vec2((self.pointer.x + 1.0) * page_width() / 2.0, (1.0 - self.pointer.y) * 240.0)
     }
 
     /// `slides`: the player is moving the view now.
@@ -135,9 +135,9 @@ impl Explorer {
     fn look_at_console(&self, goal: &mut Orbit) {
         let Machine { apart, lid, known, .. } = &self.machine;
         let beside = self.mode_below() == Mode::Tree;
-        goal.at = place(0, 46.0 + apart * (50.0 + lid.at * 20.0), 0);
+        goal.at = vec3(0, 46.0 + apart * (50.0 + lid.at * 20.0), 0);
         if let Some(chosen) = self.chosen {
-            goal.at = goal.at.mix(self.machine.middle(chosen), if beside { 0.25 } else { 0.6 });
+            goal.at = goal.at.lerp(self.machine.middle(chosen), if beside { 0.25 } else { 0.6 });
         }
         goal.distance = 490.0 * (1.0 + apart * (1.2 + lid.at * 0.2)) * self.zoom;
         if self.mode_below() == Mode::InHand || known.controllers == [None; 2] {
@@ -145,7 +145,7 @@ impl Explorer {
         }
 
         // Makes room for the controllers, or goes to the one that is chosen. Beside the list there is little space, so there the cursor decides.
-        let [left, right] = [glide(self.machine.plugged[0]), glide(self.machine.plugged[1])];
+        let [left, right] = [smoothstep(self.machine.plugged[0]), smoothstep(self.machine.plugged[1])];
         let (most, least) = (left.max(right), left.min(right));
         let on_controller = |part| known.controllers.into_iter().flatten().any(|whole| is_on(part, whole));
         let near = self.chosen.filter(|part| on_controller(*part) || beside && known.cable == Some(*part));
@@ -157,7 +157,7 @@ impl Explorer {
         } else {
             self.chosen.is_none()
         } {
-            goal.at += place((right - left) * 74.0, -24.0 * most, 92.0 * most);
+            goal.at += vec3((right - left) * 74.0, -24.0 * most, 92.0 * most);
             goal.distance *= 1.0 + (0.42 * most + 0.3 * least) * (1.0 - 0.75 * apart);
         }
     }

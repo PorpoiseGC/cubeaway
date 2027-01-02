@@ -32,9 +32,9 @@ def flow(gc):
 
     gc.step('The second page: louder music, softer effects, no rumble, a wide screen')
     gc.trigger('R', 1)
-    gc.play_for(.2)
+    gc.wait_seconds(.2)
     gc.trigger('R', 0)
-    gc.play_for(.2)
+    gc.wait_seconds(.2)
     down()
     for _ in range(5):
         gc.press('A')
@@ -45,11 +45,11 @@ def flow(gc):
     gc.press('A')
     down(2)
     gc.press('A')
-    gc.play_for(2)
+    gc.wait_seconds(2)
     gc.match('everything on, wide screen')
 
     gc.step('The controls')
     down()
     gc.press('A')
-    gc.play_for(1)
+    gc.wait_seconds(1)
     gc.match('controls')

@@ -7,20 +7,20 @@ use crate::{
     parts::{CLOSE, COARSE, FAR, NEAR, OUTSIDE},
 };
 use porpoise::{
-    model::{Colours, Model},
+    model::{Colors, Model},
     prelude::*,
 };
 
 const CLOSE_BY: f32 = 190.0; // millimetres
 const FAR_AWAY: f32 = 560.0;
 const NEVER_NEARER: f32 = 4.0;
-const CHOSEN: Colour = rgb(70, 160, 255);
-const CHOSEN_IN_LIST: Colour = rgb(110, 200, 255);
+const CHOSEN: Color = rgb(70, 160, 255);
+const CHOSEN_IN_LIST: Color = rgb(110, 200, 255);
 
 pub fn draw(explorer: &Explorer) {
     let camera_now = explorer.camera();
     if explorer.settings.smooth {
-        smooth(camera_now, &movements(explorer), &choices(explorer), || draw_parts(explorer));
+        antialias(camera_now, &movements(explorer), &choices(explorer), || draw_parts(explorer));
     } else {
         camera(camera_now);
         draw_parts(explorer);
@@ -83,9 +83,9 @@ struct Seen {
 
 struct Painter<'a> {
     explorer: &'a Explorer,
-    colours: Colours,
+    colors: Colors,
     seen: Vec<Seen>,
-    light: Colour,
+    light: Color,
     /// How solid everything is that is not in the hand.
     rest: f32,
 }
@@ -93,7 +93,7 @@ struct Painter<'a> {
 fn draw_parts(explorer: &Explorer) {
     let painter = Painter {
         explorer,
-        colours: explorer.machine.colours(),
+        colors: explorer.machine.colors(),
         seen: find_seen(explorer),
         light: CHOSEN.fade(brightness(explorer)),
         rest: 1.0 - explorer.alone,
@@ -168,7 +168,7 @@ impl Painter<'_> {
             return;
         }
         for seen in self.seen.iter().filter(|seen| !seen.is_lit) {
-            let look = |model: Model| model.dissolve(self.rest);
+            let look = |model: Model| model.fade_whole(self.rest);
             self.body(seen, look);
             if !self.explorer.see_through {
                 self.case(seen, look);
@@ -200,7 +200,7 @@ impl Painter<'_> {
             let for_list = (250.0 - PARTS[seen.part].radius() * 4.0).clamp(30.0, 215.0);
             let solid = if in_list { for_list } else { 84.0 } / 255.0 * self.rest;
             let light = if in_list { CHOSEN_IN_LIST.fade(245.0 / 255.0) } else { CHOSEN.fade(235.0 / 255.0) };
-            let look = |model: Model| model.highlight(light).fade(solid).where_hidden();
+            let look = |model: Model| model.highlight(light).fade(solid).only_where_hidden();
             self.body(seen, look);
             self.case(seen, look);
         }
@@ -228,9 +228,10 @@ impl Painter<'_> {
 
     fn paint(&self, seen: &Seen, models: impl Iterator<Item = Model>, look: &impl Fn(Model) -> Model) {
         let (place, squash) = (self.explorer.machine.place(seen.part), self.explorer.intro.squash);
-        let squashed = Matrix::STILL.stretched(porpoise::prelude::place(1.0 + squash, 1.0 - squash, 1.0 + squash));
+        let squashed = Matrix::STILL.scaled(vec3(1.0 + squash, 1.0 - squash, 1.0 + squash));
         for model in models {
-            look(model.colours(self.colours).room(&STUDIO).glossy()).draw_on(&squashed.after(place));
+            look(model.colors(self.colors).environment(&STUDIO).reflection_from_alpha())
+                .draw_on(&squashed.after(place));
         }
     }
 }

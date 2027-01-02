@@ -5,20 +5,23 @@ type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 type Rgb = [f32; 3];
 
 pub fn write_all(assets: &mut Assets, font: &[u8], disc: &[u8]) -> Result<()> {
-    assets.texture("STUDIO_SHARP", Texture::new(128, 128, Format::Rgb565, colours(128, sharp)))?;
-    assets.texture("STUDIO_DULL", Texture::new(32, 32, Format::Rgb565, colours(32, dull)))?;
+    assets.texture("STUDIO_SHARP", Texture::new(128, 128, Format::Rgb565, colors(128, sharp)))?;
+    assets.texture("STUDIO_DULL", Texture::new(32, 32, Format::Rgb565, colors(32, dull)))?;
     assets
-        .code("pub static STUDIO: porpoise::model::Room = porpoise::model::Room { sharp: &STUDIO_SHARP, dull: &STUDIO_DULL };\n");
+        .code("pub static STUDIO: porpoise::model::EnvironmentMap = porpoise::model::EnvironmentMap { sharp: &STUDIO_SHARP, dull: &STUDIO_DULL };\n");
     assets.texture("SOFT_TEXTURE", Texture::new(64, 64, Format::I8, shades(64, soft)))?;
     assets.image("SOFT", "SOFT_TEXTURE", (64, 64), [0, 0, 64, 64])?;
 
     let pixels = [64, 32, 16, 8].into_iter().flat_map(|size| shades(size, tile)).collect();
     let texture = Texture::new(64, 64, Format::I8, pixels);
-    assets.texture("TILE_TEXTURE", Texture { levels: 4, repeat: true, sharper: 5, quick: true, ..texture })?;
+    assets.texture(
+        "TILE_TEXTURE",
+        Texture { mip_levels: 4, repeat: true, lod_bias: 5, nearest_mipmap: true, ..texture },
+    )?;
     assets.image("TILE", "TILE_TEXTURE", (64, 64), [0, 0, 64, 64])?;
 
     let texture = Texture::new(256, 256, Format::Rgb565, disc.to_vec());
-    assets.texture("LABEL_TEXTURE", Texture { levels: 6, sharper: 4, slanted: 1, ..texture })?;
+    assets.texture("LABEL_TEXTURE", Texture { mip_levels: 6, lod_bias: 4, anisotropy: 1, ..texture })?;
     assets.image("LABEL", "LABEL_TEXTURE", (256, 256), [0, 0, 256, 256])?;
     write_font(assets, font)
 }
@@ -53,8 +56,8 @@ fn dull(x: usize, y: usize) -> Rgb {
         for across in -4..=4 {
             let weight = 1.0 / (4 + down * down + across * across) as f32;
             let near = |middle: f32, by: i32| (middle + by as f32 * 0.11).clamp(-0.99, 0.99);
-            let colour = studio(near((x as f32 - 15.5) / 16.0, down), near((15.5 - y as f32) / 16.0, across));
-            for (sum, part) in sum.iter_mut().zip(colour) {
+            let color = studio(near((x as f32 - 15.5) / 16.0, down), near((15.5 - y as f32) / 16.0, across));
+            for (sum, part) in sum.iter_mut().zip(color) {
                 *sum += part * weight;
             }
             all += weight;
@@ -89,7 +92,7 @@ fn tile(x: usize, y: usize, size: usize) -> f32 {
 }
 
 /// The chip reads colours in blocks of 4 by 4.
-fn colours(size: usize, dot: impl Fn(usize, usize) -> Rgb) -> Vec<u8> {
+fn colors(size: usize, dot: impl Fn(usize, usize) -> Rgb) -> Vec<u8> {
     let pack = |[r, g, b]: Rgb| {
         let part = |v: f32, most: f32| (v.clamp(0.0, 1.0) * most + 0.5) as u16;
         (part(r, 31.0) << 11 | part(g, 63.0) << 5 | part(b, 31.0)).to_be_bytes()

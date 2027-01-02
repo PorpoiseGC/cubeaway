@@ -34,9 +34,9 @@ fn draw_line(line: &Line, is_here: bool, x: f32, y: f32, wide: f32, side: f32) {
     }
     let start = x + 8.0 + line.depth as f32 * 15.0;
     let mut end = x + wide - 14.0;
-    let colour = if is_here || line.depth == 0 { LIGHT } else { QUIET }.fade(side);
+    let color = if is_here || line.depth == 0 { LIGHT } else { QUIET }.fade(side);
     if line.has_more {
-        arrow(point(start + 6.0, y + 12.0), line.is_open, colour);
+        arrow(vec2(start + 6.0, y + 12.0), line.is_open, color);
     }
     if line.count > 0 {
         let count = line.count.to_string();
@@ -47,16 +47,16 @@ fn draw_line(line: &Line, is_here: bool, x: f32, y: f32, wide: f32, side: f32) {
 
     let (start, name) = (start + 20.0, line.node.name());
     if width(name) <= end - start {
-        small(start, y, colour, name);
+        small(start, y, color, name);
     } else {
-        let end = small(start, y, colour, shortened(name, end - start - width("...")));
-        small(end, y, colour, "...");
+        let end = small(start, y, color, shortened(name, end - start - width("...")));
+        small(end, y, color, "...");
     }
 }
 
-fn arrow(at: Point, is_open: bool, colour: Colour) {
+fn arrow(at: Vec2, is_open: bool, color: Color) {
     let corners = if is_open { [(-6, -3), (6, -3), (0, 5), (0, 5)] } else { [(-3, -6), (5, 0), (5, 0), (-3, 6)] };
-    shape(corners.map(|(x, y)| at + point(x, y)), colour);
+    quad(corners.map(|(x, y)| at + vec2(x, y)), color);
 }
 
 /// As much of the words as fits, with no space at its end.

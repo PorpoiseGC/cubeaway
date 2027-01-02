@@ -70,7 +70,7 @@ pub fn set(explorer: &mut Explorer, name: &str) {
             e.zoom = 0.3;
             e.goal.yaw = 6.875;
             e.goal.pitch = 2.865;
-            e.pan = place(10, -5, 40);
+            e.pan = vec3(10, -5, 40);
         }
         "close" => e.zoom = 0.3,
         "closeray" => {

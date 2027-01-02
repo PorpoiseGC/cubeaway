@@ -1,8 +1,8 @@
 //! The parts of the console as the file describes them. `build.rs` writes the list. Everything is in millimetres.
 use crate::PARTS;
 use porpoise::{
-    bend::Poses,
-    model::{Colours, Model},
+    model::{Colors, Model},
+    morph::Poses,
     prelude::*,
 };
 
@@ -63,8 +63,8 @@ pub const SEEN_OPEN: u32 = 2;
 /// The colours of a case, with the lights of the console off and on.
 pub struct Scheme {
     pub name: &'static str,
-    pub dark: Colours,
-    pub lit: Colours,
+    pub dark: Colors,
+    pub lit: Colors,
 }
 
 /// What is built in and plugged in, as bits. The first two choose one of four consoles.
@@ -80,10 +80,10 @@ impl Part {
         let needs = self.fits >> 8;
         self.fits >> (config & 3) & 1 == 1 && needs & !(config >> 2) == 0
     }
-    pub fn middle(&self) -> Place {
+    pub fn middle(&self) -> Vec3 {
         place_of(self.shape.middle)
     }
-    pub fn half(&self) -> Place {
+    pub fn half(&self) -> Vec3 {
         place_of(self.shape.half)
     }
     /// From the middle to the corners of its box.
@@ -101,6 +101,6 @@ pub fn is_on(part: usize, whole: usize) -> bool {
     core::iter::successors(Some(part), |part| PARTS[*part].parent).any(|part| part == whole)
 }
 
-pub fn place_of([x, y, z]: [f32; 3]) -> Place {
-    place(x, y, z)
+pub fn place_of([x, y, z]: [f32; 3]) -> Vec3 {
+    vec3(x, y, z)
 }

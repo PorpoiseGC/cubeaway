@@ -5,7 +5,12 @@ use crate::{
     parts::*,
     sound::{BUMP, Effect, Signals, TAP},
 };
-use porpoise::{bend::Bend, math::Matrix, model::Colours, prelude::*};
+use porpoise::{
+    math::{Matrix, exp},
+    model::Colors,
+    morph::Morph,
+    prelude::*,
+};
 
 const LID_OPENS: f32 = 50.2; // degrees
 const DAMPER_GEAR: f32 = 24.0 / 4.2;
@@ -47,7 +52,7 @@ pub struct Machine {
     pub order: Vec<usize>,
     moves: Vec<Move>,
     places: Vec<Matrix>,
-    bends: Vec<(usize, [Bend; 2])>,
+    bends: Vec<(usize, [Morph; 2])>,
 }
 
 #[derive(Default)]
@@ -62,8 +67,8 @@ pub struct Lid {
 /// How far a part has moved by itself.
 #[derive(Clone, Copy, Default)]
 struct Move {
-    shift: Place,
-    spin: Place,
+    shift: Vec3,
+    spin: Vec3,
 }
 
 /// Parts that do something. Not every console has all of them.
@@ -109,7 +114,7 @@ impl Known {
 
 impl Default for Machine {
     fn default() -> Machine {
-        let bend = |(number, part): (usize, &'static Part)| Some((number, part.shape.bends?.map(Bend::new)));
+        let bend = |(number, part): (usize, &'static Part)| Some((number, part.shape.bends?.map(Morph::new)));
         let mut machine = Machine {
             config: 0,
             wanted: 0,
@@ -160,11 +165,11 @@ impl Machine {
         &self.places[part]
     }
 
-    pub fn middle(&self, part: usize) -> Place {
-        self.places[part].apply(PARTS[part].middle())
+    pub fn middle(&self, part: usize) -> Vec3 {
+        self.places[part].transform_point(PARTS[part].middle())
     }
 
-    pub fn colours(&self) -> Colours {
+    pub fn colors(&self) -> Colors {
         let scheme = &SCHEMES[self.scheme];
         if self.power && self.blink == 0.0 { scheme.lit } else { scheme.dark }
     }
@@ -181,15 +186,15 @@ impl Machine {
     }
 
     /// The ball around a part and everything on it.
-    pub fn ball_around(&self, whole: usize) -> (Place, f32) {
-        let (mut low, mut high) = (place(1e9, 1e9, 1e9), place(-1e9, -1e9, -1e9));
+    pub fn ball_around(&self, whole: usize) -> (Vec3, f32) {
+        let (mut low, mut high) = (vec3(1e9, 1e9, 1e9), vec3(-1e9, -1e9, -1e9));
         for part in (0..PARTS.len()).filter(|part| self.has(*part) && is_on(*part, whole)) {
             let (middle, half) = (self.middle(part), PARTS[part].half());
             let reach = |row: [f32; 4]| row[0].abs() * half.x + row[1].abs() * half.y + row[2].abs() * half.z;
             let [x, y, z] = self.places[part].0.map(reach);
-            let (from, to) = (middle - place(x, y, z), middle + place(x, y, z));
-            low = place(low.x.min(from.x), low.y.min(from.y), low.z.min(from.z));
-            high = place(high.x.max(to.x), high.y.max(to.y), high.z.max(to.z));
+            let (from, to) = (middle - vec3(x, y, z), middle + vec3(x, y, z));
+            low = vec3(low.x.min(from.x), low.y.min(from.y), low.z.min(from.z));
+            high = vec3(high.x.max(to.x), high.y.max(to.y), high.z.max(to.z));
         }
         ((low + high) * 0.5, (high - low).length() / 2.0)
     }
@@ -233,12 +238,12 @@ impl Machine {
     }
     fn shift(&mut self, part: Option<usize>, x: f32, y: f32, z: f32) {
         if let Some(part) = self.part(part) {
-            part.shift = place(x, y, z);
+            part.shift = vec3(x, y, z);
         }
     }
     fn spin(&mut self, part: Option<usize>, x: f32, y: f32, z: f32) {
         if let Some(part) = self.part(part) {
-            part.spin = place(x, y, z);
+            part.spin = vec3(x, y, z);
         }
     }
 
@@ -263,7 +268,7 @@ impl Machine {
 
     fn move_disc(&mut self, still: bool, signals: &mut Signals) {
         let was = self.disc_in;
-        self.disc_in = was.towards(self.disc as u8, STEP * 1.4);
+        self.disc_in = was.move_towards(self.disc as u8, STEP * 1.4);
         if was < 1.0 && self.disc_in == 1.0 {
             signals.play(Effect::DiscIn);
         }
@@ -273,15 +278,15 @@ impl Machine {
                 self.disc_turn = (self.disc_turn - STEP * 1145.92) % 360.0;
             }
         }
-        self.shift(self.known.disc, 0.0, DISC_FROM * glide(1.0 - self.disc_in), 0.0);
+        self.shift(self.known.disc, 0.0, DISC_FROM * smoothstep(1.0 - self.disc_in), 0.0);
         self.spin(self.known.disc, 0.0, self.disc_turn, 0.0);
         self.spin(self.known.fan, self.fan, 0.0, 0.0);
     }
 
     fn move_buttons(&mut self) {
-        self.blink = self.blink.towards(0, STEP);
-        self.pushed = self.pushed.map(|pushed| pushed.towards(0, STEP * 5.0));
-        let [open, power] = self.pushed.map(|pushed| -BUTTON_TRAVEL * (180.0 * pushed).sine());
+        self.blink = self.blink.move_towards(0, STEP);
+        self.pushed = self.pushed.map(|pushed| pushed.move_towards(0, STEP * 5.0));
+        let [open, power] = self.pushed.map(|pushed| -BUTTON_TRAVEL * (180.0 * pushed).sin_degrees());
         self.shift(self.known.open, 0.0, open, 0.0);
         self.shift(self.known.power, 0.0, power, 0.0);
         self.shift(self.known.reset, 0.0, if self.blink > 0.1 { -BUTTON_TRAVEL } else { 0.0 }, 0.0);
@@ -296,7 +301,7 @@ impl Machine {
                 self.configure(self.config | bit);
             }
             let was = self.plugged[plug];
-            self.plugged[plug] = if still { wanted as u8 as f32 } else { was.towards(wanted as u8, STEP * 1.5) };
+            self.plugged[plug] = if still { wanted as u8 as f32 } else { was.move_towards(wanted as u8, STEP * 1.5) };
             if was < 1.0 && self.plugged[plug] == 1.0 && !still {
                 signals.play(Effect::DiscIn);
                 signals.shake = TAP;
@@ -305,7 +310,7 @@ impl Machine {
                 self.configure(self.config & !bit);
             }
 
-            let away = 1.0 - glide(self.plugged[plug]);
+            let away = 1.0 - smoothstep(self.plugged[plug]);
             self.shift(self.known.plugs[plug], 0.0, 0.0, if plug == 0 { CABLE_OUT } else { CARD_OUT } * away);
             if let Some(controller) = self.known.controllers.get(plug) {
                 self.shift(*controller, 0.0, 0.0, CABLE_OUT * away);
@@ -353,10 +358,10 @@ impl Machine {
     fn pose(&mut self) {
         self.places.clear();
         for (part, moved) in PARTS.iter().zip(&self.moves) {
-            let at = place_of(part.home).mix(place_of(part.apart), self.apart) + moved.shift;
+            let at = place_of(part.home).lerp(place_of(part.apart), self.apart) + moved.shift;
             let mut own = Matrix::from_quaternion(part.turn, at);
-            if moved.spin != place(0, 0, 0) {
-                own = own.after(&Matrix::turned(moved.spin.x, moved.spin.y, moved.spin.z, place(0, 0, 0)));
+            if moved.spin != vec3(0, 0, 0) {
+                own = own.after(&Matrix::rotated(moved.spin.x, moved.spin.y, moved.spin.z, vec3(0, 0, 0)));
             }
             let whole = part.parent.map_or(own, |parent| self.places[parent].after(&own));
             self.places.push(whole);
@@ -381,11 +386,11 @@ pub fn lid_curve(was_open: bool, time: f32) -> f32 {
     }
     if !was_open {
         const SPRING: f32 = 6.2;
-        let left = |u: f32| (1.0 + SPRING * u) * (-SPRING * u).growth();
+        let left = |u: f32| (1.0 + SPRING * u) * exp(-SPRING * u);
         return (1.0 - left(((time - 0.07) / 0.93).max(0.0))) / (1.0 - left(1.0));
     }
     if time < 0.84 {
-        return 1.0 - 0.955 * glide(time / 0.84);
+        return 1.0 - 0.955 * smoothstep(time / 0.84);
     }
     let latch = (time - 0.84) / 0.16;
     if latch < 0.55 {
